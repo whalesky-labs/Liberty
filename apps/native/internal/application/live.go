@@ -315,6 +315,14 @@ func (s *LiveService) run(w *liveRun) {
 	var captureCancel context.CancelFunc
 	var captureDone chan error
 	var audio chan []byte
+	var captureFailure error
+	recordCaptureFailure := func(err error) {
+		if err == nil || errors.Is(err, context.Canceled) {
+			err = domain.ErrLiveCapture
+		}
+		captureFailure = err
+		captureDone, captureCancel = nil, nil
+	}
 	var offset int64
 	var apply func(domain.LiveRecognitionEvent) error
 	startCapture := func() {
@@ -368,6 +376,10 @@ func (s *LiveService) run(w *liveRun) {
 				}
 			}
 			if captureErr != nil && !errors.Is(captureErr, context.Canceled) {
+				if drain {
+					captureFailure = captureErr
+					return nil
+				}
 				return captureErr
 			}
 		}
@@ -393,11 +405,9 @@ func (s *LiveService) run(w *liveRun) {
 					return err
 				}
 			case err := <-captureDone:
-				captureDone, captureCancel, audio = nil, nil, nil
-				if err == nil || errors.Is(err, context.Canceled) {
-					return domain.ErrLiveCapture
-				}
-				return err
+				// Capture has stopped, but this frame and the bounded audio queue
+				// still belong to the session. Drain them before flushing ASR.
+				recordCaptureFailure(err)
 			case <-ctx.Done():
 				if w.ctx.Err() != nil {
 					return w.ctx.Err()
@@ -477,6 +487,18 @@ func (s *LiveService) run(w *liveRun) {
 	}
 loop:
 	for {
+		if captureFailure != nil && !stopping && len(audio) == 0 {
+			stopping = true
+			audio = nil
+			if failure = s.setState(w, "stopping", ""); failure != nil {
+				break loop
+			}
+			if failure = send("stop", nil); failure != nil {
+				break loop
+			}
+			flushTimer = time.NewTimer(10 * time.Second)
+			flushTimeout = flushTimer.C
+		}
 		select {
 		case <-w.ctx.Done():
 			failure = w.ctx.Err()
@@ -485,7 +507,7 @@ loop:
 			failure = domain.ErrLiveProtocol
 			break loop
 		case command := <-w.control:
-			if stopping {
+			if stopping || captureFailure != nil {
 				continue
 			}
 			switch command {
@@ -538,14 +560,7 @@ loop:
 			}
 			offset += int64(len(pcm) / 32)
 		case err := <-captureDone:
-			captureDone = nil
-			captureCancel = nil
-			audio = nil
-			if err == nil || errors.Is(err, context.Canceled) {
-				err = domain.ErrLiveCapture
-			}
-			failure = err
-			break loop
+			recordCaptureFailure(err)
 		case event := <-events:
 			if failure = apply(event); failure != nil {
 				break loop
@@ -584,7 +599,9 @@ loop:
 	}
 	cancelTranslation()
 	state, code := "completed", ""
-	if err := <-translationResult; err != nil {
+	// Before ASR readiness capture has never started, so cancelling preparation
+	// cannot leave untranslated captions, even when the repository wraps cancellation.
+	if err := <-translationResult; err != nil && (ready || !stopping) {
 		code = "live_translation_incomplete"
 	}
 	if failure != nil && !(stopping && errors.Is(failure, context.Canceled)) {
@@ -599,6 +616,9 @@ loop:
 	if !stopping && failure == nil {
 		state, code = "failed", "live_asr_failed"
 	}
+	if captureFailure != nil && failure == nil {
+		state, code = "failed", liveErrorCode(captureFailure)
+	}
 	if err := s.setState(w, state, code); err != nil {
 		s.mu.Lock()
 		s.snapshot.Session.State = "failed"
@@ -610,6 +630,8 @@ loop:
 
 func liveErrorCode(err error) string {
 	switch {
+	case errors.Is(err, domain.ErrLiveSystemPermission):
+		return "live_system_audio_permission_denied"
 	case errors.Is(err, domain.ErrLiveBackpressure):
 		return "live_audio_backpressure"
 	case errors.Is(err, domain.ErrLiveCapture), errors.Is(err, domain.ErrLiveInput):

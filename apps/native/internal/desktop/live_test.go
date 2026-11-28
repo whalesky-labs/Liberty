@@ -7,6 +7,7 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -16,6 +17,23 @@ import (
 	"liberty.local/liberty/internal/desktop/presentation"
 	"liberty.local/liberty/internal/domain"
 )
+
+func TestLiveSystemPermissionOffersAppSpecificRecovery(t *testing.T) {
+	for _, locale := range []string{"zh-CN", "en-US"} {
+		got := liveError(locale, nil, "live_system_audio_permission_denied")
+		if got != liveError(locale, fmt.Errorf("wrapped: %w", domain.ErrLiveSystemPermission), "") {
+			t.Fatal("persisted and immediate permission recovery differ")
+		}
+		for _, text := range map[string][]string{
+			"zh-CN": {"录屏与系统录音", "开发版与候选版", "重新打开"},
+			"en-US": {"Screen & System Audio Recording", "Development and candidate", "reopen"},
+		}[locale] {
+			if !strings.Contains(got, text) {
+				t.Fatal("missing actionable recording permission guidance", locale)
+			}
+		}
+	}
+}
 
 func TestLiveCaptionsBilingualStatesAndAccessibleControls(t *testing.T) {
 	for _, locale := range []string{"zh-CN", "en-US"} {

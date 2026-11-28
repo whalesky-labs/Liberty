@@ -16,10 +16,12 @@ type audioBuffer struct {
 	Channels, Bytes uint32
 	Data            unsafe.Pointer
 }
+
+// Capture requests mono audio; CoreMedia expects exactly one buffer descriptor.
 type audioBufferList struct {
 	Count   uint32
 	_       uint32
-	Buffers [2]audioBuffer
+	Buffers [1]audioBuffer
 }
 type audioDescription struct {
 	Rate                                                                                    float64
@@ -75,9 +77,9 @@ var loadScreenAudio = sync.OnceValues(func() (screenAudioAPI, error) {
 				sink.(*screenAudioSink).receive(sample)
 			}
 		}},
-		{Cmd: objc.RegisterName("stream:didStopWithError:"), Fn: func(self objc.ID, _ objc.SEL, _ objc.ID, _ objc.ID) {
+		{Cmd: objc.RegisterName("stream:didStopWithError:"), Fn: func(self objc.ID, _ objc.SEL, _ objc.ID, failure objc.ID) {
 			if sink, ok := screenSinks.Load(self); ok {
-				sink.(*screenAudioSink).fail(domain.ErrLiveCapture)
+				sink.(*screenAudioSink).fail(screenAudioError(failure))
 			}
 		}},
 	})
@@ -99,7 +101,10 @@ func (s *screenAudioSink) receive(sample uintptr) {
 	}
 	var list audioBufferList
 	var block uintptr
-	if s.api.buffers(sample, nil, &list, unsafe.Sizeof(list), 0, 0, 0, &block) != 0 {
+	// CoreMedia requires the exact AudioBufferList size for the mono format.
+	// A larger list can return kCMSampleBufferError_ArrayTooSmall on macOS.
+	status := s.api.buffers(sample, nil, &list, unsafe.Sizeof(list), 0, 0, 0, &block)
+	if status != 0 {
 		s.fail(domain.ErrLiveCapture)
 		return
 	}
@@ -130,7 +135,7 @@ func captureSystemAudio(ctx context.Context, consume func([]byte) error) (captur
 	// Shareable content requests the OS permission only after explicit Start.
 	type contentReply struct {
 		content objc.ID
-		failed  bool
+		err     error
 	}
 	reply := make(chan contentReply, 1)
 	var replyMu sync.Mutex
@@ -144,7 +149,11 @@ func captureSystemAudio(ctx context.Context, consume func([]byte) error) (captur
 		if content != 0 {
 			content.Send(objc.RegisterName("retain"))
 		}
-		reply <- contentReply{content, failure != 0}
+		var err error
+		if failure != 0 {
+			err = screenAudioError(failure)
+		}
+		reply <- contentReply{content, err}
 	})
 	objc.ID(objc.GetClass("SCShareableContent")).Send(objc.RegisterName("getShareableContentExcludingDesktopWindows:onScreenWindowsOnly:completionHandler:"), true, false, callback)
 	callback.Release()
@@ -155,7 +164,10 @@ func captureSystemAudio(ctx context.Context, consume func([]byte) error) (captur
 		if content != 0 {
 			defer content.Send(objc.RegisterName("release"))
 		}
-		if r.failed || content == 0 {
+		if r.err != nil {
+			return r.err
+		}
+		if content == 0 {
 			return domain.ErrLiveCapture
 		}
 	case <-ctx.Done():
@@ -206,10 +218,16 @@ func captureSystemAudio(ctx context.Context, consume func([]byte) error) (captur
 	defer stream.Send(objc.RegisterName("release"))
 	var nativeError objc.ID
 	if !objc.Send[bool](stream, objc.RegisterName("addStreamOutput:type:sampleHandlerQueue:error:"), output, int64(1), queue, &nativeError) {
-		return domain.ErrLiveCapture
+		return screenAudioError(nativeError)
 	}
-	start := make(chan bool, 1)
-	started := objc.NewBlock(func(_ objc.Block, failure objc.ID) { start <- failure == 0 })
+	start := make(chan error, 1)
+	started := objc.NewBlock(func(_ objc.Block, failure objc.ID) {
+		if failure != 0 {
+			start <- screenAudioError(failure)
+		} else {
+			start <- nil
+		}
+	})
 	stream.Send(objc.RegisterName("startCaptureWithCompletionHandler:"), started)
 	started.Release()
 	defer func() {
@@ -227,9 +245,9 @@ func captureSystemAudio(ctx context.Context, consume func([]byte) error) (captur
 		}
 	}()
 	select {
-	case ok := <-start:
-		if !ok {
-			return domain.ErrLiveCapture
+	case err := <-start:
+		if err != nil {
+			return err
 		}
 	case <-ctx.Done():
 		return ctx.Err()
@@ -248,4 +266,20 @@ func captureSystemAudio(ctx context.Context, consume func([]byte) error) (captur
 			}
 		}
 	}
+}
+
+// Keep only a stable, actionable category; NSError descriptions may expose
+// application or device details and must not reach persisted diagnostics.
+func screenAudioError(failure objc.ID) error {
+	if failure != 0 {
+		return screenAudioFailure(objc.Send[int64](failure, objc.RegisterName("code")))
+	}
+	return domain.ErrLiveCapture
+}
+func screenAudioFailure(code int64) error {
+	// SCStreamErrorUserDeclined from ScreenCaptureKit/SCError.h.
+	if code == -3801 {
+		return domain.ErrLiveSystemPermission
+	}
+	return domain.ErrLiveCapture
 }

@@ -8,14 +8,15 @@ import (
 )
 
 var (
-	ErrLiveBusy         = errors.New("live_session_busy")
-	ErrLiveClosed       = errors.New("live_session_closed")
-	ErrLiveInput        = errors.New("live_input_invalid")
-	ErrLiveProtocol     = errors.New("live_protocol_invalid")
-	ErrLiveBackpressure = errors.New("live_audio_backpressure")
-	ErrLiveCapture      = errors.New("live_audio_capture_failed")
-	ErrLiveModel        = errors.New("live_model_not_ready")
-	ErrLiveTranslation  = errors.New("live_translation_failed")
+	ErrLiveBusy             = errors.New("live_session_busy")
+	ErrLiveClosed           = errors.New("live_session_closed")
+	ErrLiveInput            = errors.New("live_input_invalid")
+	ErrLiveProtocol         = errors.New("live_protocol_invalid")
+	ErrLiveBackpressure     = errors.New("live_audio_backpressure")
+	ErrLiveCapture          = errors.New("live_audio_capture_failed")
+	ErrLiveSystemPermission = errors.New("live_system_audio_permission_denied")
+	ErrLiveModel            = errors.New("live_model_not_ready")
+	ErrLiveTranslation      = errors.New("live_translation_failed")
 )
 
 const (

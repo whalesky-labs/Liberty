@@ -57,6 +57,9 @@ func liveError(locale string, err error, code string) string {
 	if errors.Is(err, domain.ErrLiveBackpressure) || code == "live_audio_backpressure" {
 		return localized(locale, "音频处理已落后，已停止收听并保留定稿。请关闭其他转写任务后重试。", "Audio processing fell behind. Listening stopped and finalized text was kept. Close other transcription tasks and retry.")
 	}
+	if errors.Is(err, domain.ErrLiveSystemPermission) || code == "live_system_audio_permission_denied" {
+		return localized(locale, "当前应用尚未获得系统声音录制权限。请在 macOS“隐私与安全性 → 录屏与系统录音”中允许当前运行的 Liberty 应用，然后重新打开它。开发版与候选版需分别授权。", "This app does not have system audio recording permission. Allow the running Liberty app in macOS Privacy & Security → Screen & System Audio Recording, then reopen it. Development and candidate apps need separate permission.")
+	}
 	if errors.Is(err, domain.ErrLiveCapture) || code == "live_audio_capture_failed" {
 		return localized(locale, "无法使用所选音频输入，请检查麦克风或屏幕与系统音频录制权限并刷新设备。", "Cannot use the selected audio input. Check microphone or screen/system audio recording permissions and refresh devices.")
 	}

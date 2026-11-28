@@ -135,3 +135,5 @@ go -C apps/native test -tags=runtime_acceptance ./internal/application \
 ```
 
 另设 `LIBERTY_NATIVE_LIVE_SOAK_SECONDS=7200` 并添加 `-timeout=130m` 可执行两小时按墙钟回放；在 macOS 可用 `caffeinate -i` 包裹测试进程防止空闲休眠。该测试生成的临时音频来自固定公开样例，不涉及用户录音；结果写入隔离缓存的 `live-soak-result.json`，包含测试进程及子进程的 CPU、物理内存/working set 和字幕延迟，不是完整 GUI 或通用质量基准。退出码、持续时间、定稿持久化与停止释放均需通过，不能只检查结果文件存在。
+
+持续讲话的性能回归同时设置 `LIBERTY_NATIVE_LIVE_CONTINUOUS=1` 和 `LIBERTY_NATIVE_LIVE_SOAK_SECONDS`（60–7200 秒）。该模式去掉固定样例首尾停顿并循环回放，保持本地翻译开启，使用与应用相同的实时线程策略。检查接受音频与识别时间轴完整对应、处理耗时小于音频时长、音频处理延迟 P95 不超过 2 秒且最大不超过 5 秒，并验证译文全部持久化和进程释放。结果额外记录 `recognitionRTF`、音频延迟及接受／处理时长。耗时对比应避免并行构建、扫描或其他推理任务；这些阈值是测试门槛，不是所有设备的最低配置或延迟承诺。
