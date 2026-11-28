@@ -124,6 +124,9 @@ func (w *Workspace) AttachPet(service *application.Pet, record ...func(diagnosti
 		}
 	})
 	w.pet = &PetView{Client: controller, Locale: w.preferences.Locale, Route: "/pet", Navigate: w.navigate, DesktopAvailable: true, ContentWidth: shellContentWidth}
+	if w.live != nil {
+		w.pet.Live = w.live.Client
+	}
 	controller.SetVisible(PetRouteAvailable(w.tab))
 	w.companions = newCompanions(w.pet, service.SavePosition, record...)
 	w.pet.OpenItem = w.openStoreItem

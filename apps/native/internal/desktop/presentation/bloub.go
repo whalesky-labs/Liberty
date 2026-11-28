@@ -78,7 +78,7 @@ var readBloub = sync.OnceValue(func() *bloubData {
 	if err = json.NewDecoder(io.LimitReader(z, 24<<20)).Decode(&data); err != nil {
 		panic(err)
 	}
-	if data.Version != 2 || data.ViewBox != 316 || data.Radius != 100 || len(data.Clips) != 6 {
+	if data.Version != 2 || data.ViewBox != 316 || data.Radius != 100 || len(data.Clips) != 9 {
 		panic("invalid embedded bloub animation")
 	}
 	paths := map[string]*ui.Path{}

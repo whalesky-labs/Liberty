@@ -49,6 +49,7 @@ type LiveController struct {
 	cancel                                context.CancelFunc
 	prepareCancel                         context.CancelFunc
 	closed, visible, polling, initialized bool
+	companionVisible                      bool
 	modelStatusLoaded                     bool
 	revision                              uint64
 	lastPoll                              time.Time
@@ -82,6 +83,18 @@ func (c *LiveController) SetVisible(visible bool) {
 		if wasInitialized && len(c.History) == 0 {
 			c.RefreshHistory(0)
 		}
+	}
+}
+
+// Companion captions follow the same UI-dispatched snapshot as the live page.
+// An open companion keeps the normal cadence when the main window is hidden.
+func (c *LiveController) SetCompanionVisible(visible bool) {
+	if c.closed || c.companionVisible == visible {
+		return
+	}
+	c.companionVisible = visible
+	if visible && domain.LiveActive(c.Snapshot.Session.State) {
+		c.Poll()
 	}
 }
 
@@ -121,7 +134,7 @@ func (c *LiveController) EnsureModelStatus() {
 }
 
 func (c *LiveController) Poll() {
-	if c.closed || c.polling || (!c.visible && (!domain.LiveActive(c.Snapshot.Session.State) || time.Since(c.lastPoll) < time.Second)) {
+	if c.closed || c.service == nil || c.polling || (!c.visible && (!domain.LiveActive(c.Snapshot.Session.State) || (!c.companionVisible && time.Since(c.lastPoll) < time.Second))) {
 		return
 	}
 	c.lastPoll = time.Now()

@@ -42,12 +42,12 @@ func TestLiveCaptionsBilingualStatesAndAccessibleControls(t *testing.T) {
 				controller := &client.LiveController{Request: domain.LiveRequest{DeviceID: "synthetic", SourceLanguage: "zh", TargetLanguage: "en", Translate: true}, Options: application.LiveOptions{ModelReady: true, TranslationReady: true, Devices: []domain.AudioDevice{{ID: "synthetic", Name: "Synthetic microphone"}}}, Snapshot: domain.LiveSnapshot{Session: domain.LiveSession{ID: "synthetic-session", State: "listening", Translate: true}, Level: .055, Segments: []domain.LiveSegment{{SessionID: "synthetic-session", ID: 1, Revision: 1, StartMS: 600, EndMS: 5400, Text: "欢迎体验实时语音识别。", Translation: "Welcome to live speech recognition.", TranslationState: "completed", TranslationMS: 820}}, Partial: &domain.LiveSegment{SessionID: "synthetic-session", ID: 2, Revision: 1, StartMS: 6000, EndMS: 7200, Text: "这是正在识别的下一句"}}}
 				view := &LiveView{Client: controller, Locale: locale}
 				tester := ui.NewTesterWith(view.View, 1180, 900, ui.TesterOptions{Dark: dark})
-				for _, label := range []string{view.text("暂停", "Pause"), view.text("结束", "Finish"), "Welcome to live speech recognition.", "欢迎体验实时语音识别。", view.text("收听设置", "Listening settings"), view.text("音频输入电平", "Audio input level"), view.text("查看完整字幕", "View full captions"), view.text("自动识别 · 中英互译", "Auto-detect · Chinese ↔ English")} {
+				for _, label := range []string{view.text("暂停", "Pause"), view.text("结束", "Finish"), "Welcome to live speech recognition.", "欢迎体验实时语音识别。", view.text("收听设置", "Listening settings"), view.text("音频输入电平", "Audio input level"), view.text("自动识别 · 中英互译", "Auto-detect · Chinese ↔ English")} {
 					if _, ok := tester.Find(label); !ok {
 						t.Fatalf("live view missing %q", label)
 					}
 				}
-				for _, hidden := range []string{view.text("实时翻译", "Live Translation"), view.text("输入设备", "Input device"), view.text("历史会话", "Session history"), view.text("字幕列表", "Captions"), view.text("本地处理 · 不保存录音", "On-device · Audio is never saved")} {
+				for _, hidden := range []string{view.text("实时字幕", "Live captions"), view.text("查看完整字幕", "View full captions"), view.text("实时翻译", "Live Translation"), view.text("输入设备", "Input device"), view.text("历史会话", "Session history"), view.text("字幕列表", "Captions"), view.text("本地处理 · 不保存录音", "On-device · Audio is never saved")} {
 					if _, ok := tester.Find(hidden); ok {
 						t.Fatalf("listening surface still exposes %q", hidden)
 					}
@@ -362,7 +362,7 @@ func TestLiveRobotSuspendsMotionAndUsesSessionStates(t *testing.T) {
 			tester := ui.NewTester(func(c *ui.Context) { view.pickup(c, 220) }, 240, 240)
 			original := append([]byte(nil), tester.Image().Pix...)
 			tester.Advance(4600 * time.Millisecond)
-			stationary := phase == "paused" || phase == "failed" || phase == "interrupted"
+			stationary := phase == "paused" || phase == "completed" || phase == "failed" || phase == "interrupted"
 			if sameLiveAvatarImage(original, tester.Image().Pix) != stationary {
 				t.Fatal("robot expression does not match session state")
 			}

@@ -4,10 +4,12 @@ import (
 	"context"
 	"fmt"
 	"math"
+	"strings"
 	"time"
 
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
+	"liberty.local/liberty/internal/client"
 	"liberty.local/liberty/internal/desktop/presentation"
 	"liberty.local/liberty/internal/domain"
 	"liberty.local/liberty/internal/infrastructure/diagnosticlog"
@@ -202,6 +204,7 @@ type companionWindows struct {
 	awaitEnable bool
 	positions   chan mygo.Point
 	done        chan struct{}
+	caption     client.LiveCompanionCaption
 }
 
 func newCompanions(view *PetView, save func(context.Context, int, int) error, recorders ...func(diagnosticlog.Event, diagnosticlog.Instance)) *companionWindows {
@@ -251,6 +254,7 @@ func (companions *companionWindows) openExtra() {
 }
 
 func (companions *companionWindows) sync() {
+	defer companions.updateLiveVisibility()
 	settings := companions.view.Client.Settings
 	if settings == nil {
 		return
@@ -300,6 +304,20 @@ func (companions *companionWindows) invalidate() {
 	}
 }
 
+func (companions *companionWindows) updateLiveCaption() {
+	caption := companions.view.Live.CompanionCaption()
+	if caption != companions.caption {
+		companions.caption = caption
+		companions.invalidate()
+	}
+}
+
+func (companions *companionWindows) updateLiveVisibility() {
+	if live := companions.view.Live; live != nil {
+		live.SetCompanionVisible(companions.visibleCount() > 0)
+	}
+}
+
 func (companions *companionWindows) close() {
 	companions.hide()
 	close(companions.positions)
@@ -317,9 +335,11 @@ func (companions *companionWindows) open(instance int, settings domain.PetSettin
 	window.OnClosed(func() {
 		record(diagnosticlog.WindowClosed, logInstance)
 		delete(companions.windows, instance)
+		companions.updateLiveVisibility()
 	})
 	window.SetInputRegion([]mygo.Rectangle{companionSprite})
 	window.ShowInactive()
+	companions.updateLiveVisibility()
 	record(diagnosticlog.WindowShown, logInstance)
 }
 
@@ -338,7 +358,9 @@ func (companions *companionWindows) createNativeWindow(instance int, settings do
 	}
 	pointer := &companionPointer{instance: logInstance, record: companions.record, tap: func() {
 		view.Client.Interaction("tap")
-		bubble, until = view.text("我听见你叫我了，我就在旁边。", "I’m here with you."), time.Now().Add(7*time.Second)
+		if view.Live.CompanionCaption().SessionID == "" {
+			bubble, until = view.text("我听见你叫我了，我就在旁边。", "I’m here with you."), time.Now().Add(7*time.Second)
+		}
 	}}
 	if instance == 0 {
 		pointer.remember = companions.remember
@@ -346,7 +368,10 @@ func (companions *companionWindows) createNativeWindow(instance int, settings do
 	content := func(c *ui.Context) {
 		now := c.Now()
 		current := view.Client.Settings
-		if current != nil && !current.Muted && !current.FocusModeEnabled && current.ProactiveLevel > 0 {
+		if view.Live.CompanionCaption().SessionID != "" {
+			// Do not queue idle chatter behind live speech or replay it on stop.
+			bubble, until, lastPrompt = "", time.Time{}, now
+		} else if current != nil && !current.Muted && !current.FocusModeEnabled && current.ProactiveLevel > 0 {
 			interval := []time.Duration{0, 55 * time.Second, 35 * time.Second, 20 * time.Second}[min(current.ProactiveLevel, 3)]
 			if now.Sub(lastPrompt) >= interval && !now.Before(until) {
 				bubble, until, lastPrompt = view.text("你继续推进，我在桌面上给你盯着状态。", "Keep going. I’m here with you."), now.Add(7*time.Second), now
@@ -362,7 +387,15 @@ func (companions *companionWindows) createNativeWindow(instance int, settings do
 func (view *PetView) companion(c *ui.Context, bubble string, until time.Time, growth *companionGrowth, input func(ui.InputEvent) bool) {
 	c.Root().Background(ui.Transparent)
 	ui.Box(c).Fill().Children(func() {
-		if c.Now().Before(until) {
+		caption := view.Live.CompanionCaption()
+		if caption.SessionID != "" {
+			if strings.TrimSpace(caption.Text) != "" {
+				text := companionCaptionTail(c, caption.Text)
+				ui.Text(c.Key("companion-live-caption"), text).Absolute().Left(10).Top(8).Width(300).MaxHeight(52).Padding(8).Radius(10).
+					Background(c.Theme().Surface).TextColor(c.Theme().Text).FontSize(13).FixedLineHeight(17).MaxLines(2).
+					Label(view.text("实时转写", "Live transcript")).Description(caption.Text).PassThrough()
+			}
+		} else if c.Now().Before(until) {
 			ui.Text(c, bubble).Absolute().Left(10).Top(8).Width(300).Padding(8).Radius(10).Background(c.Theme().Surface).TextColor(c.Theme().Text).FontSize(13)
 		}
 		mood := "idle"
@@ -378,4 +411,37 @@ func (view *PetView) companion(c *ui.Context, bubble string, until time.Time, gr
 			growth.render(c)
 		}
 	})
+}
+
+// Keep the newest words visible within the existing bubble and sprite geometry.
+func companionCaptionTail(c *ui.Context, text string) string {
+	runes := []rune(strings.Join(strings.Fields(text), " "))
+	truncated := len(runes) > 160
+	if truncated {
+		runes = runes[len(runes)-160:]
+	}
+	value := func(start int) string {
+		prefix := ""
+		if truncated || start > 0 {
+			prefix = "…"
+		}
+		return prefix + strings.TrimSpace(string(runes[start:]))
+	}
+	fits := func(value string) bool {
+		width, height := c.MeasureText(284, ui.Span{Text: value, Font: c.Theme().Font, Size: 13})
+		return width <= 284 && height <= 34
+	}
+	if full := value(0); fits(full) {
+		return full
+	}
+	low, high := 1, len(runes)
+	for low < high {
+		middle := (low + high) / 2
+		if fits(value(middle)) {
+			high = middle
+		} else {
+			low = middle + 1
+		}
+	}
+	return value(low)
 }
