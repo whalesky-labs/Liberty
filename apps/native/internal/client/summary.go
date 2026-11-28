@@ -18,28 +18,30 @@ type SummaryWindow interface {
 // All public state belongs to the UI dispatcher. Workers only capture immutable
 // arguments and post one result; closed/replaced windows ignore late callbacks.
 type SummaryController struct {
-	Runs         []domain.SummaryRun
-	Options      application.SummaryOptions
-	Result       *domain.Result
-	SelectedID   string
-	Busy         bool
-	Loading      bool
-	Error        error
-	service      SummaryWindow
-	dispatch     func(func())
-	changed      func()
-	ctx          context.Context
-	cancel       context.CancelFunc
-	closed       bool
-	polling      bool
-	querying     bool
-	revision     uint64
-	queryCancel  context.CancelFunc
-	readTimeout  time.Duration
-	actionError  error
-	afterRead    func()
-	retryAction  func(context.Context) error
-	retryApplied func()
+	// Embedded workspaces observe idle summaries only on demand.
+	PollActiveOnly bool
+	Runs           []domain.SummaryRun
+	Options        application.SummaryOptions
+	Result         *domain.Result
+	SelectedID     string
+	Busy           bool
+	Loading        bool
+	Error          error
+	service        SummaryWindow
+	dispatch       func(func())
+	changed        func()
+	ctx            context.Context
+	cancel         context.CancelFunc
+	closed         bool
+	polling        bool
+	querying       bool
+	revision       uint64
+	queryCancel    context.CancelFunc
+	readTimeout    time.Duration
+	actionError    error
+	afterRead      func()
+	retryAction    func(context.Context) error
+	retryApplied   func()
 }
 
 func NewSummaryController(service SummaryWindow, dispatch func(func()), changed func()) *SummaryController {
@@ -207,7 +209,7 @@ func (c *SummaryController) StartPolling() {
 				return
 			case <-ticker.C:
 				c.dispatch(func() {
-					if !c.closed {
+					if !c.closed && (!c.PollActiveOnly || c.Running() || c.Busy) {
 						c.Refresh()
 					}
 				})

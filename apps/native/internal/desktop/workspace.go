@@ -23,6 +23,8 @@ const (
 // Workspace owns native windows and their lifetimes, on MyGo's main thread.
 // Database work and authorization checks run outside the render callback.
 type Workspace struct {
+	meeting                              *meetingWorkspace
+	meetingPlaces                        map[string]meetingReadingPlace
 	settings                             *SettingsView
 	updates                              *client.UpdateController
 	updateWindow                         updateNativeWindow
@@ -124,6 +126,9 @@ func (w *Workspace) AttachPet(service *application.Pet, record ...func(diagnosti
 		}
 	})
 	w.pet = &PetView{Client: controller, Locale: w.preferences.Locale, Route: "/pet", Navigate: w.navigate, DesktopAvailable: true, ContentWidth: shellContentWidth}
+	if w.live != nil {
+		w.pet.Live = w.live.Client
+	}
 	controller.SetVisible(PetRouteAvailable(w.tab))
 	w.companions = newCompanions(w.pet, service.SavePosition, record...)
 	w.pet.OpenItem = w.openStoreItem
@@ -246,6 +251,17 @@ func (w *Workspace) attachJobs(submission *application.Submission, deleter *appl
 }
 
 func (w *Workspace) completeJobAction(source, id string, deleted bool) {
+	if m := w.meeting; m != nil && m.source == source && m.id == id {
+		if deleted {
+			w.closing.remove(m.guard)
+			m.close()
+			w.meeting = nil
+			delete(w.meetingPlaces, source+"\x00"+id)
+			w.navigate("/jobs")
+		} else {
+			m.result.Client.Refresh()
+		}
+	}
 	if deleted && source == w.view.Source && w.controller.SelectedID == id {
 		w.controller.Select("")
 		if w.detail == nil && w.tab == "/jobs/"+id {
@@ -484,6 +500,7 @@ func OpenWorkspace(service client.Meetings, dashboard *application.Dashboard, pr
 	w.showJobNotification = nativeJobNotification
 	w.controller = client.New(service, mygo.RunOnMain, w.onJobsChanged)
 	w.view = NewMeetings(w.controller, locale)
+	w.view.Compact = true
 	if len(initialSource) > 0 && (initialSource[0] == "local" || initialSource[0] == "remote") {
 		w.view.Source = initialSource[0]
 	}
@@ -524,6 +541,9 @@ func OpenWorkspace(service client.Meetings, dashboard *application.Dashboard, pr
 			w.updateWindow.Close()
 		}
 		w.closeDetail()
+		if w.meeting != nil {
+			w.meeting.close()
+		}
 		dashboardClient.Close()
 		if w.openCancel != nil {
 			w.openCancel()
@@ -673,6 +693,9 @@ func (w *Workspace) navigate(path string) {
 }
 
 func (w *Workspace) navigateTo(path string) {
+	if m := w.meeting; m != nil && path != "/jobs/"+m.id && m.result.Playback != nil {
+		m.result.Playback.Stop()
+	}
 	path = queueRedirect(path)
 	pathname := strings.Split(path, "?")[0]
 	if pathname == "/settings" && w.tab != "/settings" {
@@ -761,8 +784,11 @@ func (w *Workspace) navigateTo(path string) {
 		}
 	}
 	if w.tab == "/jobs" {
-		w.view.status, _ = queueFilter(path)
-		w.view.page = 1
+		filter, _ := queueFilter(path)
+		if w.view.status != filter {
+			w.view.page = 1
+		}
+		w.view.status = filter
 		w.view.refresh()
 	}
 }
@@ -847,6 +873,10 @@ func (w *Workspace) View(c *ui.Context) {
 			case w.tab == "/jobs":
 				w.view.View(c)
 			case strings.HasPrefix(w.tab, "/jobs/"):
+				if w.detail == nil && w.meeting != nil && w.tab == "/jobs/"+w.meeting.id {
+					w.meeting.View(c)
+					break
+				}
 				detail := w.detail
 				if detail == nil {
 					detail = w.view
@@ -898,6 +928,11 @@ func (w *Workspace) openResult(id, locale string) {
 }
 
 func (w *Workspace) openResultFromSource(id, locale, source string) {
+	w.openMeeting(id, source)
+}
+
+// Retained only for optional standalone inspection, not the default workflow.
+func (w *Workspace) openStandaloneResultFromSource(id, locale, source string) {
 	if w.closed {
 		return
 	}

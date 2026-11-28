@@ -56,6 +56,7 @@ type WindowScopes struct {
 	summary *SummaryService
 	pet     PetWorkflow
 	player  SegmentPlayer
+	people  SpeakerPeople
 }
 
 func (s *WindowScopes) EnableExportRewards(pet PetWorkflow) {

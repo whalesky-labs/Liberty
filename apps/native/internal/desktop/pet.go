@@ -16,6 +16,7 @@ import (
 // workspace. Its controller owns I/O; render only reads state and emits actions.
 type PetView struct {
 	Client            *client.PetController
+	Live              *client.LiveController
 	Locale, Route     string
 	Navigate          func(string)
 	OpenItem          func(string)

@@ -15,12 +15,16 @@ var (
 
 func memberForName(members []MeetingMember, name string) *MeetingMember {
 	name = NormalizeMemberName(name)
+	var match *MeetingMember
 	for i := range members {
 		if NormalizeMemberName(members[i].Name) == name {
-			return &members[i]
+			if match != nil {
+				return nil
+			} // Ambiguous legacy names need an explicit selection.
+			match = &members[i]
 		}
 	}
-	return nil
+	return match
 }
 func uniqueItems(target, items []string) []string {
 	for _, item := range items {

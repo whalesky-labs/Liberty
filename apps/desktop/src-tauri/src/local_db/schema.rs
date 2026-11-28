@@ -33,7 +33,16 @@ const MIGRATIONS: &[Migration] = &[
         migrate_v12_live_auto_language,
     ),
     Migration::new(13, "native meeting drafts", migrate_v13_meeting_drafts),
+    Migration::new(14, "native speaker people", migrate_v14_speaker_people),
 ];
+
+fn migrate_v14_speaker_people(transaction: &Transaction<'_>) -> LocalResult<()> {
+    transaction
+        .execute_batch(include_str!(
+            "../../../../../packages/desktop-resources/database/v14-speaker-people.sql"
+        ))
+        .map_err(|err| err.to_string())
+}
 
 fn migrate_v13_meeting_drafts(transaction: &Transaction<'_>) -> LocalResult<()> {
     transaction
@@ -328,6 +337,42 @@ mod tests {
     static TEST_FILE_SEQUENCE: AtomicU64 = AtomicU64::new(0);
 
     #[test]
+    fn speaker_people_v14_upgrade_is_atomic_and_repeatable() {
+        let conn = Connection::open_in_memory().unwrap();
+        let vault = TestCredentialStore::default();
+        apply_schema_with_credentials(&conn, &vault).unwrap();
+        conn.execute_batch("DROP TRIGGER segment_people_renamed; DROP TABLE segment_people; ALTER TABLE meeting_drafts DROP COLUMN people_sha256; UPDATE app_meta SET value='13' WHERE key='schema_version'; INSERT INTO meeting_members(id,name,created_at,updated_at) VALUES('retained','Synthetic person','now','now'); CREATE TABLE segment_people(collision TEXT)").unwrap();
+        assert!(apply_schema_with_credentials(&conn, &vault).is_err());
+        let version: String = conn
+            .query_row(
+                "SELECT value FROM app_meta WHERE key='schema_version'",
+                [],
+                |row| row.get(0),
+            )
+            .unwrap();
+        assert_eq!(version, "13");
+        conn.execute_batch("DROP TABLE segment_people").unwrap();
+        apply_schema_with_credentials(&conn, &vault).unwrap();
+        apply_schema_with_credentials(&conn, &vault).unwrap();
+        let name: String = conn
+            .query_row(
+                "SELECT name FROM meeting_members WHERE id='retained'",
+                [],
+                |row| row.get(0),
+            )
+            .unwrap();
+        assert_eq!(name, "Synthetic person");
+        let tables: i64 = conn
+            .query_row(
+                "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='segment_people'",
+                [],
+                |row| row.get(0),
+            )
+            .unwrap();
+        assert_eq!(tables, 1);
+    }
+
+    #[test]
     fn live_session_migration_preserves_final_text_on_repeat_startup() {
         let conn = Connection::open_in_memory().unwrap();
         let vault = TestCredentialStore::default();
@@ -567,6 +612,7 @@ mod tests {
             "PRAGMA foreign_keys = ON;
              CREATE TABLE app_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
              INSERT INTO app_meta(key, value) VALUES('schema_version', '4');
+             CREATE TABLE transcript_segments(id TEXT PRIMARY KEY, speaker TEXT);
              CREATE TABLE jobs (
                id TEXT PRIMARY KEY,
                enable_speaker INTEGER NOT NULL DEFAULT 1,

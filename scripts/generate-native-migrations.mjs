@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const resources = path.join(root, 'packages/desktop-resources/database');
 const destination = path.join(root, 'apps/native/internal/infrastructure/repositories/schema/migrations_generated.go');
-const version = 13;
+const version = 14;
 const columnAddition = /^ALTER TABLE [a-z_][a-z0-9_]* ADD COLUMN [a-z_][a-z0-9_]* /;
 const plans = [
   ['baselineSQL', 'v01-baseline.sql', ['PRAGMA ']],
@@ -24,6 +24,7 @@ const plans = [
   ['liveSessionsSQL', 'v11-live-sessions.sql', ['CREATE ']],
   ['liveAutoLanguageSQL', 'v12-live-auto-language.sql', [columnAddition]],
   ['meetingDraftsSQL', 'v13-meeting-drafts.sql', ['CREATE ']],
+  ['speakerPeopleSQL', 'v14-speaker-people.sql', ['CREATE ']],
 ];
 
 const lines = [

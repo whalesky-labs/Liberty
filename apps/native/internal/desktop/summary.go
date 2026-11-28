@@ -15,6 +15,8 @@ import (
 )
 
 type SummaryView struct {
+	Compact                                      bool
+	moreOptions                                  bool
 	Client                                       *client.SummaryController
 	Locale                                       string
 	Preferences                                  domain.UIPreferences
@@ -144,7 +146,7 @@ func (v *SummaryView) View(c *ui.Context) {
 }
 func (v *SummaryView) configuration(c *ui.Context, count int) {
 	busy := v.Client.Busy || v.Client.Running()
-	speaker := v.Client.Result != nil && v.Client.Result.Job.DiarizationStatus == "completed" && len(v.Client.Result.Speakers) > 0
+	speaker := v.Client.Result != nil && v.Client.Result.HasSummarySpeakers()
 	ui.Text(c, v.msg("currentConfig")).FontSize(16).Role(ui.RoleHeading).Level(2)
 	labels, ids := []string{v.msg("chooseModel")}, []string{""}
 	for _, m := range v.Client.Options.Models {
@@ -173,26 +175,39 @@ func (v *SummaryView) configuration(c *ui.Context, count int) {
 	if previous != v.templateID {
 		v.chooseTemplate(v.templateID)
 	}
-	includeSpeaker := v.includeSpeaker && speaker
-	if ui.Checkbox(c, &includeSpeaker, v.msg("includeSpeaker")).Disabled(busy || !speaker).Changed() {
-		v.includeSpeaker = includeSpeaker
+	if !v.Compact || v.moreOptions {
+		includeSpeaker := v.includeSpeaker && speaker
+		if ui.Checkbox(c, &includeSpeaker, v.msg("includeSpeaker")).Disabled(busy || !speaker).Changed() {
+			v.includeSpeaker = includeSpeaker
+		}
+		ui.Checkbox(c, &v.includeTimestamp, v.msg("includeTimestamp")).Disabled(busy)
+		useMembers := v.useMembers && speaker
+		if ui.Checkbox(c, &useMembers, v.msg("useMemberMapping")).Disabled(busy || !speaker).Changed() {
+			v.useMembers = useMembers
+		}
+		if !speaker && v.Client.Result != nil && v.Client.Result.Job.EnableSpeaker {
+			ui.Text(c, v.msg("speakerUnavailable")).FontSize(11).TextColor(c.Theme().TextMuted)
+		}
+		ui.Text(c, v.msg("extraInstructions")).FontSize(12)
+		ui.TextArea(c, &v.extra).FillWidth().Height(90).Label(v.msg("extraInstructions")).Placeholder(v.msg("extraInstructionsPlaceholder")).Disabled(busy)
 	}
-	ui.Checkbox(c, &v.includeTimestamp, v.msg("includeTimestamp")).Disabled(busy)
-	useMembers := v.useMembers && speaker
-	if ui.Checkbox(c, &useMembers, v.msg("useMemberMapping")).Disabled(busy || !speaker).Changed() {
-		v.useMembers = useMembers
+	if v.Compact && textButton(c, localized(v.Locale, "更多选项", "More options")).Clicked() {
+		v.moreOptions = !v.moreOptions
 	}
-	if !speaker && v.Client.Result != nil && v.Client.Result.Job.EnableSpeaker {
-		ui.Text(c, v.msg("speakerUnavailable")).FontSize(11).TextColor(c.Theme().TextMuted)
-	}
-	ui.Text(c, v.msg("extraInstructions")).FontSize(12)
-	ui.TextArea(c, &v.extra).FillWidth().Height(90).Label(v.msg("extraInstructions")).Placeholder(v.msg("extraInstructionsPlaceholder")).Disabled(busy)
 	caption := v.msg("submit")
 	if v.Client.Running() {
 		caption = v.msg("submitting")
 	}
 	resumable := latestSummary(v.Client.Runs)
 	resume := resumable != nil && resumable.Status == "failed"
+	if v.Compact {
+		caption = localized(v.Locale, "生成纪要", "Generate notes")
+		if v.Client.Running() {
+			caption = localized(v.Locale, "生成中…", "Generating…")
+		} else if resume {
+			caption = localized(v.Locale, "重试上次生成", "Retry previous generation")
+		}
+	}
 	if ui.Button(c, caption).FillWidth().Disabled(busy || (!resume && (v.modelID == "" || v.templateID == "" || count == 0))).Clicked() {
 		if resume {
 			v.Client.Generate(application.SummaryForm{RunID: resumable.ID})

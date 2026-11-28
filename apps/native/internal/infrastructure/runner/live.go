@@ -8,6 +8,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"time"
 	"unicode/utf8"
@@ -21,6 +22,17 @@ const liveProtocol = "liberty-live-asr"
 type LiveCommand struct {
 	Python, Script, Model, VAD, Directory string
 	Threads                               uint32
+}
+
+func liveInferenceThreads(requested uint32, platform, architecture string) uint32 {
+	// On Apple Silicon, the pinned Torch CPU backend spends more time
+	// coordinating small depthwise convolutions with multiple threads than
+	// computing them. Keep the 600 ms streaming chunks on one inference thread;
+	// file transcription and other platforms retain their existing budgets.
+	if platform == "darwin" && architecture == "arm64" {
+		return 1
+	}
+	return max(1, min(requested, 8))
 }
 
 func ParseLiveEvent(data []byte) (domain.LiveRecognitionEvent, error) {
@@ -72,7 +84,8 @@ func (s LiveCommand) Run(ctx context.Context, frames <-chan domain.LiveAudio, em
 	}
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, s.Python, "-I", s.Script, "--model", s.Model, "--vad", s.VAD, "--threads", strconv.Itoa(int(max(1, min(s.Threads, 8)))))
+	threads := liveInferenceThreads(s.Threads, runtime.GOOS, runtime.GOARCH)
+	cmd := exec.CommandContext(ctx, s.Python, "-I", s.Script, "--model", s.Model, "--vad", s.VAD, "--threads", strconv.Itoa(int(threads)))
 	cmd.Dir = s.Directory
 	control, err := prepareProcess(cmd)
 	if err != nil {

@@ -89,7 +89,7 @@ func TestBloubNativeFramesMatchOriginalSVGComponent(t *testing.T) {
 	cases := []struct {
 		clip string
 		at   float64
-	}{{"idle", 0}, {"idle", 1.48}, {"idle", 5}, {"comet", .8}, {"comet", 1.15}, {"comet", 2.3}, {"thinking", 1.1}, {"paused", 0}, {"failed", 0}}
+	}{{"idle", 0}, {"idle", 1.48}, {"idle", 5}, {"listening", 1.48}, {"comet", .8}, {"comet", 1.15}, {"comet", 2.3}, {"thinking", 1.1}, {"paused", 0}, {"completed", 0}, {"failed", 0}, {"interrupted", 0}}
 	for _, block := range raw.Clips["showcase"].Sequence {
 		for _, offset := range []float64{.1, float64(block.Frames) / 60} {
 			cases = append(cases, struct {

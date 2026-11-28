@@ -24,6 +24,8 @@ type LiveView struct {
 	ConfirmDelete    func()
 	list             ui.ListState
 	listSession      string
+	feed             ui.ListState
+	feedSession      string
 	editing          *domain.LiveSegment
 	mode             string
 	historyOpen      bool
@@ -57,6 +59,9 @@ func liveError(locale string, err error, code string) string {
 	if errors.Is(err, domain.ErrLiveBackpressure) || code == "live_audio_backpressure" {
 		return localized(locale, "音频处理已落后，已停止收听并保留定稿。请关闭其他转写任务后重试。", "Audio processing fell behind. Listening stopped and finalized text was kept. Close other transcription tasks and retry.")
 	}
+	if errors.Is(err, domain.ErrLiveSystemPermission) || code == "live_system_audio_permission_denied" {
+		return localized(locale, "当前应用尚未获得系统声音录制权限。请在 macOS“隐私与安全性 → 录屏与系统录音”中允许当前运行的 Liberty 应用，然后重新打开它。开发版与候选版需分别授权。", "This app does not have system audio recording permission. Allow the running Liberty app in macOS Privacy & Security → Screen & System Audio Recording, then reopen it. Development and candidate apps need separate permission.")
+	}
 	if errors.Is(err, domain.ErrLiveCapture) || code == "live_audio_capture_failed" {
 		return localized(locale, "无法使用所选音频输入，请检查麦克风或屏幕与系统音频录制权限并刷新设备。", "Cannot use the selected audio input. Check microphone or screen/system audio recording permissions and refresh devices.")
 	}
@@ -81,13 +86,14 @@ func liveStamp(ms int64) string {
 func (v *LiveView) View(c *ui.Context) {
 	width, height := c.Size()
 	main := func() {
-		contentScroll(c).Key("live-main-scroll").Fill().MinHeight(0).Children(func() {
-			ui.Column(c).FillWidth().MaxWidth(1120).AlignSelf(ui.Center).Padding(28, 36).Children(func() {
+		ui.Column(c.Key("live-content")).Fill().MinHeight(0).Children(func() {
+			ui.Column(c).Fill().MinHeight(0).MaxWidth(1120).AlignSelf(ui.Center).Padding(20, 28).Gap(12).Children(func() {
 				v.liveContent(c, width, height)
 			})
 		})
 	}
 	if !v.historyOpen {
+		v.historyPanel = ui.Handle{}
 		main()
 		return
 	}
@@ -153,9 +159,9 @@ func (v *LiveView) titlebarActions(c *ui.Context) {
 }
 
 func (v *LiveView) liveMain(c *ui.Context, width, height float32) {
-	ui.Column(c.Key("live-main")).FillWidth().MinWidth(0).Children(func() {
+	ui.Column(c.Key("live-main")).Fill().MinWidth(0).MinHeight(0).Children(func() {
 		if v.mode == "review" {
-			v.captions(c, max(280, height-230))
+			v.captions(c)
 		} else {
 			v.listening(c, width, height)
 		}
@@ -167,96 +173,102 @@ func (v *LiveView) listening(c *ui.Context, width, height float32) {
 	phase := s.Snapshot.Session.State
 	active := domain.LiveActive(phase)
 	busy := s.Busy || s.Preparing
-	ui.Column(c).FillWidth().MaxWidth(760).AlignSelf(ui.Center).AlignItems(ui.Center).Gap(20).Padding(max(4, min(36, (height-650)/4)), 0).Children(func() {
-		ui.Row(c).AlignSelf(ui.Center).Gap(14).Children(func() {
-			label := v.text("自动识别 · 中英互译", "Auto-detect · Chinese ↔ English")
-			if !s.Request.Translate {
-				label = v.text("自动识别 · 中英转写", "Auto-detect · Chinese & English")
-			}
-			ui.Text(c, label).FontSize(13).Padding(7, 16).Radius(18).Background(palette(c).Subpanel)
-		})
-		v.pickup(c, min(float32(240), max(180, height*.27)))
-		ui.Column(c).FillWidth().Gap(8).AlignItems(ui.Center).Children(func() {
-			title := v.text("让语言，跟上你的声音", "Let your words flow")
-			subtitle := v.text("开始收听，原文与译文随声呈现。", "Start listening. See your words and their translation.")
-			if active || phase == "completed" || phase == "failed" || phase == "interrupted" {
-				title = liveStatus(v.Locale, phase)
-				switch phase {
-				case "listening":
-					subtitle = v.text("像平常一样说话就好。", "Just speak naturally.")
-				case "paused":
-					subtitle = v.text("音频采集已暂停，准备好后继续。", "Audio capture paused. Resume whenever you’re ready.")
-				case "preparing":
-					subtitle = v.text("正在准备本地模型，请稍候。", "Getting the local models ready.")
-				case "stopping":
-					subtitle = v.text("正在保存最后一段字幕。", "Saving the final captions.")
-				default:
-					subtitle = v.text("字幕已保留，可查看、编辑与导出。", "Your captions are saved for review and export.")
+	ui.Column(c).Fill().MinHeight(0).Gap(16).Children(func() {
+		ui.Column(c).FillWidth().Shrink(0).MaxWidth(760).AlignSelf(ui.Center).AlignItems(ui.Center).Gap(8).Children(func() {
+			ui.Row(c).AlignSelf(ui.Center).Gap(14).Children(func() {
+				label := v.text("自动识别 · 中英互译", "Auto-detect · Chinese ↔ English")
+				if !s.Request.Translate {
+					label = v.text("自动识别 · 中英转写", "Auto-detect · Chinese & English")
 				}
-			}
-			if s.Preparing {
-				title = v.text("正在准备模型", "Preparing your models")
-				subtitle = v.text("首次下载完成后，即可离线使用。", "Once downloaded, everything works offline.")
-			}
-			ui.Text(c, title).FillWidth().TextAlign(ui.Center).FontSize(26).Role(ui.RoleStatus)
-			ui.Text(c, subtitle).FillWidth().TextAlign(ui.Center).FontSize(14).TextColor(c.Theme().TextMuted)
-		})
-		ui.Row(c).AlignSelf(ui.Center).Gap(10).Children(func() {
-			if !active {
-				label := v.text("开始收听", "Start listening")
-				needsModels := !s.Options.ModelReady || (s.Request.Translate && !s.Options.TranslationReady)
-				if needsModels {
-					label = v.text("下载本地模型", "Download local models")
-				}
-				if s.Preparing {
-					label = v.text("正在下载…", "Downloading…")
-				}
-				if ui.PrimaryButton(c, label).MinWidth(174).Height(46).Radius(23).Disabled(busy || v.editing != nil || needsModels && v.OpenSettings == nil).Clicked() {
-					if needsModels && v.OpenSettings != nil {
-						v.settingsOpen = false
-						v.OpenSettings()
-					} else if s.Request.DeviceID == "" {
-						v.settingsOpen = true
-					} else {
-						s.Begin()
+				ui.Text(c, label).FontSize(13).Padding(7, 16).Radius(18).Background(palette(c).Subpanel)
+			})
+			v.pickup(c, min(float32(144), max(96, height*.16)))
+			ui.Column(c).FillWidth().Gap(8).AlignItems(ui.Center).Children(func() {
+				title := v.text("让语言，跟上你的声音", "Let your words flow")
+				subtitle := v.text("开始收听，原文与译文随声呈现。", "Start listening. See your words and their translation.")
+				if active || phase == "completed" || phase == "failed" || phase == "interrupted" {
+					title = liveStatus(v.Locale, phase)
+					switch phase {
+					case "listening":
+						subtitle = v.text("像平常一样说话就好。", "Just speak naturally.")
+					case "paused":
+						subtitle = v.text("音频采集已暂停，准备好后继续。", "Audio capture paused. Resume whenever you’re ready.")
+					case "preparing":
+						subtitle = v.text("正在加载本地模型，准备好后再开始说话。", "Loading local models. Speak once listening starts.")
+					case "stopping":
+						subtitle = v.text("正在保存最后一段字幕。", "Saving the final captions.")
+					default:
+						if stateHasLiveCaptions(s.Snapshot) {
+							subtitle = v.text("字幕已保留，可查看、编辑与导出。", "Your captions are saved for review and export.")
+						} else {
+							subtitle = v.text("本次没有识别到语音，可检查音频输入后重试。", "No speech was recognized. Check the audio input and try again.")
+						}
 					}
 				}
-				if s.Preparing && textButton(c, v.text("取消下载", "Cancel download")).MinHeight(44).Clicked() {
-					s.CancelPrepare()
+				if s.Preparing {
+					title = v.text("正在准备模型", "Preparing your models")
+					subtitle = v.text("首次下载完成后，即可离线使用。", "Once downloaded, everything works offline.")
 				}
-			} else {
-				label, command := v.text("暂停", "Pause"), "pause"
-				if phase == "paused" {
-					label, command = v.text("继续收听", "Resume listening"), "resume"
+				ui.Text(c, title).FillWidth().TextAlign(ui.Center).FontSize(22).Role(ui.RoleStatus)
+				ui.Text(c, subtitle).FillWidth().TextAlign(ui.Center).FontSize(14).TextColor(c.Theme().TextMuted)
+			})
+			ui.Row(c).AlignSelf(ui.Center).Gap(10).Children(func() {
+				if !active {
+					label := v.text("开始收听", "Start listening")
+					needsModels := !s.Options.ModelReady || (s.Request.Translate && !s.Options.TranslationReady)
+					if needsModels {
+						label = v.text("下载本地模型", "Download local models")
+					}
+					if s.Preparing {
+						label = v.text("正在下载…", "Downloading…")
+					}
+					if ui.PrimaryButton(c, label).MinWidth(160).Height(42).Radius(21).Disabled(busy || v.editing != nil || needsModels && v.OpenSettings == nil).Clicked() {
+						if needsModels && v.OpenSettings != nil {
+							v.settingsOpen = false
+							v.OpenSettings()
+						} else if s.Request.DeviceID == "" {
+							v.settingsOpen = true
+						} else {
+							s.Begin()
+						}
+					}
+					if s.Preparing && textButton(c, v.text("取消下载", "Cancel download")).MinHeight(44).Clicked() {
+						s.CancelPrepare()
+					}
+				} else {
+					label, command := v.text("暂停", "Pause"), "pause"
+					if phase == "paused" {
+						label, command = v.text("继续收听", "Resume listening"), "resume"
+					}
+					if ui.PrimaryButton(c, label).MinWidth(132).Height(42).Radius(21).Disabled(busy || (phase != "listening" && phase != "paused")).Clicked() {
+						s.Control(command)
+					}
+					if ui.Button(c, v.text("结束", "Finish")).MinWidth(88).Height(42).Radius(21).Disabled(busy || phase == "stopping").Clicked() {
+						s.Control("stop")
+					}
 				}
-				if ui.PrimaryButton(c, label).MinWidth(142).Height(46).Radius(23).Disabled(busy || (phase != "listening" && phase != "paused")).Clicked() {
-					s.Control(command)
+				anchor := ui.ButtonBase(c).Size(42, 42).Radius(21).Background(palette(c).Subpanel).Label(v.text("收听设置", "Listening settings")).Expanded(v.settingsOpen).Disabled(active || busy).Children(func() {
+					ui.Icon(c, presentation.Icon("accent")).Size(18, 18).TextColor(c.Theme().TextMuted).AlignSelf(ui.Center)
+				}).Justify(ui.Center)
+				if anchor.Clicked() {
+					v.settingsOpen = !v.settingsOpen
 				}
-				if ui.Button(c, v.text("结束", "Finish")).MinWidth(88).Height(46).Radius(23).Disabled(busy || phase == "stopping").Clicked() {
-					s.Control("stop")
+				v.settings(c, anchor, min(float32(340), width-64), active || busy)
+			})
+			device := v.text("选择音频输入", "Choose an audio input")
+			for _, d := range s.Options.Devices {
+				if d.ID == s.Request.DeviceID {
+					device = d.Name
+					break
 				}
 			}
-			anchor := ui.ButtonBase(c).Size(46, 46).Radius(23).Background(palette(c).Subpanel).Label(v.text("收听设置", "Listening settings")).Expanded(v.settingsOpen).Disabled(active || busy).Children(func() {
-				ui.Icon(c, presentation.Icon("accent")).Size(18, 18).TextColor(c.Theme().TextMuted).AlignSelf(ui.Center)
-			}).Justify(ui.Center)
-			if anchor.Clicked() {
-				v.settingsOpen = !v.settingsOpen
+			if active {
+				ui.Text(c, device).MaxWidth(480).MinHeight(28).TextAlign(ui.Center).FontSize(12).TextColor(c.Theme().TextMuted)
+			} else if textButton(c, device).MaxWidth(480).MinHeight(28).Disabled(busy).Clicked() {
+				v.settingsOpen = true
 			}
-			v.settings(c, anchor, min(float32(340), width-64), active || busy)
 		})
-		device := v.text("选择音频输入", "Choose an audio input")
-		for _, d := range s.Options.Devices {
-			if d.ID == s.Request.DeviceID {
-				device = d.Name
-				break
-			}
-		}
-		if active {
-			ui.Text(c, device).MaxWidth(480).MinHeight(28).TextAlign(ui.Center).FontSize(12).TextColor(c.Theme().TextMuted)
-		} else if textButton(c, device).MaxWidth(480).MinHeight(28).Disabled(busy).Clicked() {
-			v.settingsOpen = true
-		}
-		v.focusedCaptions(c)
+		v.captionFeed(c)
 	})
 }
 
@@ -320,43 +332,6 @@ func (v *LiveView) settings(c *ui.Context, anchor ui.Element, width float32, dis
 			}
 		})
 	}).Label(v.text("收听设置面板", "Listening settings panel"))
-}
-
-func (v *LiveView) focusedCaptions(c *ui.Context) {
-	s := v.Client
-	var latest *domain.LiveSegment
-	if n := len(s.Snapshot.Segments); n > 0 {
-		latest = &s.Snapshot.Segments[n-1]
-	}
-	if latest == nil && s.Snapshot.Partial == nil {
-		return
-	}
-	ui.Column(c).FillWidth().MaxWidth(720).Padding(16, 12).Gap(14).Label(v.text("当前字幕", "Current caption")).Children(func() {
-		if latest != nil {
-			ui.Text(c, latest.Text).FillWidth().FontSize(18).TextAlign(ui.Center).Selectable()
-			if latest.Translation != "" {
-				ui.Text(c, latest.Translation).FillWidth().FontSize(21).TextColor(palette(c).NavAccent).TextAlign(ui.Center).Selectable()
-			} else if s.Snapshot.Session.Translate {
-				label := v.text("正在翻译…", "Translating…")
-				if latest.TranslationState == "failed" {
-					label = v.text("译文待补充，可在完整字幕中重试。", "Translation pending. Retry from full captions.")
-				}
-				ui.Text(c, label).FillWidth().FontSize(14).TextColor(c.Theme().TextMuted).TextAlign(ui.Center)
-			}
-		}
-		if partial := s.Snapshot.Partial; partial != nil {
-			ui.Text(c, partial.Text).FillWidth().FontSize(16).TextColor(c.Theme().TextMuted).TextAlign(ui.Center).Selectable()
-			ui.Text(c, v.text("识别中…", "Recognizing…")).FillWidth().FontSize(12).TextColor(c.Theme().TextMuted).TextAlign(ui.Center)
-		}
-		if textButton(c, v.text("查看完整字幕", "View full captions")).AlignSelf(ui.Center).MinHeight(36).Disabled(s.Busy).Clicked() {
-			v.mode = "review"
-			if domain.LiveActive(s.Snapshot.Session.State) {
-				s.ShowCurrent()
-			} else {
-				s.Select(s.Snapshot.Session, 0)
-			}
-		}
-	})
 }
 
 func (v *LiveView) selectField(c *ui.Context, label string, id *string, ids, labels []string, disabled bool) {
@@ -468,7 +443,7 @@ func (v *LiveView) historySession(c *ui.Context, session domain.LiveSession, sta
 	}
 }
 
-func (v *LiveView) captions(c *ui.Context, height float32) {
+func (v *LiveView) captions(c *ui.Context) {
 	s := v.Client
 	session := s.Snapshot.Session
 	segments := s.Snapshot.Segments
@@ -521,7 +496,7 @@ func (v *LiveView) captions(c *ui.Context, height float32) {
 		count++
 	}
 	if count == 0 {
-		ui.Column(c).FillWidth().Height(height).Padding(28).Radius(10).Background(palette(c).Panel).Justify(ui.Center).AlignItems(ui.Center).Children(func() {
+		ui.Column(c).Fill().MinHeight(0).Padding(28).Radius(10).Background(palette(c).Panel).Justify(ui.Center).AlignItems(ui.Center).Children(func() {
 			ui.Text(c, v.text("原文与译文会显示在这里", "Original text and translations appear here")).FontSize(17)
 			ui.Text(c, v.text("选择音频输入后开始收听。暂停会释放音频设备。", "Select an audio input and start listening. Pausing releases the audio devices.")).FontSize(12).TextColor(c.Theme().TextMuted)
 		})
@@ -544,22 +519,21 @@ func (v *LiveView) captions(c *ui.Context, height float32) {
 		} else {
 			segment = segments[index]
 		}
-		ui.Column(c).FillWidth().Padding(16, 8).Gap(10).Children(func() {
+		ui.Column(c).FillWidth().Padding(12, 8).Gap(7).Children(func() {
 			label := liveStamp(segment.StartMS)
 			if pending {
 				label += " · " + v.text("识别中", "Recognizing")
 			}
-			ui.Text(c, label).FontSize(11).TextColor(c.Theme().TextMuted)
-			if s.Selected != nil && !domain.LiveActive(session.State) && textButton(c, v.text("编辑", "Edit")).Disabled(s.Busy || v.editing != nil).Clicked() {
-				copy := segment
-				v.editing = &copy
-			}
+			ui.Row(c).FillWidth().AlignItems(ui.Center).Children(func() {
+				ui.Text(c, label).Grow(1).FontSize(12).TextColor(c.Theme().TextMuted)
+				if s.Selected != nil && !domain.LiveActive(session.State) && textButton(c, v.text("编辑", "Edit")).MinHeight(32).Disabled(s.Busy || v.editing != nil).Clicked() {
+					copy := segment
+					v.editing = &copy
+				}
+			})
 			ui.Text(c, segment.Text).FillWidth().FontSize(16).Selectable()
 			if segment.Translation != "" {
 				ui.Text(c, segment.Translation).FillWidth().FontSize(15).TextColor(c.Theme().Accent).Selectable()
-				if segment.TranslationState == "completed" && segment.TranslationMS > 0 {
-					ui.Text(c, fmt.Sprintf(v.text("翻译耗时 %.1f 秒", "Translated in %.1f s"), float64(segment.TranslationMS)/1000)).FontSize(11).TextColor(c.Theme().TextMuted)
-				}
 			} else if session.Translate && !pending {
 				label := v.text("等待翻译…", "Waiting for translation…")
 				if segment.TranslationState == "failed" {
@@ -569,7 +543,7 @@ func (v *LiveView) captions(c *ui.Context, height float32) {
 			}
 			separator(c)
 		})
-	}).FillWidth().Height(height).Gap(10).Label(v.text("字幕列表", "Captions"))
+	}).FillWidth().Grow(1).MinHeight(0).Gap(2).Label(v.text("字幕列表", "Captions"))
 	if s.Selected != nil {
 		ui.Row(c).FillWidth().Gap(8).Children(func() {
 			if textButton(c, v.text("回到开头", "First page")).Disabled(s.Busy || v.editing != nil || s.SegmentAfter == 0).Clicked() {
@@ -617,9 +591,18 @@ func (w *Workspace) AttachLive(service *application.LiveService) {
 	controller := client.NewLive(service, &NativeLiveFiles{Parent: w.main, Service: service}, mygo.RunOnMain, func() {
 		if !w.closed {
 			w.main.Invalidate()
+			if w.companions != nil {
+				w.companions.updateLiveCaption()
+			}
 		}
 	})
 	w.live = &LiveView{Client: controller, Locale: w.preferences.Locale, OpenSettings: w.openRuntimeSettings}
+	if w.pet != nil {
+		w.pet.Live = controller
+	}
+	if w.companions != nil {
+		controller.SetCompanionVisible(w.companions.visibleCount() > 0)
+	}
 	if w.runtime != nil {
 		w.runtime.Live = controller
 	}

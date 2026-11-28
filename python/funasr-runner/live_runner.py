@@ -86,7 +86,7 @@ class Protocol:
 
 
 class Decoder:
-    """Model caches and audio history are bounded and reset at phrase boundaries."""
+    """Keep recognition continuous; caption boundaries do not reset the model."""
 
     def __init__(self, asr, vad, emit):
         import numpy as np
@@ -100,9 +100,10 @@ class Decoder:
     def reset(self):
         self.asr_cache, self.vad_cache = {}, {}
         self.pending = bytearray()
-        self.preroll = bytearray()
+        self.history = bytearray()
         self.vad_pending = bytearray()
         self.vad_base = self.end_ms
+        self.cursor_ms = self.end_ms
         self.start_ms = self.end_ms
         self.active = False
         self.text = ""
@@ -131,16 +132,78 @@ class Decoder:
             self.revision += 1
             if not final:
                 self.emit("partial", segmentId=self.segment, revision=self.revision,
-                          startMs=self.start_ms, endMs=self.end_ms, text=self.text)
+                          startMs=self.start_ms, endMs=self.cursor_ms, text=self.text)
 
-    def finish(self, end_ms=None):
+    def publish(self, end_ms):
+        if self.text.strip():
+            self.revision += 1
+            self.emit("final", segmentId=self.segment, revision=self.revision,
+                      startMs=self.start_ms, endMs=max(self.start_ms, end_ms),
+                      text=self.text.strip())
+            self.text = ""
+            self.segment += 1
+            self.revision = 0
+            self.start_ms = end_ms
+
+    def append_audio(self, end_ms):
+        end_ms = max(self.cursor_ms, min(self.end_ms, end_ms))
+        # Publish only when more audio follows, leaving a nonempty interval for
+        # the model's delayed tail if the user stops at this caption boundary.
+        if end_ms > self.cursor_ms and self.text and self.cursor_ms - self.start_ms >= 6000:
+            self.publish(self.cursor_ms)
+        base = self.end_ms - len(self.history) // 32
+        start = max(base, self.cursor_ms)
+        self.pending.extend(self.history[(start - base) * 32:(end_ms - base) * 32])
+        self.cursor_ms = end_ms
+        if len(self.pending) >= 19200:
+            self.infer()
+
+    def finish_phrase(self):
         if self.active:
             self.infer(final=True)
-            if self.text.strip():
-                self.revision += 1
-                self.emit("final", segmentId=self.segment, revision=self.revision,
-                          startMs=self.start_ms, endMs=max(self.start_ms, end_ms or self.end_ms),
-                          text=self.text.strip())
+            self.publish(self.cursor_ms)
+        self.active = False
+        self.asr_cache = {}
+        self.pending.clear()
+
+    def detect(self, final=False):
+        if not self.vad_pending and not final:
+            return
+        # Feed a small silence tail on explicit stop/pause so VAD can emit a
+        # delayed start even when the last capture frame is shorter than 200 ms.
+        # Padding never enters ASR or the captured-audio timeline.
+        pcm = bytes(self.vad_pending) + (bytes(FRAME_BYTES) if final else b"")
+        result = self.vad.generate(
+            input=self.samples(pcm), cache=self.vad_cache,
+            is_final=final, chunk_size=200, max_end_silence_time=600,
+            disable_pbar=True, disable_log=True,
+        )
+        self.vad_pending.clear()
+        for item in result:
+            for start, end in item.get("value", []):
+                end_ms = min(self.end_ms, self.vad_base + int(end))
+                # Replayed VAD context may describe audio already consumed.
+                if end >= 0 and end_ms <= self.cursor_ms and not self.active:
+                    continue
+                if start >= 0 and end != 0 and not self.active:
+                    base = self.end_ms - len(self.history) // 32
+                    self.start_ms = max(base, self.cursor_ms, self.vad_base + int(start))
+                    if self.start_ms >= self.end_ms:
+                        continue
+                    self.active = True
+                    self.segment += 1
+                    self.revision = 0
+                    self.cursor_ms = self.start_ms
+                if end >= 0 and self.active:
+                    self.append_audio(end_ms)
+                    self.finish_phrase()
+        if self.active:
+            self.append_audio(self.end_ms)
+
+    def finish(self):
+        if self.history:
+            self.detect(final=True)
+        self.finish_phrase()
         self.reset()
 
     def feed(self, pcm, offset):
@@ -149,37 +212,19 @@ class Decoder:
             self.end_ms = offset
             self.reset()
         self.end_ms = offset + len(pcm) // 32
-        if self.active:
-            self.pending.extend(pcm)
-        else:
-            self.preroll.extend(pcm)
-            del self.preroll[:-19200]  # At most 600 ms before the VAD start.
+        self.history.extend(pcm)
         self.vad_pending.extend(pcm)
-        ending = None
+        # Route audio after VAD has reported all boundaries in this block. This
+        # retains a second phrase arriving in the same VAD response.
         if len(self.vad_pending) >= 6400:
-            result = self.vad.generate(
-                input=self.samples(bytes(self.vad_pending)), cache=self.vad_cache,
-                is_final=False, chunk_size=200, max_end_silence_time=600,
-                disable_pbar=True, disable_log=True,
-            )
-            self.vad_pending.clear()
-            for item in result:
-                for start, end in item.get("value", []):
-                    if start >= 0 and end != 0 and not self.active:
-                        self.active = True
-                        self.segment += 1
-                        self.revision = 0
-                        self.start_ms = max(self.end_ms - len(self.preroll) // 32, self.vad_base + int(start))
-                        self.pending.extend(self.preroll)
-                        self.preroll.clear()
-                    if end > 0 and self.active:
-                        ending = min(self.end_ms, self.vad_base + int(end))
-        if self.active and len(self.pending) >= 19200:
-            self.infer()
-        if ending is not None or (self.active and self.end_ms - self.start_ms >= 12000):
-            self.finish(ending)
-        elif not self.active and self.end_ms - self.vad_base >= 15000:
-            self.reset()
+            self.detect()
+        del self.history[:-38400]  # Bounded 1.2 s history for delayed VAD starts.
+        if self.end_ms - self.vad_base >= 12000:
+            # Bound VAD history even for uninterrupted speech. Reprime only VAD
+            # with recent audio; keep ASR state and its pending samples intact.
+            self.vad_cache = {}
+            self.vad_pending = self.history[-19200:]
+            self.vad_base = self.end_ms - len(self.vad_pending) // 32
 
 
 def serve(stream, protocol, decoder):

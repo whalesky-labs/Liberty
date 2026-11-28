@@ -13,6 +13,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -44,18 +45,39 @@ func (a realLiveASR) Run(ctx context.Context, frames <-chan domain.LiveAudio, em
 type pacedFixtureCapture struct {
 	ffmpeg, input, directory string
 	loop                     bool
+	acceptedMS               *atomic.Int64
 }
 
 func (p pacedFixtureCapture) Devices(context.Context) ([]domain.AudioDevice, error) {
 	return []domain.AudioDevice{{ID: "public-fixture", Name: "Public test audio"}}, nil
 }
 func (p pacedFixtureCapture) Capture(ctx context.Context, _ string, emit func([]byte) error) error {
-	args := []string{"-hide_banner", "-nostdin", "-loglevel", "error", "-re"}
+	args := []string{"-hide_banner", "-nostdin", "-loglevel", "error"}
 	if p.loop {
 		args = append(args, "-stream_loop", "-1")
 	}
 	args = append(args, "-i", p.input, "-af", "apad=pad_dur=1", "-ac", "1", "-ar", "16000", "-f", "s16le", "pipe:1")
-	err := runner.CapturePCM(ctx, p.ffmpeg, args, p.directory, emit)
+	started := time.Now()
+	var elapsedMS int64
+	err := runner.CapturePCM(ctx, p.ffmpeg, args, p.directory, func(pcm []byte) error {
+		// Pace at the callback boundary: ffmpeg -re may emit an initial burst
+		// ahead of the clock, which would understate end-to-end audio latency.
+		elapsedMS += int64(len(pcm) / 32)
+		timer := time.NewTimer(max(0, time.Until(started.Add(time.Duration(elapsedMS)*time.Millisecond))))
+		defer timer.Stop()
+		select {
+		case <-timer.C:
+		case <-ctx.Done():
+			return ctx.Err()
+		}
+		if err := emit(pcm); err != nil {
+			return err
+		}
+		if p.acceptedMS != nil {
+			p.acceptedMS.Add(int64(len(pcm) / 32))
+		}
+		return nil
+	})
 	if err != nil {
 		return err
 	}
@@ -77,6 +99,10 @@ func TestRealLiveASROfflineTranslationPersistenceAndSubtitleExport(t *testing.T)
 			t.Fatal("soak duration must be 60..7200 seconds")
 		}
 		soak = time.Duration(seconds) * time.Second
+	}
+	continuous := os.Getenv("LIBERTY_NATIVE_LIVE_CONTINUOUS") == "1"
+	if continuous && soak == 0 {
+		t.Fatal("continuous speech acceptance requires a paced soak")
 	}
 	cache := os.Getenv("LIBERTY_NATIVE_UPGRADE_ROOT")
 	seed := os.Getenv("LIBERTY_NATIVE_UPGRADE_MODEL_SEED")
@@ -139,7 +165,13 @@ func TestRealLiveASROfflineTranslationPersistenceAndSubtitleExport(t *testing.T)
 	}
 	if soak > 0 {
 		padded := filepath.Join(directory, "public-padded.wav")
-		if err := exec.CommandContext(ctx, paths["ffmpeg"], "-hide_banner", "-nostdin", "-loglevel", "error", "-i", publicAudio, "-af", "apad=pad_dur=1", "-ac", "1", "-ar", "16000", padded).Run(); err != nil {
+		filter := "apad=pad_dur=1"
+		if continuous {
+			// Remove the public fixture's pauses to exercise sustained inference,
+			// including ASR caption boundaries and periodic VAD cache renewal.
+			filter = "atrim=start=0.8:end=5,asetpts=PTS-STARTPTS"
+		}
+		if err := exec.CommandContext(ctx, paths["ffmpeg"], "-hide_banner", "-nostdin", "-loglevel", "error", "-i", publicAudio, "-af", filter, "-ac", "1", "-ar", "16000", padded).Run(); err != nil {
 			t.Fatal("public fixture padding failed")
 		}
 		publicAudio = padded
@@ -166,6 +198,10 @@ func TestRealLiveASROfflineTranslationPersistenceAndSubtitleExport(t *testing.T)
 	vad := filepath.Join(paths["model"], "modelscope", "models", "iic", "speech_fsmn_vad_zh-cn-16k-common-pytorch")
 	var recognitionReady time.Time
 	var finalDelays []float64
+	var audioDelays []float64
+	var processedMS, processingMS int64
+	var invalidAudioTimeline bool
+	var acceptedMS atomic.Int64
 	asr := realLiveASR{command: runner.LiveCommand{Python: paths["python"], Script: filepath.Join(resources, "live_runner.py"), Model: model, VAD: vad, Directory: directory, Threads: 2}, record: func(event domain.LiveRecognitionEvent) {
 		if event.Type == "ready" {
 			recognitionReady = time.Now()
@@ -173,8 +209,14 @@ func TestRealLiveASROfflineTranslationPersistenceAndSubtitleExport(t *testing.T)
 		if event.Type == "final" && !recognitionReady.IsZero() {
 			finalDelays = append(finalDelays, max(0, time.Since(recognitionReady).Seconds()-float64(event.EndMS)/1000))
 		}
+		if event.Type == "meter" && !recognitionReady.IsZero() {
+			invalidAudioTimeline = invalidAudioTimeline || event.EndMS <= processedMS || event.EndMS-processedMS > 100
+			processedMS = event.EndMS
+			processingMS += event.ProcessingMS
+			audioDelays = append(audioDelays, max(0, time.Since(recognitionReady).Seconds()-float64(event.EndMS)/1000))
+		}
 	}}
-	service := application.NewLiveService(store, pacedFixtureCapture{ffmpeg: paths["ffmpeg"], input: publicAudio, directory: directory, loop: soak > 0}, asr, translator, &liveBudgetFixture{})
+	service := application.NewLiveService(store, pacedFixtureCapture{ffmpeg: paths["ffmpeg"], input: publicAudio, directory: directory, loop: soak > 0, acceptedMS: &acceptedMS}, asr, translator, &liveBudgetFixture{})
 	defer service.Close()
 	sampler := &system.MetricsSampler{}
 	baseline, err := sampler.Sample(ctx)
@@ -291,12 +333,20 @@ func TestRealLiveASROfflineTranslationPersistenceAndSubtitleExport(t *testing.T)
 		}
 	}
 	service.Close()
+	if invalidAudioTimeline || processedMS == 0 || processedMS != acceptedMS.Load() {
+		t.Fatal("recognizer did not process every accepted audio frame", processedMS, acceptedMS.Load())
+	}
 	postStop, err := sampler.Sample(ctx)
 	if err != nil {
 		t.Fatal("stop metrics failed", err)
 	}
 	rows, err := store.LiveSegments(ctx, run.ID, 0, 10)
-	if err != nil || len(rows) == 0 || (soak == 0 && autoFixture == "" && len(rows) != 1) || !strings.Contains(rows[0].Text, "语音识别") || !strings.Contains(strings.ToLower(rows[0].Translation), "recognition") {
+	var original, translated string
+	for _, row := range rows {
+		original += row.Text
+		translated += row.Translation + " "
+	}
+	if err != nil || len(rows) == 0 || (soak == 0 && autoFixture == "" && len(rows) != 1) || !strings.Contains(original, "语音识别") || !strings.Contains(strings.ToLower(translated), "recognition") {
 		t.Fatal("ASR/offline translation result was not persisted", err)
 	}
 	if autoFixture != "" {
@@ -364,7 +414,7 @@ func TestRealLiveASROfflineTranslationPersistenceAndSubtitleExport(t *testing.T)
 			slices.Sort(copy)
 			return copy[int(float64(len(copy)-1)*p)]
 		}
-		report := map[string]any{"durationSeconds": soak.Seconds(), "segments": saved.SegmentCount, "memoryKind": postStop.MemoryKind, "baselineMiB": float64(baseline.MemoryBytes) / (1 << 20), "afterStopMiB": float64(postStop.MemoryBytes) / (1 << 20), "memoryP50MiB": percentile(memory, .5), "memoryP95MiB": percentile(memory, .95), "memoryMaxMiB": percentile(memory, 1), "cpuP50Percent": percentile(cpu, .5), "cpuP95Percent": percentile(cpu, .95), "cpuMaxPercent": percentile(cpu, 1), "finalDelayP95Seconds": percentile(finalDelays, .95), "translationP95MS": percentile(translationMS, .95), "samples": samples}
+		report := map[string]any{"durationSeconds": soak.Seconds(), "continuousSpeech": continuous, "acceptedAudioMS": acceptedMS.Load(), "processedAudioMS": processedMS, "recognitionRTF": float64(processingMS) / float64(processedMS), "audioDelayP95Seconds": percentile(audioDelays, .95), "audioDelayMaxSeconds": percentile(audioDelays, 1), "segments": saved.SegmentCount, "memoryKind": postStop.MemoryKind, "baselineMiB": float64(baseline.MemoryBytes) / (1 << 20), "afterStopMiB": float64(postStop.MemoryBytes) / (1 << 20), "memoryP50MiB": percentile(memory, .5), "memoryP95MiB": percentile(memory, .95), "memoryMaxMiB": percentile(memory, 1), "cpuP50Percent": percentile(cpu, .5), "cpuP95Percent": percentile(cpu, .95), "cpuMaxPercent": percentile(cpu, 1), "finalDelayP95Seconds": percentile(finalDelays, .95), "translationP95MS": percentile(translationMS, .95), "samples": samples}
 		data, err := json.Marshal(report)
 		if err != nil {
 			t.Fatal(err)
@@ -377,6 +427,9 @@ func TestRealLiveASROfflineTranslationPersistenceAndSubtitleExport(t *testing.T)
 		t.Log("live_soak_metrics", string(summary))
 		if len(translationMS) != int(saved.SegmentCount) || postStop.MemoryBytes > baseline.MemoryBytes+128<<20 {
 			t.Fatal("incomplete persistence or worker memory not released")
+		}
+		if continuous && (processingMS >= processedMS || percentile(audioDelays, .95) > 2 || percentile(audioDelays, 1) > 5) {
+			t.Fatal("continuous recognition could not keep up with paced audio")
 		}
 	}
 	t.Log("Paced public audio -> real ASR partial/final -> real local translation -> SQLite -> bilingual VTT -> reopen passed without credentials or network translation. Corpus quality is a separate acceptance gate.")

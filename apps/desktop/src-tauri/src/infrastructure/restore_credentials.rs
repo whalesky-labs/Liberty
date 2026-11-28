@@ -341,6 +341,7 @@ mod tests {
         Migration::new(11, "v11", noop),
         Migration::new(12, "v12", noop),
         Migration::new(13, "v13", noop),
+        Migration::new(14, "v14", noop),
     ];
 
     struct NoSecrets;
@@ -466,11 +467,11 @@ mod tests {
 
     #[test]
     fn v10_and_old_schema_import_after_upgrade_and_reopen_idempotently() {
-        for version in [0, 2, 9, 10, 11, 12, 13] {
+        for version in [0, 2, 9, 10, 11, 12, 13, 14] {
             let mut profile = Profile::new(version);
             let (path, data) =
                 profile.record("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", &["synthetic-retired"]);
-            assert_eq!(profile.migrate().unwrap(), 13);
+            assert_eq!(profile.migrate().unwrap(), 14);
             assert!(!path.exists());
             assert_eq!(profile.count(), 1);
             assert_eq!(profile.main_count(), 1);
@@ -698,7 +699,7 @@ mod tests {
     #[test]
     fn checkpoint_block_keeps_new_and_existing_normal_wal_intents_replayable() {
         for existing in [false, true] {
-            let mut profile = Profile::new(13);
+            let mut profile = Profile::new(14);
             profile.conn.busy_timeout(Duration::ZERO).unwrap();
             profile
                 .conn

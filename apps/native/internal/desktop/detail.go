@@ -109,6 +109,10 @@ func (w *Workspace) closeDetail() {
 }
 
 func (w *Workspace) openDetailFromSource(id, source string) {
+	if w.scopes != nil && source == "local" {
+		w.openMeeting(id, source)
+		return
+	}
 	if w.closed || id == "" || w.meetings == nil || source != "local" && source != "remote" {
 		return
 	}

@@ -46,10 +46,13 @@ export function sampleBloub({ source, BotEngine, RAYON, DEMI_VIEWBOX, EXPRESSION
     clips[name] = { fps: seconds ? 30 : 0, frames };
   }
   clip("idle", "idle", 12);
+  clip("listening", "idle", 12, "attentif");
   clip("comet", "comet", 3);
   clip("thinking", "thinking", 3);
   clip("paused", "idle", 0, "somnolent", 1);
+  clip("completed", "idle", 0, "heureux", 1);
   clip("failed", "idle", 0, "triste", 1);
+  clip("interrupted", "idle", 0, "confus", 1);
 
   // Use the same ordered catalogue and durations as the original player. One
   // engine carries transitions across state boundaries, including comet -> idle

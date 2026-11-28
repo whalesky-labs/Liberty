@@ -14,6 +14,7 @@ var ErrMeetingDraftConflict = errors.New("meeting_draft_conflict")
 // Manual notes are independent of immutable AI runs. They can also be written
 // without configuring AI, and are never replaced by a late AI completion.
 type MeetingDraft struct {
+	PeopleSHA256                  string
 	Revision                      int64
 	Summary                       Summary
 	SourceRunID, TranscriptSHA256 string
@@ -21,6 +22,14 @@ type MeetingDraft struct {
 }
 
 func (d MeetingDraft) Validate() error {
+	if d.PeopleSHA256 != "" {
+		if len(d.PeopleSHA256) != 64 {
+			return ErrMeetingDraft
+		}
+		if _, err := hex.DecodeString(d.PeopleSHA256); err != nil {
+			return ErrMeetingDraft
+		}
+	}
 	if d.Revision < 0 || d.Revision >= 1<<63-1 || len(d.SourceRunID) > 256 || len(d.TranscriptSHA256) != 64 {
 		return ErrMeetingDraft
 	}

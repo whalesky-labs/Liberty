@@ -16,9 +16,12 @@ import (
 )
 
 type liveCaptureFixture struct {
-	frames  chan []byte
-	started chan struct{}
-	active  atomic.Int32
+	frames    chan []byte
+	started   chan struct{}
+	active    atomic.Int32
+	emitted   atomic.Int32
+	failAfter int
+	failure   error
 }
 
 func (c *liveCaptureFixture) Devices(context.Context) ([]domain.AudioDevice, error) {
@@ -28,6 +31,10 @@ func (c *liveCaptureFixture) Capture(ctx context.Context, _ string, emit func([]
 	c.active.Add(1)
 	defer c.active.Add(-1)
 	c.started <- struct{}{}
+	if c.failure != nil {
+		return c.failure
+	}
+	count := 0
 	for {
 		select {
 		case <-ctx.Done():
@@ -35,6 +42,11 @@ func (c *liveCaptureFixture) Capture(ctx context.Context, _ string, emit func([]
 		case pcm := <-c.frames:
 			if err := emit(pcm); err != nil {
 				return err
+			}
+			c.emitted.Add(1)
+			count++
+			if c.failAfter > 0 && count == c.failAfter {
+				return domain.ErrLiveBackpressure
 			}
 		}
 	}
@@ -160,6 +172,36 @@ func TestTemporaryASRBurstUsesBoundedCaptureQueueWithoutDroppingFrames(t *testin
 	awaitLive(t, s, func(v domain.LiveSnapshot) bool { return v.Session.State == "completed" && !budget.reserved.Load() })
 	if accepted.Load() != 35 {
 		t.Fatal("audio frames lost")
+	}
+}
+
+func TestLiveCaptureFailureDrainsAcceptedAudioBeforeReportingFailure(t *testing.T) {
+	gate := make(chan struct{})
+	var accepted atomic.Int32
+	s, store, capture, _, budget, _ := newLiveFixture(t, liveASRFixture{gate: gate, accepted: &accepted})
+	capture.failAfter = 35
+	request := liveRequest()
+	request.Translate = false
+	run, err := s.Start(context.Background(), request)
+	if err != nil {
+		t.Fatal(err)
+	}
+	awaitLive(t, s, func(v domain.LiveSnapshot) bool { return v.Session.State == "listening" })
+	for range 35 {
+		capture.frames <- make([]byte, domain.LiveFrameBytes)
+	}
+	awaitLive(t, s, func(v domain.LiveSnapshot) bool { return capture.active.Load() == 0 })
+	// The capture callback may reach its own 25-frame limit before the
+	// service is scheduled. Every successfully enqueued frame must survive.
+	emitted := capture.emitted.Load()
+	close(gate)
+	awaitLive(t, s, func(v domain.LiveSnapshot) bool { return v.Session.State == "failed" && !budget.reserved.Load() })
+	if emitted < 25 || accepted.Load() != emitted || s.Snapshot().Session.ErrorCode != "live_audio_backpressure" {
+		t.Fatal("capture failure discarded accepted audio or lost the failure code", accepted.Load())
+	}
+	rows, err := store.LiveSegments(context.Background(), run.ID, 0, 100)
+	if err != nil || len(rows) != int((emitted+1)/2) || rows[len(rows)-1].EndMS != int64(emitted)*100 {
+		t.Fatal("accepted tail was not persisted", err)
 	}
 }
 
@@ -373,7 +415,7 @@ func TestLiveSessionPersistsFinalsPausesCaptureAndDrainsBeforeRelease(t *testing
 	}
 }
 func TestLiveStopDuringPreparationNeverOpensMicrophone(t *testing.T) {
-	s, _, capture, _, budget, _ := newLiveFixture(t, liveASRFixture{hold: true})
+	s, store, capture, _, budget, _ := newLiveFixture(t, liveASRFixture{hold: true})
 	run, err := s.Start(context.Background(), liveRequest())
 	if err != nil {
 		t.Fatal(err)
@@ -384,6 +426,27 @@ func TestLiveStopDuringPreparationNeverOpensMicrophone(t *testing.T) {
 	awaitLive(t, s, func(v domain.LiveSnapshot) bool { return v.Session.State == "completed" && !budget.reserved.Load() })
 	if capture.active.Load() != 0 || len(capture.started) > 0 {
 		t.Fatal("preparation cancellation opened microphone")
+	}
+	saved, err := store.LiveSession(context.Background(), run.ID)
+	if err != nil || saved.ErrorCode != "" || saved.SegmentCount != 0 || s.Snapshot().Session.ErrorCode != "" {
+		t.Fatal("cancelled preparation incorrectly reports missing translations", err)
+	}
+}
+
+func TestLiveSystemPermissionFailurePersistsActionableCategory(t *testing.T) {
+	s, store, capture, _, budget, _ := newLiveFixture(t, liveASRFixture{})
+	capture.failure = fmt.Errorf("capture permission: %w", domain.ErrLiveSystemPermission)
+	run, err := s.Start(context.Background(), liveRequest())
+	if err != nil {
+		t.Fatal(err)
+	}
+	awaitLive(t, s, func(v domain.LiveSnapshot) bool { return v.Session.State == "failed" && !budget.reserved.Load() })
+	saved, err := store.LiveSession(context.Background(), run.ID)
+	if err != nil || saved.ErrorCode != "live_system_audio_permission_denied" || saved.SegmentCount != 0 || capture.active.Load() != 0 {
+		t.Fatal("permission failure lost its category or did not release capture", err)
+	}
+	if s.Snapshot().Session.ErrorCode != saved.ErrorCode {
+		t.Fatal("visible and persisted permission failures differ")
 	}
 }
 

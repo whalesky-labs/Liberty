@@ -182,7 +182,7 @@ func (v *DashboardView) recentJobs(c *ui.Context, o *domain.DashboardOverview, w
 		}
 		tableViewport.FillWidth().Children(func() {
 			ui.Column(c).FillWidth().MinWidth(744).Role(ui.RoleTable).RowCount(len(jobs) + 1).ColumnCount(5).Label(v.text("最近任务", "Recent jobs")).Children(func() {
-				v.tableRow(c, true, 1, func() {
+				v.tableRow(c, true, 1, true, func() {
 					ui.Text(c, v.text("任务名称", "Title")).Grow(1).MinWidth(160).Role(ui.RoleColumnHeader).RowIndex(1).ColumnIndex(1)
 					ui.Text(c, v.text("时长", "Duration")).Width(90).Role(ui.RoleColumnHeader).RowIndex(1).ColumnIndex(2)
 					ui.Text(c, v.text("状态", "Status")).Width(180).Role(ui.RoleColumnHeader).RowIndex(1).ColumnIndex(3)
@@ -191,7 +191,7 @@ func (v *DashboardView) recentJobs(c *ui.Context, o *domain.DashboardOverview, w
 				})
 				for index, job := range jobs {
 					rowIndex := index + 2
-					v.tableRow(c.Key(job.ID), false, rowIndex, func() {
+					v.tableRow(c.Key(job.ID), false, rowIndex, index < len(jobs)-1, func() {
 						ui.Row(c).Grow(1).MinWidth(160).Gap(10).AlignItems(ui.Center).Role(ui.RoleCell).RowIndex(rowIndex).ColumnIndex(1).Label(job.Title).Children(func() {
 							ui.Icon(c, presentation.Icon("doc")).Size(16, 16).TextColor(palette(c).NavAccent)
 							ui.Text(c, job.Title).FontSize(12).SingleLine().Grow(1).MinWidth(0)
@@ -260,7 +260,7 @@ func dashboardActivity(o *domain.DashboardOverview) []domain.DashboardJob {
 	sort.SliceStable(jobs, func(i, j int) bool { return jobs[i].CreatedAt > jobs[j].CreatedAt })
 	return jobs[:min(8, len(jobs))]
 }
-func (v *DashboardView) tableRow(c *ui.Context, header bool, index int, body func()) {
+func (v *DashboardView) tableRow(c *ui.Context, header bool, index int, separatorAfter bool, body func()) {
 	height := float32(54)
 	font := float32(11)
 	color := c.Theme().Text
@@ -270,7 +270,9 @@ func (v *DashboardView) tableRow(c *ui.Context, header bool, index int, body fun
 		color = c.Theme().TextMuted
 	}
 	ui.Row(c).FillWidth().MinHeight(height).Padding(8, 10).Gap(16).AlignItems(ui.Center).FontSize(font).TextColor(color).Role(ui.RoleRow).RowIndex(index).Children(body)
-	separator(c)
+	if separatorAfter {
+		separator(c)
+	}
 }
 func (v *DashboardView) summary(c *ui.Context, title, action, path string, labels []string, values []int64) {
 	p := palette(c)

@@ -4,7 +4,9 @@ import base64
 import importlib.util
 import io
 import json
+import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -67,3 +69,151 @@ def test_live_stop_flushes_before_stopped_and_eof_is_not_success(live):
     assert [json.loads(value)["type"] for value in output.getvalue().splitlines()] == ["ready", "final", "stopped"]
     with pytest.raises(live.ProtocolError):
         live.serve(io.BytesIO(), live.Protocol(io.StringIO()), Decoder())
+
+
+def decoder_fixture(live, monkeypatch, boundaries):
+    # Exercise routing with identifiable PCM bytes, without installing ML
+    # dependencies in the lightweight development/test environment.
+    monkeypatch.setitem(sys.modules, "numpy", SimpleNamespace())
+
+    class ASR:
+        def __init__(self):
+            self.audio = bytearray()
+            self.caches = []
+
+        def generate(self, *, input, cache, is_final, **kwargs):
+            self.audio.extend(input)
+            self.caches.append(cache)
+            cache["active"] = True
+            return [{"text": "word" if input else ""}]
+
+    class VAD:
+        def __init__(self):
+            self.calls = 0
+
+        def generate(self, *, input, cache, is_final, **kwargs):
+            self.calls += 1
+            cache["active"] = True
+            return [{"value": boundaries(self.calls, is_final)}]
+
+    class Decoder(live.Decoder):
+        def samples(self, pcm):
+            return pcm
+
+    asr, vad, events = ASR(), VAD(), []
+    decoder = Decoder(asr, vad, lambda kind, **data: events.append(dict(type=kind, **data)))
+    return decoder, asr, vad, events
+
+
+def test_stop_recognizes_short_speech_waiting_for_vad(live, monkeypatch):
+    decoder, asr, _, events = decoder_fixture(
+        live, monkeypatch, lambda call, final: [[0, 100]] if final else [],
+    )
+    pcm = b"\x01\x00" * 1600
+    decoder.feed(pcm, 0)
+    decoder.finish()
+    assert asr.audio == pcm
+    assert [event["type"] for event in events] == ["final"]
+    assert events[0]["startMs"] == 0 and events[0]["endMs"] == 100
+
+
+def test_continuous_speech_publishes_early_without_resetting_asr(live, monkeypatch):
+    decoder, asr, _, events = decoder_fixture(
+        live, monkeypatch, lambda call, final: [[0, -1]] if call == 1 else [],
+    )
+    audio = bytearray()
+    first_final = None
+    for i in range(650):
+        pcm = (i + 1).to_bytes(2, "little") * 1600
+        audio.extend(pcm)
+        decoder.feed(pcm, i * 100)
+        if first_final is None and any(event["type"] == "final" for event in events):
+            first_final = (i + 1) * 100
+    decoder.finish()
+    assert asr.audio == audio
+    assert first_final is not None and first_final <= 6200
+    assert all(cache is asr.caches[0] for cache in asr.caches)
+    finals = [event for event in events if event["type"] == "final"]
+    assert len(finals) >= 10
+    assert all(a["segmentId"] < b["segmentId"] and a["endMs"] <= b["startMs"]
+               for a, b in zip(finals, finals[1:]))
+    assert finals[-1]["endMs"] == 65000
+
+
+def test_two_vad_phrases_in_one_response_preserve_both(live, monkeypatch):
+    decoder, asr, _, events = decoder_fixture(
+        live, monkeypatch, lambda call, final: [[0, 100], [100, -1]] if call == 1 else [],
+    )
+    first, second = b"\x01\x00" * 1600, b"\x02\x00" * 1600
+    decoder.feed(first, 0)
+    decoder.feed(second, 100)
+    decoder.finish()
+    assert asr.audio == first + second
+    finals = [event for event in events if event["type"] == "final"]
+    assert [(event["startMs"], event["endMs"]) for event in finals] == [(0, 100), (100, 200)]
+
+
+def test_silence_is_not_sent_to_asr_and_pause_preserves_gap(live, monkeypatch):
+    decoder, asr, _, events = decoder_fixture(live, monkeypatch, lambda call, final: [])
+    for offset in range(0, 30100, 100):
+        decoder.feed(bytes(3200), offset)
+    decoder.finish()
+    assert not asr.audio and not events
+    decoder.vad.generate = lambda **kwargs: [{"value": [[0, -1]]}]
+    decoder.feed(b"\x01\x00" * 1600, 40000)
+    decoder.finish()
+    assert len(asr.audio) == 3200
+    assert events[-1]["startMs"] == 40000 and events[-1]["endMs"] == 40100
+
+
+def test_delayed_vad_end_finalizes_and_keeps_next_phrase(live, monkeypatch):
+    boundaries = {1: [[0, -1]], 5: [[-1, 400]], 6: [[1000, -1]]}
+    decoder, asr, _, events = decoder_fixture(
+        live, monkeypatch, lambda call, final: boundaries.get(call, []),
+    )
+    for offset in range(0, 1400, 100):
+        decoder.feed(b"\x01\x00" * 1600, offset)
+    decoder.finish()
+    finals = [event for event in events if event["type"] == "final"]
+    assert len(finals) == 2
+    assert finals[0]["endMs"] <= finals[1]["startMs"]
+    assert finals[1]["endMs"] == 1400
+    assert len(asr.audio) == 1200 * 32  # Only the known 800..1000 ms silence is omitted.
+
+
+def test_vad_repriming_does_not_replay_audio(live, monkeypatch):
+    decoder, asr, _, events = decoder_fixture(
+        live, monkeypatch, lambda call, final: [[0, -1]] if call == 1 else [],
+    )
+    for offset in range(0, 12000, 100):
+        decoder.feed(b"\x01\x00" * 1600, offset)
+    # VAD's new cache sees the replayed 600 ms context, including an old end.
+    decoder.vad.generate = lambda **kwargs: [{"value": [[0, 400], [600, -1]]}]
+    decoder.feed(b"\x02\x00" * 1600, 12000)
+    decoder.vad.generate = lambda **kwargs: [{"value": []}]
+    decoder.finish()
+    assert asr.audio == b"\x01\x00" * (16000 * 12) + b"\x02\x00" * 1600
+    assert events[-1]["endMs"] == 12100
+
+
+@pytest.mark.parametrize("duration_ms", [6000, 6200])
+def test_stop_at_caption_boundary_preserves_cached_tail(live, monkeypatch, duration_ms):
+    decoder, asr, _, events = decoder_fixture(
+        live, monkeypatch, lambda call, final: [[0, -1]] if call == 1 else [],
+    )
+    generate = asr.generate
+
+    def with_tail(**kwargs):
+        result = generate(**kwargs)
+        if kwargs["is_final"]:
+            result[0]["text"] += " tail"
+        return result
+
+    asr.generate = with_tail
+    for offset in range(0, duration_ms, 100):
+        decoder.feed(b"\x01\x00" * 1600, offset)
+    decoder.finish()
+    finals = [event for event in events if event["type"] == "final"]
+    assert finals[-1]["text"].endswith("tail")
+    assert finals[-1]["endMs"] == duration_ms
+    assert all(event["startMs"] < event["endMs"] for event in finals)

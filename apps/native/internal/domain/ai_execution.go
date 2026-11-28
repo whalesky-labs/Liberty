@@ -42,6 +42,7 @@ func (j SummarySnapshotJob) Result() Result {
 }
 
 type SummaryExecutionSnapshot struct {
+	PeopleSHA256     string             `json:"peopleSha256,omitempty"`
 	SchemaVersion    uint32             `json:"schemaVersion"`
 	Job              SummarySnapshotJob `json:"job"`
 	ModelBaseURL     string             `json:"modelBaseUrl"`

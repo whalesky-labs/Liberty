@@ -46,6 +46,7 @@ func (c *NotesController) Begin(result domain.Result) {
 		c.draft.SourceRunID = *result.Job.ActiveSummaryRunID
 	}
 	c.draft.TranscriptSHA256 = domain.SummaryHash(data)
+	c.draft.PeopleSHA256 = domain.PersonEvidence(result.PrimarySegments())
 	c.Sources = make(map[string][]string)
 	for section, ids := range c.draft.Sources {
 		c.Sources[section] = append([]string(nil), ids...)
@@ -67,7 +68,8 @@ func noteLines(text string) []string {
 	return values
 }
 
-func (c *NotesController) Save() {
+func (c *NotesController) Save() { c.SaveThen(nil) }
+func (c *NotesController) SaveThen(done func()) {
 	if c.closed || c.Busy || !c.Editing {
 		return
 	}
@@ -94,6 +96,9 @@ func (c *NotesController) Save() {
 			if err == nil {
 				c.Editing = false
 				c.saved()
+				if done != nil {
+					done()
+				}
 			}
 			c.changed()
 		})

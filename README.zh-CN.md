@@ -24,6 +24,14 @@ Liberty 将本地转写、说话人分离、逐字稿校对、会议纪要和结
 
 Native 生产切换尚未完成。[切换门槛](docs/architecture/release-readiness.md#cutover-and-retirement)全部通过后，旧端及其发布链在同一变更中删除。候选版使用独立资料目录，已有资料须显式导入。
 
+## 实时转写与翻译演示
+
+2026-11-29 录制于 macOS Native 开发版，展示实时中文转写、英文翻译与字幕滚动。
+
+<video src="docs/images/screenshots/录屏2026-11-29%2000.43.57.mov" controls preload="metadata" aria-label="实时转写与翻译演示"></video>
+
+[观看演示（MOV · 约 31 秒 · 5.9 MiB · 无音轨）](docs/images/screenshots/录屏2026-11-29%2000.43.57.mov) · [使用说明](docs/live-translation.md)
+
 ## 界面截图
 
 以下截图于 2026-11-28 实际截取自 macOS 上运行的 Native 客户端：v2.0.0-alpha.4 开发构建、中文界面、深色主题。工作台展示当前无任务的真实状态，点击图片可查看原图。
@@ -73,7 +81,7 @@ pnpm start
 
 ## 数据与运行时
 
-本地模式使用 SQLite，以及应用管理的 Python、ffmpeg 和模型。[运行时清单](packages/desktop-resources/runtime/runtime-manifest.json)固定版本和下载资产；默认仍为 Python 3.11.18、FunASR `1.3.9+liberty.local2`。`security-candidate` 和 `funasr-upgrade` 是显式隔离配置。当前 schema v13 保存实时字幕和独立人工纪要；回退旧二进制须使用兼容的升级前快照。
+本地模式使用 SQLite，以及应用管理的 Python、ffmpeg 和模型。[运行时清单](packages/desktop-resources/runtime/runtime-manifest.json)固定版本和下载资产；默认仍为 Python 3.11.18、FunASR `1.3.9+liberty.local2`。`security-candidate` 和 `funasr-upgrade` 是显式隔离配置。当前 schema v14 保存实时字幕、独立人工纪要和讲话人人员关联；回退旧二进制须使用兼容的升级前快照。
 
 `processingMode` 决定本地或远端处理，填写 `backendUrl` 不会自动切换模式。远端 `liberty-meeting` v1 按协商能力开放既有任务查询、重试、删除和讲话人改名，当前不开放上传创建或 AI 总结写入。API Key 与远端 Token 保存于系统凭据库，SQLite 仅保存引用。
 

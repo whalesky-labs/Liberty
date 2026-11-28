@@ -162,7 +162,7 @@ func (s *SummaryService) prepare(ctx context.Context, jobID string, form Summary
 	if err := template.Validate(); err != nil {
 		return domain.SummaryRun{}, domain.ErrResourceMissing
 	}
-	includeSpeaker := form.IncludeSpeaker && r.Job.DiarizationStatus == "completed" && len(r.Speakers) > 0
+	includeSpeaker := form.IncludeSpeaker && r.HasSummarySpeakers()
 	members := []domain.MeetingMember{}
 	if form.UseMembers && includeSpeaker {
 		members, err = s.resources.Members(ctx)
@@ -170,6 +170,7 @@ func (s *SummaryService) prepare(ctx context.Context, jobID string, form Summary
 			return domain.SummaryRun{}, err
 		}
 	}
+	members = r.SpeakerMembers(members)
 	prompt := domain.BuildSummaryPrompt(domain.SummaryPromptInput{Job: r, Template: template, IncludeSpeaker: includeSpeaker, IncludeTimestamp: form.IncludeTimestamp, UseMembers: form.UseMembers && includeSpeaker, Members: members, Extra: strings.TrimSpace(form.Extra)})
 	plan, err := domain.PlanSummary(prompt)
 	if err != nil || len(plan.UserPrompts) == 0 {
@@ -180,7 +181,7 @@ func (s *SummaryService) prepare(ctx context.Context, jobID string, form Summary
 		return domain.SummaryRun{}, domain.ErrSummaryExecution
 	}
 	hash := domain.SummaryHash(transcriptJSON)
-	snapshot := domain.SummaryExecutionSnapshot{SchemaVersion: 1, Job: domain.SnapshotSummaryJob(r), ModelBaseURL: model.Metadata.BaseURL, ModelName: model.Metadata.Model, TemplateID: template.ID, Members: members, RequiredSpeakers: plan.RequiredSpeakers, FallbackTitle: plan.FallbackTitle, SystemPrompt: prompt.System}
+	snapshot := domain.SummaryExecutionSnapshot{PeopleSHA256: domain.PersonEvidence(r.PrimarySegments()), SchemaVersion: 1, Job: domain.SnapshotSummaryJob(r), ModelBaseURL: model.Metadata.BaseURL, ModelName: model.Metadata.Model, TemplateID: template.ID, Members: members, RequiredSpeakers: plan.RequiredSpeakers, FallbackTitle: plan.FallbackTitle, SystemPrompt: prompt.System}
 	snapshotJSON, err := json.Marshal(snapshot)
 	if err != nil {
 		return domain.SummaryRun{}, domain.ErrSummaryExecution
