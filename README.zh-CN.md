@@ -24,6 +24,14 @@ Liberty 将本地转写、说话人分离、逐字稿校对、会议纪要和结
 
 Native 生产切换尚未完成。[切换门槛](docs/architecture/release-readiness.md#cutover-and-retirement)全部通过后，旧端及其发布链在同一变更中删除。候选版使用独立资料目录，已有资料须显式导入。
 
+## 实时转写与翻译演示
+
+2026-11-29 录制于 macOS Native 开发版，展示实时中文转写、英文翻译与字幕滚动。
+
+<video src="docs/images/screenshots/录屏2026-11-29%2000.43.57.mov" controls preload="metadata" aria-label="实时转写与翻译演示"></video>
+
+[观看演示（MOV · 约 31 秒 · 5.9 MiB · 无音轨）](docs/images/screenshots/录屏2026-11-29%2000.43.57.mov) · [使用说明](docs/live-translation.md)
+
 ## 界面截图
 
 以下截图于 2026-11-28 实际截取自 macOS 上运行的 Native 客户端：v2.0.0-alpha.4 开发构建、中文界面、深色主题。工作台展示当前无任务的真实状态，点击图片可查看原图。

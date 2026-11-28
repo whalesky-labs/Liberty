@@ -24,6 +24,14 @@ The product is free. Basic meeting workflows require no API key or paid API; AI 
 
 Native production cutover is incomplete. After the [cutover gates](docs/architecture/release-readiness.md#cutover-and-retirement) pass, the old client and its release chain are removed together. Candidates use an independent profile; importing existing data is an explicit operation.
 
+## Live Transcription and Translation Demo
+
+Recorded on November 29, 2026 in the macOS Native development build, showing live Chinese transcription, English translation and scrolling captions.
+
+<video src="docs/images/screenshots/录屏2026-11-29%2000.43.57.mov" controls preload="metadata" aria-label="Live transcription and translation demo"></video>
+
+[Watch the demo (MOV · about 31 seconds · 5.9 MiB · no audio track)](docs/images/screenshots/录屏2026-11-29%2000.43.57.mov) · [Usage guide](docs/live-translation.md)
+
 ## Screenshots
 
 Captured from the running Native client on macOS on November 28, 2026: v2.0.0-alpha.4 development build, Chinese UI and dark theme. The workspace shows its actual empty state. Click an image to view it at full size.
