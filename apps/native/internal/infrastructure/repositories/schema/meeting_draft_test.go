@@ -12,7 +12,7 @@ func TestMeetingDraftMigrationFromV12RollsBackAndRetries(t *testing.T) {
 	if _, err := Apply(ctx, db, path, nil); err != nil {
 		t.Fatal(err)
 	}
-	exec(t, db, `DROP TABLE meeting_drafts; UPDATE app_meta SET value='12' WHERE key='schema_version'; CREATE TABLE meeting_drafts(collision TEXT); INSERT INTO meeting_members(id,name,created_at,updated_at) VALUES('retained','Synthetic retained member','now','now')`)
+	exec(t, db, `DROP TRIGGER segment_people_renamed;DROP TABLE segment_people;DROP TABLE meeting_drafts; UPDATE app_meta SET value='12' WHERE key='schema_version'; CREATE TABLE meeting_drafts(collision TEXT); INSERT INTO meeting_members(id,name,created_at,updated_at) VALUES('retained','Synthetic retained member','now','now')`)
 	if _, err := Apply(ctx, db, path, nil); err == nil {
 		t.Fatal("collision accepted")
 	}

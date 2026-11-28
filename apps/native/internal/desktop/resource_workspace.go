@@ -29,6 +29,9 @@ func (w *Workspace) AttachResources(service *application.Resources) {
 		return nativeResourceConfirm(w.main, w.preferences.Locale, presentation.Message(w.preferences.Locale, string(kind)+".deleteTitle"), presentation.Format(w.preferences.Locale, string(kind)+".deleteConfirm", map[string]any{"name": name}))
 	}
 	w.main.OnFocus(func() {
+		if !w.closed && w.meeting != nil && w.meeting.summary != nil {
+			w.meeting.summary.Client.Refresh()
+		}
 		if !w.closed && (w.tab == "/models" || w.tab == "/templates" || w.tab == "/members") {
 			controller.Refresh(w.resources.Kind)
 		}
@@ -115,6 +118,15 @@ func (w *Workspace) applyPreferences(preferences domain.UIPreferences) {
 	if w.resources != nil {
 		w.resources.Locale = preferences.Locale
 	}
+	if w.meeting != nil {
+		w.meeting.result.Locale = preferences.Locale
+		w.meeting.result.Preferences = preferences
+		w.meeting.notes.Preferences = preferences
+		if w.meeting.summary != nil {
+			w.meeting.summary.Locale = preferences.Locale
+			w.meeting.summary.Preferences = preferences
+		}
+	}
 	if w.resultView != nil {
 		w.resultView.Preferences = preferences
 		w.resultView.Locale = preferences.Locale
@@ -185,6 +197,9 @@ func (w *Workspace) openResource(kind application.ResourceKind, id string) {
 				}
 			}, func() {
 				w.resources.Client.Refresh(kind)
+				if kind == application.Models && w.meeting != nil && w.meeting.summary != nil {
+					w.meeting.summary.Client.Refresh()
+				}
 			})
 			view = &ResourceEditorView{Client: controller, Locale: locale, Preferences: w.preferences}
 			view.Confirm = func(title, message string) func(context.Context) (bool, error) {

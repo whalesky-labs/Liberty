@@ -19,7 +19,7 @@ import (
 	_ "modernc.org/sqlite"
 )
 
-const SchemaVersion = "13"
+const SchemaVersion = "14"
 
 var (
 	ErrDatabase = errors.New("database_read_failed")
@@ -32,6 +32,7 @@ type Reader struct {
 	revisionConnection    any
 	dataVersion, revision uint64
 	meetingDrafts         bool
+	speakerPeople         bool
 }
 
 // Open requires an explicitly supplied file; it neither discovers the user's
@@ -62,12 +63,16 @@ func Open(ctx context.Context, path string) (*Reader, error) {
 	db.SetMaxOpenConns(1)
 	r := &Reader{db: db}
 	var version string
-	// Earlier native/legacy profiles remain readable; writers require v13.
-	if err := db.QueryRowContext(ctx, "SELECT value FROM app_meta WHERE key = 'schema_version'").Scan(&version); err != nil || (version != SchemaVersion && version != "10" && version != "11" && version != "12") {
+	// Earlier native/legacy profiles remain readable; writers require v14.
+	if err := db.QueryRowContext(ctx, "SELECT value FROM app_meta WHERE key = 'schema_version'").Scan(&version); err != nil || (version != SchemaVersion && version != "10" && version != "11" && version != "12" && version != "13") {
 		db.Close()
 		return nil, ErrSchema
 	}
 	if db.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type='table' AND name='meeting_drafts')`).Scan(&r.meetingDrafts) != nil {
+		db.Close()
+		return nil, ErrSchema
+	}
+	if db.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type='table' AND name='segment_people')`).Scan(&r.speakerPeople) != nil {
 		db.Close()
 		return nil, ErrSchema
 	}
@@ -315,9 +320,14 @@ func (r *Reader) ReadResult(ctx context.Context, id string) (domain.Result, erro
 	if result.Job.DurationMinutes == 0 {
 		result.Job.DurationMinutes = (domain.RunnerResult{Transcript: transcript, Speakers: speakers}).Duration(0)
 	}
+	if r.speakerPeople {
+		if err := ReadSpeakerPeople(ctx, tx, &result); err != nil {
+			return domain.Result{}, err
+		}
+	}
 	result.HydrateSummary()
 	if r.meetingDrafts {
-		if err := readMeetingDraft(ctx, tx, &result); err != nil {
+		if err := readMeetingDraft(ctx, tx, &result, r.speakerPeople); err != nil {
 			return domain.Result{}, err
 		}
 	}

@@ -4,11 +4,12 @@ package domain
 import "strings"
 
 type Segment struct {
-	ID      string  `json:"id"`
-	StartMS uint64  `json:"startMs"`
-	EndMS   uint64  `json:"endMs"`
-	Speaker *string `json:"speaker"`
-	Text    string  `json:"text"`
+	Person  *SpeakerPerson `json:"-"`
+	ID      string         `json:"id"`
+	StartMS uint64         `json:"startMs"`
+	EndMS   uint64         `json:"endMs"`
+	Speaker *string        `json:"speaker"`
+	Text    string         `json:"text"`
 }
 
 // JobSummary is a persisted queue projection, not a fully hydrated MeetingJob DTO.

@@ -3,6 +3,7 @@ package client
 // NavigationEntry keeps the page identity separate from the active processing
 // mode, so revisiting a detail never substitutes another source's same-ID job.
 type NavigationEntry struct {
+	Meeting                             bool
 	Path, DetailSource, SettingsSection string
 }
 
@@ -64,5 +65,14 @@ func (h *NavigationHistory) Travel(direction int, available func(NavigationEntry
 		return NavigationEntry{}, false
 	}
 	h.index = index
+	return h.entries[index], true
+}
+
+// Peek does not advance history while a dirty meeting asks the user to decide.
+func (h *NavigationHistory) Peek(direction int, available func(NavigationEntry) bool) (NavigationEntry, bool) {
+	index, ok := h.target(direction, available)
+	if !ok {
+		return NavigationEntry{}, false
+	}
 	return h.entries[index], true
 }

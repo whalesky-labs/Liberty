@@ -73,7 +73,7 @@ Target compilation does not establish native interaction, ASR quality, minimum-O
 
 ## Data and Runtime
 
-Local mode uses SQLite and app-managed Python, ffmpeg and models. The [runtime manifest](packages/desktop-resources/runtime/runtime-manifest.json) pins versions and downloads; the default remains Python 3.11.18 and FunASR `1.3.9+liberty.local2`. `security-candidate` and `funasr-upgrade` are explicit isolated profiles. Schema v13 includes live captions and independent manual meeting drafts. Older binaries require a compatible pre-upgrade snapshot for rollback.
+Local mode uses SQLite and app-managed Python, ffmpeg and models. The [runtime manifest](packages/desktop-resources/runtime/runtime-manifest.json) pins versions and downloads; the default remains Python 3.11.18 and FunASR `1.3.9+liberty.local2`. `security-candidate` and `funasr-upgrade` are explicit isolated profiles. Schema v14 includes live captions, independent manual meeting drafts and explicit speaker-to-person assignments. Older binaries require a compatible pre-upgrade snapshot for rollback.
 
 The `processingMode` setting selects local or remote processing; entering `backendUrl` alone does not switch modes. Remote `liberty-meeting` v1 operations cover existing-job queries, retry, deletion and speaker renaming, subject to negotiated capabilities. Remote upload and AI-summary writes are not exposed. API keys and remote tokens use the system credential store; SQLite stores references.
 

@@ -20,6 +20,7 @@ type Meetings struct {
 	page                     int
 	selected                 int
 	OpenResult               func(string, string)
+	Compact                  bool
 	OpenDetail               func(string)
 	NewJob                   func()
 	OpeningResult, OpenError bool
@@ -106,7 +107,7 @@ func (v *Meetings) View(c *ui.Context) {
 			}
 		})
 		panel := ui.Column(c).FillWidth().MinHeight(0).Radius(12).Border(1, p.Separator).Clip().Background(p.Panel)
-		if hasJobs {
+		if hasJobs && !v.Compact {
 			panel.Grow(1)
 		}
 		panel.Children(func() {
@@ -262,6 +263,10 @@ var queueColumns = []struct {
 }
 
 func (v *Meetings) table(c *ui.Context) {
+	if v.Compact {
+		v.compactTable(c)
+		return
+	}
 	const actionsWidth = 125
 	width := float32(actionsWidth)
 	for _, column := range queueColumns {
@@ -332,7 +337,11 @@ func (v *Meetings) table(c *ui.Context) {
 						v.Client.Select(job.ID)
 					}
 					if canRead && row.DoubleClicked() && v.CanReadJob(job) {
-						v.OpenDetail(job.ID)
+						if job.OverallStatus == "completed" && v.CanReadResult(job) {
+							v.OpenResult(job.ID, v.Locale)
+						} else {
+							v.OpenDetail(job.ID)
+						}
 					}
 					separator(c)
 				}

@@ -44,7 +44,7 @@ func (g *JobWindow) SaveMeetingDraft(ctx context.Context, draft domain.MeetingDr
 	if err != nil {
 		return err
 	}
-	if draft.TranscriptSHA256 != domain.SummaryHash(data) {
+	if draft.TranscriptSHA256 != domain.SummaryHash(data) || draft.PeopleSHA256 != domain.PersonEvidence(r.PrimarySegments()) {
 		return domain.ErrMeetingDraftConflict
 	}
 	if draft.SourceRunID != "" {

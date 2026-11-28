@@ -84,26 +84,29 @@ func TestRustMigrationVersionsAndCompleteDataMatch(t *testing.T) {
 func compareDatabases(t *testing.T, got, want *sql.DB) {
 	t.Helper()
 	a, b := snapshot(t, got), snapshot(t, want)
-	if scalar(t, got, "SELECT value FROM app_meta WHERE key='schema_version'") != "13" || scalar(t, want, "SELECT value FROM app_meta WHERE key='schema_version'") != "10" {
+	if scalar(t, got, "SELECT value FROM app_meta WHERE key='schema_version'") != "14" || scalar(t, want, "SELECT value FROM app_meta WHERE key='schema_version'") != "10" {
 		t.Fatal("unexpected compatibility projection versions")
 	}
 	for index, row := range a["app_meta"] {
-		if row == `["schema_version","13"]` {
+		if row == `["schema_version","14"]` {
 			a["app_meta"][index] = `["schema_version","10"]`
 		}
 	}
-	for _, name := range []string{"live_sessions", "live_segments", "live_session_events", "meeting_drafts"} {
+	for _, name := range []string{"live_sessions", "live_segments", "live_session_events", "meeting_drafts", "segment_people"} {
 		if rows, ok := a[name]; !ok || len(rows) != 0 {
 			t.Fatal("upgrade did not create empty live tables")
 		}
 		delete(a, name)
 		delete(a, "schema:"+name)
 	}
-	for _, name := range []string{"live_sessions_created", "live_session_events_session"} {
+	for _, name := range []string{"live_sessions_created", "live_session_events_session", "segment_people_job"} {
 		if _, ok := a["schema:"+name]; !ok {
 			t.Fatal("live index missing")
 		}
 		delete(a, "schema:"+name)
+	}
+	if scalar(t, got, `SELECT COUNT(*) FROM sqlite_master WHERE type='trigger' AND name='segment_people_renamed'`) != "1" {
+		t.Fatal("speaker projection cleanup trigger missing")
 	}
 	for table, rows := range b {
 		if !reflect.DeepEqual(a[table], rows) {

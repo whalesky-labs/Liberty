@@ -91,6 +91,9 @@ func exportLabels(locale string) domain.TextExportLabels {
 func (w *Workspace) AttachResultEditing(writer application.SpeakerWriter) {
 	w.scopes.EnableEditing(writer)
 	w.resultEditing = true
+	if people, ok := writer.(application.SpeakerPeople); ok {
+		w.scopes.EnableSpeakerPeople(people)
+	}
 }
 
 func (w *Workspace) AttachPlayback(player application.SegmentPlayer) { w.scopes.EnablePlayback(player) }

@@ -32,6 +32,9 @@ func (e *WordExport) Prepare(ctx context.Context, id, requested string) (domain.
 	if r.Draft != nil && requested == "" {
 		return domain.ManualMinutesDocument(r), nil
 	}
+	if requested == "" {
+		members = r.SpeakerMembers(members)
+	}
 	source, err := domain.ResolveSummaryExport(r, members, requested)
 	if err != nil {
 		return domain.MinutesDocument{}, err
@@ -56,6 +59,9 @@ func (e *WordExport) Prepare(ctx context.Context, id, requested string) (domain.
 	}
 	if ctx.Err() != nil {
 		return domain.MinutesDocument{}, ctx.Err()
+	}
+	if source.RunID != nil {
+		members = domain.MinutesSnapshotMembers(source.MinutesPayload)
 	}
 	return domain.BuildMinutesDocument(r, source, members), nil
 }

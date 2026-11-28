@@ -477,3 +477,20 @@ func (m *ModeMeetings) RenameSpeakerForSource(ctx context.Context, source, id, f
 	}
 	return ErrWindowScope
 }
+
+// Speaker directory operations remain bound to the local writer regardless of
+// the current main-window processing mode.
+func (m *ModeMeetings) Members(ctx context.Context) ([]domain.MeetingMember, error) {
+	people, ok := m.speaker.(SpeakerPeople)
+	if !ok {
+		return nil, ErrWindowScope
+	}
+	return people.Members(ctx)
+}
+func (m *ModeMeetings) AssignSpeaker(ctx context.Context, id string, assignment domain.SpeakerAssignment) error {
+	people, ok := m.speaker.(SpeakerPeople)
+	if !ok {
+		return ErrWindowScope
+	}
+	return people.AssignSpeaker(ctx, id, assignment)
+}
