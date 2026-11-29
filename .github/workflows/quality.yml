@@ -7,6 +7,7 @@ on:
   push:
     branches:
       - "main"
+      - "codex/direct/**"
   workflow_dispatch:
     inputs:
       mode:

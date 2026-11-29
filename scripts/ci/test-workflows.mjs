@@ -42,6 +42,7 @@ test('scanner authentication cannot drift or suppress download failures', () => 
 test('ordinary CI selects suites without building candidate archives', () => {
   const quality = workflows['quality.yml'];
   assert.deepEqual(Object.keys(quality.on).sort(), ['pull_request', 'push', 'workflow_dispatch']);
+  assert.deepEqual(quality.on.push.branches, ['main', 'codex/direct/**']);
   assert.equal(quality.concurrency['cancel-in-progress'], true);
   assert.equal(quality.jobs.checks.uses, './.github/workflows/ci-suite.yml');
   assert.equal(quality.jobs.full.uses, './.github/workflows/ci-full.yml');

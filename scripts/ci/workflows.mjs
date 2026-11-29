@@ -66,7 +66,7 @@ fi`;
 export const workflows = {
   'quality.yml': {
     name: 'Quality Gate',
-    on: { pull_request: { branches: ['main'] }, push: { branches: ['main'] }, workflow_dispatch: { inputs: { mode: { description: 'On-demand validation', required: true, type: 'choice', default: 'full', options: ['full', 'security'] } } } },
+    on: { pull_request: { branches: ['main'] }, push: { branches: ['main', 'codex/direct/**'] }, workflow_dispatch: { inputs: { mode: { description: 'On-demand validation', required: true, type: 'choice', default: 'full', options: ['full', 'security'] } } } },
     permissions: readonly,
     env: { FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true },
     concurrency: { group: 'ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}', 'cancel-in-progress': true },

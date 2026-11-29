@@ -7,13 +7,20 @@
 | 事件 | 检查与交付 |
 | --- | --- |
 | 面向 main 的 PR、推送 main | 计算完整改动范围，执行对应检查，汇总为 `ci-gate`；普通提交不打候选包 |
+| 推送 `codex/direct/**` | 无 PR 的待提交主分支验证，始终执行完整门禁；通过后将同一 SHA 直接推到 main |
 | 修改 CI、工具链、依赖、共享数据契约、安全策略或发布配置 | 自动升级为完整验证，仍不自动打包 |
 | 手动 Quality Gate，mode 为 full | 对所选 ref 在触发时解析出的确切 SHA 执行完整验证 |
 | 手动 Quality Gate，mode 为 security | 仅执行真实安全、许可证和 SBOM；结果为 `security-gate`，不能替代 `ci-gate` |
 | 手动 Build Native Candidates | 完整门禁通过后，按选择的一个平台或全部三平台构建并核验候选 |
 | 从 main 手动 Publish Native Prerelease | 选定已成功的三平台候选运行；核实源提交属于 main 历史，重新执行该确切源码的完整门禁，再由 Actions bot 公开预发行 |
 
-没有 `schedule` 定时任务。工作分支的普通 push 不另跑一次 PR 检查。main 更新不自动发布 Release。
+没有 `schedule` 定时任务。除显式 `codex/direct/**` 验证分支外，普通工作分支 push 不另跑一次 PR 检查。main 更新不自动发布 Release。
+
+## 不使用 PR 的提交方式
+
+先在本地提交，再将同一提交推到 `codex/direct/<名称>`。`push` 事件运行完整质量门禁；确认确切 SHA 的 `ci-gate` 成功后，正常快进推送 `main`，不强推、不降低保护、不创建 PR。若 main 已前进，先合并或变基并对新 SHA 重新验证。完成后可删除临时验证分支。
+
+手动 `workflow_dispatch` 即使成功也不能代替 GitHub 分支保护所认可的事件检查。专用分支使用 `push`，保留原有最小权限、失败阻断、平台/安全检查和固定工具链。它不打包或发布 Release。
 
 ## 改动分类
 

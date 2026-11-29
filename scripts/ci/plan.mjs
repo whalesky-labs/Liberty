@@ -135,6 +135,8 @@ export async function main(env = process.env) {
     } else if (env.GITHUB_EVENT_NAME === 'push' && env.GITHUB_REF === 'refs/heads/main') {
       base = await successfulPushBase({ repository: env.GITHUB_REPOSITORY, token: env.GH_TOKEN, head, branch: 'main',
         isAncestor: (ancestor, tip) => { try { git('merge-base', '--is-ancestor', ancestor, tip); return true; } catch { return false; } } });
+    } else if (env.GITHUB_EVENT_NAME === 'push' && env.GITHUB_REF?.startsWith('refs/heads/codex/direct/')) {
+      reason = 'direct-push-full-validation'; // No baseline: validate the whole commit before main advances.
     } else if (env.GITHUB_EVENT_NAME !== 'workflow_dispatch') throw new Error('Unsupported CI event');
     if (base) {
       files = parseNameStatus(execFileSync('git', ['diff', '--name-status', '-z', '--find-renames', base, head, '--'], { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 }));

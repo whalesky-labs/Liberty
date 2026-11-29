@@ -4,7 +4,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { classifyChanges, createPlan, emitPlan, fullSuites, parseNameStatus, platformSensitiveFiles, selectSuccessfulBase, successfulPushBase } from './plan.mjs';
+import { classifyChanges, createPlan, emitPlan, fullSuites, main, parseNameStatus, platformSensitiveFiles, selectSuccessfulBase, successfulPushBase } from './plan.mjs';
 import { assertGate } from './gate.mjs';
 import { runSuite, suiteCommands, suiteEnvironment } from './run.mjs';
 
@@ -125,4 +125,20 @@ test('suite dispatcher stops immediately on failure and rejects arbitrary comman
   assert.throws(() => runSuite('python; echo bypass', () => ({ status: 0 })));
   assert.throws(() => suiteEnvironment('target-intel', {}, 'darwin', 'arm64'));
   assert.equal(suiteEnvironment('target-windows', {}, 'win32', 'x64').GOARCH, 'amd64');
+});
+
+test('direct-push preparation validates every suite even for a documentation-only commit', async context => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), 'liberty-direct-push-'));
+  context.after(() => rm(directory, { recursive: true, force: true }));
+  const event = path.join(directory, 'event.json');
+  const output = path.join(directory, 'output');
+  await writeFile(event, '{}');
+  const head = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+  await main({ GITHUB_SHA: head, GITHUB_EVENT_PATH: event, GITHUB_EVENT_NAME: 'push', GITHUB_REF: 'refs/heads/codex/direct/synthetic', GITHUB_OUTPUT: output });
+  const plan = JSON.parse((await readFile(output, 'utf8')).split('\n')[0].slice('plan='.length));
+  assert.equal(plan.full, true);
+  assert.equal(plan.base, null);
+  assert.equal(plan.head, head);
+  assert.deepEqual(plan.suites, fullSuites);
+  assert.ok(plan.reasons.includes('direct-push-full-validation'));
 });
