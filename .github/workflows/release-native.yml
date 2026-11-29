@@ -42,7 +42,7 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
       - name: "Setup Node"
-        uses: "actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38"
+        uses: "actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1"
         with:
           node-version: 24
       - name: "Validate source, version and successful candidate run"
@@ -81,7 +81,7 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
       - name: "Setup Node"
-        uses: "actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38"
+        uses: "actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1"
         with:
           node-version: 24
       - name: "Authenticate artifacts and stage complete release"
@@ -119,7 +119,7 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
       - name: "Setup Node"
-        uses: "actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38"
+        uses: "actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1"
         with:
           node-version: 24
       - name: "Download immutable verified release bundle"
