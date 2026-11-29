@@ -28,7 +28,7 @@ Native production cutover is incomplete. After the [cutover gates](docs/architec
 
 Recorded on November 29, 2026 in the macOS Native development build, showing live Chinese transcription, English translation and scrolling captions.
 
-<video src="docs/images/screenshots/录屏2026-11-29%2000.43.57.mov" controls preload="metadata" aria-label="Live transcription and translation demo"></video>
+https://github.com/user-attachments/assets/02d47321-b5da-4ef1-a3bb-af427fe856be
 
 [Watch the demo (MOV · about 31 seconds · 5.9 MiB · no audio track)](docs/images/screenshots/录屏2026-11-29%2000.43.57.mov) · [Usage guide](docs/live-translation.md)
 
