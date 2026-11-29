@@ -7,9 +7,9 @@ import (
 	"strings"
 )
 
-// The Rust completion envelope deserializes directly into typed structs.
+// Completion envelopes deserialize into typed fields.
 // Field names are exact and duplicate known fields (even null) are invalid.
-// Decode every choice's shape before selecting the first, as Serde does.
+// Decode every choice's shape before selecting the first.
 type summaryCompletionResponse struct{ Choices []summaryCompletionChoice }
 type summaryCompletionChoice struct {
 	FinishReason *string

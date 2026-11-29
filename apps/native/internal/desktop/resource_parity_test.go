@@ -224,10 +224,8 @@ func TestMemberEditorKeepsClearedSortAndFocusesValidation(t *testing.T) {
 	}
 }
 
-func TestResourceEditorGeometryMatchesLegacyWindows(t *testing.T) {
-	// Frozen on 2026-11-21 from the historical openModelEditorWindow,
-	// openTemplateEditorWindow and openMemberEditorWindow options in
-	// apps/desktop/src/shared/services/ui/windows.ts before its retirement.
+func TestResourceEditorGeometryMatchesWindowContract(t *testing.T) {
+	// Editor dimensions and minimum sizes are part of the desktop window contract.
 	for _, sample := range []struct {
 		kind     application.ResourceKind
 		geometry [4]int // Width, height, minimum width, minimum height.

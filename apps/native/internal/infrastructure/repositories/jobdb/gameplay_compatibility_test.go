@@ -54,7 +54,7 @@ func TestWriteRustGameplayCareRewardsAndReplay(t *testing.T) {
 		t.Fatal(err)
 	}
 	if len(fixture.Queries) != 7 || len(fixture.Cases) != 2 {
-		t.Fatal("incomplete Rust gameplay fixture")
+		t.Fatal("incomplete reference gameplay fixture")
 	}
 	baseline, err := os.ReadFile(filepath.Join(directory, "gameplay-base.sqlite3"))
 	if err != nil {
@@ -84,7 +84,7 @@ func TestWriteRustGameplayCareRewardsAndReplay(t *testing.T) {
 					before := gameplayPersistence(t, store, fixture.Queries)
 					output, actionErr := runGameplayCompatibilityAction(ctx, store, step.Input)
 					if (actionErr != nil) != step.Input.Rejected {
-						t.Errorf("Rust rejected=%v, Go error=%v", step.Input.Rejected, actionErr)
+						t.Errorf("reference rejected=%v, Go error=%v", step.Input.Rejected, actionErr)
 					}
 					if actionErr != nil {
 						output = map[string]any{"error": actionErr.Error()}

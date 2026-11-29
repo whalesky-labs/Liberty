@@ -80,7 +80,7 @@ func bindPetStoreIDs(ids *checkinIDs, rust, native map[string]any, baseline bool
 			}
 		}
 		if len(rowsByKey[0]) != len(rowsByKey[1]) {
-			return fmt.Errorf("%s: row count differs: Rust=%d Go=%d", category, len(rowsByKey[0]), len(rowsByKey[1]))
+			return fmt.Errorf("%s: row count differs: reference=%d Go=%d", category, len(rowsByKey[0]), len(rowsByKey[1]))
 		}
 		for identity, rustID := range rowsByKey[0] {
 			if err := ids.bind(category, identity, rustID, rowsByKey[1][identity], baseline); err != nil {
@@ -95,7 +95,7 @@ func TestWriteRustPetStoreActionsAndReopen(t *testing.T) {
 	ctx := context.Background()
 	directory := os.Getenv("LIBERTY_NATIVE_FIXTURE_DIR")
 	if directory == "" || !filepath.IsAbs(directory) {
-		t.Fatal("export the Rust pet store fixture into an explicit LIBERTY_NATIVE_FIXTURE_DIR")
+		t.Fatal("unpack the verified pet store fixture into an explicit LIBERTY_NATIVE_FIXTURE_DIR")
 	}
 	var fixture struct {
 		ClockMode string            `json:"clockMode"`
@@ -128,7 +128,7 @@ func TestWriteRustPetStoreActionsAndReopen(t *testing.T) {
 		t.Fatal("trailing pet store fixture JSON")
 	}
 	if fixture.ClockMode != "thread-local-fixed" || len(fixture.Queries) != 10 || len(fixture.Cases) != 2 || len(fixture.Excluded) != 2 || fixture.Excluded[0] != "random gift-box opening" || fixture.Excluded[1] != "blind-box drawing" {
-		t.Fatal("incomplete Rust pet store oracle")
+		t.Fatal("incomplete reference pet store oracle")
 	}
 	var faultHits atomic.Int64
 	faultFunction := fmt.Sprintf("liberty_pet_store_fault_%d", checkinFaultSequence.Add(1))
@@ -235,7 +235,7 @@ func TestWriteRustPetStoreActionsAndReopen(t *testing.T) {
 					steps++
 					now, err := time.Parse(time.RFC3339Nano, step.Input.Now)
 					if err != nil || now.Local().Format("2006-01-02") != step.Input.Date {
-						t.Fatal("Go and Rust fixed local dates disagree", err)
+						t.Fatal("Go and reference fixed local dates disagree", err)
 					}
 					faultHits.Store(0)
 					if step.Trigger != nil {
@@ -261,12 +261,12 @@ func TestWriteRustPetStoreActionsAndReopen(t *testing.T) {
 						t.Fatal("unknown store operation", step.Input.Operation)
 					}
 					if (actionErr != nil) != step.Input.Rejected {
-						t.Errorf("Rust rejected=%v, Go error=%v", step.Input.Rejected, actionErr)
+						t.Errorf("reference rejected=%v, Go error=%v", step.Input.Rejected, actionErr)
 					}
 					if step.Input.Fault != "" {
 						faults++
 						if !errors.Is(actionErr, ErrDatabase) || faultHits.Load() != 1 || step.RawError == nil || *step.RawError != "synthetic-pet-store-write-failure" {
-							t.Fatalf("trigger provenance: error=%v hits=%d Rust=%v", actionErr, faultHits.Load(), step.RawError)
+							t.Fatalf("trigger provenance: error=%v hits=%d reference=%v", actionErr, faultHits.Load(), step.RawError)
 						}
 						output = map[string]any{"fault": "synthetic-pet-store-write-failure"}
 					} else if step.Input.DatabaseError {
@@ -328,7 +328,7 @@ func TestWriteRustPetStoreActionsAndReopen(t *testing.T) {
 		if steps != 83 || rejections != 40 || faults != 10 || duplicates != 1 {
 			t.Fatalf("incomplete store coverage: steps=%d rejections=%d faults=%d duplicate=%d", steps, rejections, faults, duplicates)
 		}
-		t.Logf("%d Rust production action steps, %d rejections, %d trigger faults, %d duplicate purchase, 10 complete tables and full store API; every step reopened three times", steps, rejections, faults, duplicates)
+		t.Logf("%d reference action steps, %d rejections, %d trigger faults, %d duplicate purchase, 10 complete tables and full store API; every step reopened three times", steps, rejections, faults, duplicates)
 	}
 }
 

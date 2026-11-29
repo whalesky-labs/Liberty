@@ -10,7 +10,7 @@ import (
 )
 
 func (s *Store) Settings(ctx context.Context) (application.SettingsRecord, error) {
-	// Explicit settings access initializes the singleton, like the Rust API.
+	// Explicit settings access initializes the singleton.
 	if _, err := s.db.ExecContext(ctx, settingsDefaults); err != nil {
 		return application.SettingsRecord{}, ErrDatabase
 	}

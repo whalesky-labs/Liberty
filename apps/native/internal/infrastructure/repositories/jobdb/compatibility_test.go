@@ -33,7 +33,7 @@ func fixtureStore(t *testing.T) (*Store, string) {
 	if dir == "" {
 		t.Fatal("run pnpm native:compat")
 	}
-	// Source is the closed, synthetic Rust database; never copy a live profile.
+	// Source is the closed, synthetic reference database; never copy a live profile.
 	bytes, err := os.ReadFile(filepath.Join(dir, "liberty.sqlite3"))
 	if err != nil {
 		t.Fatal(err)

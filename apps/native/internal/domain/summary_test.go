@@ -29,7 +29,7 @@ func TestSummaryLatestTieAndEmptyQueuedFallback(t *testing.T) {
 	r := Result{SummaryRuns: []SummaryRun{{ID: "first", Status: "failed", UpdatedAt: "2"}, {ID: "second", Status: "running", UpdatedAt: "2"}}}
 	r.HydrateSummary()
 	if r.Job.ActiveSummaryRunID == nil || *r.Job.ActiveSummaryRunID != "second" {
-		t.Fatal("Rust max_by chooses last equal timestamp")
+		t.Fatal("equal timestamps must select the last matching summary")
 	}
 	r.SummaryRuns = nil
 	r.Job.SummaryStatus = "queued"

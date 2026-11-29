@@ -41,17 +41,17 @@ func TestRustAI(t *testing.T) {
 		t.Fatal("invalid fixture")
 	}
 	if len(fixture.Executions) != 12 {
-		t.Fatal("missing Rust execution snapshots")
+		t.Fatal("missing reference execution snapshots")
 	}
 	for i, e := range fixture.Executions {
 		if _, err := e.Snapshot(); err != nil {
-			t.Fatalf("Rust execution snapshot %d rejected: %v", i, err)
+			t.Fatalf("reference execution snapshot %d rejected: %v", i, err)
 		}
 	}
 	for i, v := range fixture.Prompts {
 		got := BuildSummaryPrompt(v.Input)
 		if got != v.Prompt {
-			t.Fatalf("prompt %d differs from Rust", i)
+			t.Fatalf("prompt %d differs from reference", i)
 		}
 		plan, err := PlanSummary(got)
 		if err != nil || !reflect.DeepEqual(plan, v.Plan) {

@@ -21,8 +21,7 @@ const safePath = name => typeof name === 'string' && name.length > 0 && !/[\\:\x
 export function selectNativeSourceFiles(files) {
   assert.ok(Array.isArray(files) && files.every(safePath), 'Invalid source inventory path');
   assert.equal(new Set(files).size, files.length, 'Duplicate source inventory path');
-  return files.filter(name => name !== '.github/workflows/build-desktop.yml'
-    && (rootFiles.includes(name) || trees.some(tree => beneath(name, tree)))).sort();
+  return files.filter(name => rootFiles.includes(name) || trees.some(tree => beneath(name, tree))).sort();
 }
 
 const presentation = 'apps/native/internal/desktop/presentation';
@@ -82,9 +81,15 @@ export async function copyNativeSources(source, destination, files) {
 }
 
 export async function assertNativeSourceSnapshot(directory, records, { regenerated = false } = {}) {
-  for (const forbidden of ['apps/desktop', 'Cargo.toml', 'Cargo.lock', 'rust-toolchain.toml', 'deny.toml', '.github/workflows/build-desktop.yml']) {
-    await assert.rejects(lstat(path.join(directory, forbidden)), { code: 'ENOENT' }, `Legacy source reappeared: ${forbidden}`);
+  const allowedRoots = new Set([...rootFiles, ...trees.map(tree => tree.split('/')[0]),
+    '.git', 'node_modules', '.pnpm-store', '.venv-dev', '.pytest_cache', '.ruff_cache', 'target', 'artifacts']);
+  for (const entry of await readdir(directory)) {
+    assert.ok(allowedRoots.has(entry), `Unexpected snapshot root: ${entry}`);
   }
+  let apps = [];
+  try { apps = await readdir(path.join(directory, 'apps')); }
+  catch (error) { if (error.code !== 'ENOENT') throw error; }
+  assert.ok(apps.every(name => name === 'native'), 'Snapshot may contain only the Native application');
   for (const record of records) {
     const file = await regularSource(directory, record.path);
     const actual = sourceFileRecord(record.path, await readFile(file));
@@ -176,7 +181,7 @@ export async function checkNativeSourceIsolation() {
     await pnpmRun('native-build-matrix', ['native:build:matrix']);
     await assertNativeSourceSnapshot(source, records, { regenerated: true });
     report.status = 'passed';
-    console.log('Native sources regenerated, verified, replayed compatibility and compiled all targets without apps/desktop or Cargo. Device, runtime and production cutover acceptance remain separate.');
+    console.log('Native sources regenerated, verified, replayed compatibility and compiled all targets from the declared inputs. Device, runtime and production acceptance remain separate.');
   } catch (error) {
     report.status = 'failed';
     throw error;

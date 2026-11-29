@@ -1,4 +1,4 @@
-// Package profile owns the cross-executable lock shared with the Tauri client.
+// Package profile owns the cross-process lock for a writable profile.
 package profile
 
 import (

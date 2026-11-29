@@ -371,7 +371,7 @@ func TestWriteRustPetRedemptionActionsAndReopen(t *testing.T) {
 		t.Fatal(err)
 	}
 	if decoder.Decode(new(any)) != io.EOF || fixture.ClockMode != "thread-local-fixed" || len(fixture.Queries) != 11 || len(fixture.Cases) != 8 {
-		t.Fatal("incomplete Rust redemption oracle")
+		t.Fatal("incomplete reference redemption oracle")
 	}
 	public, err := base64.RawURLEncoding.Strict().DecodeString(fixture.PublicKey)
 	if err != nil || len(public) != 32 {
@@ -486,7 +486,7 @@ func TestWriteRustPetRedemptionActionsAndReopen(t *testing.T) {
 						output, actionErr = store.redeemKey(ctx, step.Input.Code, step.Input.Now, verifier)
 					}
 					if (actionErr != nil) != step.Input.Rejected {
-						t.Errorf("Rust rejected=%v Go error=%v", step.Input.Rejected, actionErr)
+						t.Errorf("reference rejected=%v Go error=%v", step.Input.Rejected, actionErr)
 					}
 					if step.Trigger != nil {
 						faults++
@@ -544,7 +544,7 @@ func TestWriteRustPetRedemptionActionsAndReopen(t *testing.T) {
 		defer store.Close()
 		rust := decodeCheckinJSON(t, fixture.LegacyBoundary.RustOutput).(map[string]any)
 		if rust["duplicate"] != false || reflect.DeepEqual(decodeCheckinJSON(t, fixture.LegacyBoundary.Before), decodeCheckinJSON(t, fixture.LegacyBoundary.RustPersisted)) {
-			t.Fatal("old Rust did not redeem the real synthetic legacy code")
+			t.Fatal("old reference did not redeem the real synthetic legacy code")
 		}
 		before := redemptionPersistence(t, store, fixture.Queries)
 		compareCheckinJSON(t, "fresh-legacy-baseline", fixture.LegacyBoundary.Before, before)

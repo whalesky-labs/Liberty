@@ -1,6 +1,6 @@
 # 图片与游戏素材
 
-本页维护当前共享图片的来源、分层约束和同步方式。旧客户端截图、一次性生成提示词及制作日志已清理；应用实际消费的素材保留在共享资源目录。清单以生成器输入为准。
+本页维护当前共享图片的来源、分层约束和同步方式。应用实际消费的素材保留在共享资源目录。清单以生成器输入为准。
 
 ## README 界面截图
 
@@ -30,7 +30,7 @@
 | 宠物商品与动作帧 | `packages/desktop-resources/images/pet/shop/`、`images/pet/action/`（相对共享资源目录） | `pnpm native:pet-art:generate` |
 | 消息、图标、侧栏吉祥物与实时动画 | `packages/desktop-resources/i18n/`、`presentation/` | `pnpm native:presentation:generate` |
 
-Go 嵌入目标位于 `apps/native/internal/desktop/presentation/`。修改共享来源后生成，不手改目标，也不另存一套 Go 专属来源。素材不因旧 GUI 退役而删除。
+Go 嵌入目标位于 `apps/native/internal/desktop/presentation/`。修改共享来源后生成，不手改目标，也不另存一套 Go 专属来源。共享素材作为生成器输入维护。
 
 ## 农场与工作地图
 
@@ -59,4 +59,4 @@ pnpm native:presentation:generate
 pnpm native:presentation:check
 ```
 
-按实际修改的来源选择相应命令，无需无差别重生成。正常构建消费已审定的本地素材，不要求图像服务或图像生成工具。检查通过后仍须验证比例、透明边缘、热区、动画、双语主题和实际窗口布局。旧前端及其资源构建命令已退役。
+按实际修改的来源选择相应命令，无需无差别重生成。正常构建消费已审定的本地素材，不要求图像服务或图像生成工具。检查通过后仍须验证比例、透明边缘、热区、动画、双语主题和实际窗口布局。

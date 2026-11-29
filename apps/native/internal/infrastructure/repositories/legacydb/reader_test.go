@@ -16,7 +16,7 @@ import (
 )
 
 // These small fixtures test defensive I/O only. Actual old-schema compatibility
-// is verified separately against the database emitted by the Rust repository.
+// is verified separately against the database emitted by the reference repository.
 func fixture(t *testing.T, version string) string {
 	t.Helper()
 	name := "数据库 # & ?.sqlite3"

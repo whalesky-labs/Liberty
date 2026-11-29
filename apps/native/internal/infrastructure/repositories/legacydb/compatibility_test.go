@@ -18,7 +18,7 @@ import (
 func TestRustDatabaseCompatibility(t *testing.T) {
 	dir := os.Getenv("LIBERTY_NATIVE_FIXTURE_DIR")
 	if dir == "" {
-		t.Fatal("run pnpm native:compat to generate the Rust fixture")
+		t.Fatal("run pnpm native:compat to unpack the verified reference fixture")
 	}
 	var expected struct {
 		Timestamps []struct {
@@ -45,11 +45,11 @@ func TestRustDatabaseCompatibility(t *testing.T) {
 		t.Fatal(err)
 	}
 	if len(expected.Jobs) != 14 || len(expected.Results) != 14 || len(expected.Timestamps) != 7 {
-		t.Fatal("incomplete Rust fixture")
+		t.Fatal("incomplete reference fixture")
 	}
 	for _, stamp := range expected.Timestamps {
 		if got := domain.PersistedUTC(time.Unix(0, stamp.Nanos)); got != stamp.Text {
-			t.Fatalf("timestamp %d: got %q, Rust wrote %q", stamp.Nanos, got, stamp.Text)
+			t.Fatalf("timestamp %d: got %q, reference wrote %q", stamp.Nanos, got, stamp.Text)
 		}
 	}
 	path := filepath.Join(dir, "liberty.sqlite3")
@@ -63,14 +63,14 @@ func TestRustDatabaseCompatibility(t *testing.T) {
 	}
 	preferences, err := r.UIPreferences(context.Background())
 	if err != nil || preferences != expected.Preferences {
-		t.Fatal("UI preferences differ from Rust")
+		t.Fatal("UI preferences differ from reference")
 	}
 	jobs, err := r.ListJobs(context.Background())
 	if err != nil {
 		t.Fatal(err)
 	}
 	if !reflect.DeepEqual(jobs, expected.Jobs) {
-		t.Fatal("queue differs from Rust repository")
+		t.Fatal("queue differs from reference repository")
 	}
 	for _, want := range expected.Results {
 		got, err := r.ReadResult(context.Background(), want.Job.ID)
@@ -78,7 +78,7 @@ func TestRustDatabaseCompatibility(t *testing.T) {
 			t.Fatal(err)
 		}
 		if !reflect.DeepEqual(got, want) {
-			t.Fatalf("result differs from Rust repository for synthetic id %s", want.Job.ID)
+			t.Fatalf("result differs from reference repository for synthetic id %s", want.Job.ID)
 		}
 	}
 	dashboard, err := r.Dashboard(context.Background(), "all", time.Now())
@@ -86,7 +86,7 @@ func TestRustDatabaseCompatibility(t *testing.T) {
 		t.Fatal(err)
 	}
 	if !reflect.DeepEqual(dashboard, expected.Dashboard) {
-		t.Fatalf("dashboard differs from Rust repository:\nGo: %+v\nRust: %+v", dashboard, expected.Dashboard)
+		t.Fatalf("dashboard differs from reference repository:\nGo: %+v\nreference: %+v", dashboard, expected.Dashboard)
 	}
 	if len(expected.Levels) != 255*3 {
 		t.Fatal("missing level boundaries")

@@ -35,7 +35,7 @@ func DashboardPeriod(key string, now time.Time) (DashboardQuery, error) {
 	}
 	date := now.AddDate(0, 0, -days)
 	start := time.Date(date.Year(), date.Month(), date.Day(), 0, 0, 0, 0, now.Location())
-	// Rust chrono's LocalResult::single rejects skipped and repeated midnight.
+	// The calendar boundary must reject skipped and repeated midnight.
 	if start.Day() != date.Day() || start.Hour() != 0 {
 		return query, ErrDashboardRange
 	}

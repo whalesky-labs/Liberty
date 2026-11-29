@@ -32,11 +32,11 @@ macOS 的系统录音权限绑定应用身份。开发版和候选版分别授�
 
 ## 协议和存储
 
-`live_runner.py` 使用独立的 `liberty-live-asr` v1 JSON Lines 协议；[输入](../packages/shared-types/schemas/live/v1/input.schema.json)携带 base64 PCM、严格递增序号及音频时间偏移，[事件](../packages/shared-types/schemas/live/v1/event.schema.json)携带临时/最终片段、revision 和时间区间。每行最多 8192 字节，非法字段、重复键、倒退时间和序号拒绝；普通日志不得进入 stdout。文件 Runner v2 不变，旧 Tauri 不消费实时协议。
+`live_runner.py` 使用独立的 `liberty-live-asr` v1 JSON Lines 协议；[输入](../packages/shared-types/schemas/live/v1/input.schema.json)携带 base64 PCM、严格递增序号及音频时间偏移，[事件](../packages/shared-types/schemas/live/v1/event.schema.json)携带临时/最终片段、revision 和时间区间。每行最多 8192 字节，非法字段、重复键、倒退时间和序号拒绝；普通日志不得进入 stdout。文件 Runner v2 不变。
 
 Go `runner.LiveCommand` 负责 stdin/stdout、超时和进程树退出；`application.LiveService` 负责预算、状态机、定稿事务和翻译；`client.LiveController` 管理异步 UI；`desktop.LiveView` 仅渲染和调用控制器。翻译独立于总结服务，`execution.LocalTranslator` 管理本地 `translation_runner.py` 进程。独立 [输入](../packages/shared-types/schemas/translation/v1/input.schema.json)与[输出](../packages/shared-types/schemas/translation/v1/event.schema.json)协议使用严格字段、递增序号、UTF-8 和长度检查；启动上限 30 秒、单段翻译上限 20 秒，取消及结束回收进程。CTranslate2 固定 CPU int8、单推理线程，两个翻译方向按需启动各自进程，在会话内复用，停止时一并回收。
 
-schema v12 增加 `live_sessions.auto_detect_language`，旧会话默认关闭自动方向以保留历史语义，新会话默认开启。v11 新增 `live_sessions`、`live_segments` 和 `live_session_events`，来自共享迁移 SQL。Go 从共享源生成并执行迁移，旧 Rust 客户端已退役。升级失败整体回滚，旧数据保留；重复启动不重建会话表。转移资料拒绝活动实时会话。修改字幕递增 revision，旧编辑或迟到翻译不能覆盖新版本。`model_config_id` 存储本地模型标识；为兼容本轮早期候选保留的 `glossary` 列不在当前产品流程中使用。
+schema v12 增加 `live_sessions.auto_detect_language`，旧会话默认关闭自动方向以保留历史语义，新会话默认开启。v11 新增 `live_sessions`、`live_segments` 和 `live_session_events`，来自共享迁移 SQL。Go 从共享源生成并执行迁移。升级失败整体回滚，旧数据保留；重复启动不重建会话表。转移资料拒绝活动实时会话。修改字幕递增 revision，旧编辑或迟到翻译不能覆盖新版本。`model_config_id` 存储本地模型标识；为兼容本轮早期候选保留的 `glossary` 列不在当前产品流程中使用。
 
 ## 本地模型来源
 

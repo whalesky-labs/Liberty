@@ -7,7 +7,7 @@ import (
 	"strings"
 )
 
-// decodeWire preserves Serde's case-sensitive field names and nullable pointer
+// decodeWire preserves case-sensitive wire field names and nullable pointer
 // semantics. encoding/json's struct decoder also accepts case-folded names,
 // including Unicode aliases, which must remain unknown protocol extensions.
 // Decode into a fresh value so a rejected response never publishes partial data.

@@ -42,7 +42,7 @@
 
 平台范围同时检查文件命名和改动前后的 Go build tags；移除平台约束仍会触发目标检查。通用 Go 平台约束扩大到全部受支持目标。
 
-CI 计划协议为 v2。若可信基线仍是退役前 v1 规划器，执行当前完整 Native 清单，而不下发已删除的前端/Rust 任务；未知或缺失规划器同样要求全量检查。
+CI 计划协议为 v2。若可信基线的规划器协议版本不匹配，执行当前完整 Native 清单；未知或缺失规划器同样要求全量检查。
 
 PR 从目标分支与 PR head 的 merge-base 比较到 GitHub 实际合并提交，重命名前后路径与删除均纳入。PR 分类器来自目标分支基线；main 来自推送前的提交。引入分类器的首个提交或基线缺少分类器时执行完整验证。
 
@@ -64,9 +64,9 @@ main 的差异基准为 Quality Gate 最近一次成功 push 的祖先提交，�
 | `pnpm ci:docs` | 只检查受 Git 跟踪文档的相对链接与围栏 |
 | `pnpm check` | 开发者主动执行的完整本地质量入口，包含共享 Python 一次、Native、CI 策略和文档检查 |
 
-`pnpm check` 不包含真实漏洞扫描、完整冻结兼容、全包 race 或所有系统的实际执行；完整 CI 分别执行这些检查。`pnpm native:verify` 仍是无需旧前端或 Rust 的原生本地检查入口。候选交付调用 Native 完整门禁；旧端检查和工具链已移除。
+`pnpm check` 不包含真实漏洞扫描、完整冻结兼容、全包 race 或所有系统的实际执行；完整 CI 分别执行这些检查。`pnpm native:verify` 是原生本地检查入口。候选交付调用 Native 完整门禁。
 
-Native 与根 CI 策略共同核验五个受控工作流，并拒绝旧端或未知 workflow 重新出现。源码独立重建使用 `pnpm native:source:check`；普通 CI 运行其边界回归，不重复整套隔离重建。Windows 真机验收不作为本次退役条件，Windows hosted 自动测试、三平台编译、凭据适配与 MSI 元数据校验继续保留。
+Native 与根 CI 策略共同核验五个受控工作流，并拒绝清单之外的 workflow。源码独立重建使用 `pnpm native:source:check`；普通 CI 运行其边界回归，不重复整套隔离重建。Windows 真机验收不列为当前必需项，Windows hosted 自动测试、三平台编译、凭据适配与 MSI 元数据校验继续保留。
 
 Windows 发布专项除 PowerShell 路径传递外，还使用固定且校验摘要的 WiX 3.14.1 编译真实 MSI 模板，并核验产品版本、架构、当前用户范围和文件清单。测试载荷为合成文件，不执行或安装；实际候选构建另验证安装器中的真实程序。WiX 失败仅输出错误码、ICE 编号和模板行号，不转发工具原始日志。
 
@@ -80,7 +80,7 @@ gh workflow run build-native.yml --ref main -f target=windows-x64
 
 普通检查和候选构建 checkout 触发时的 `github.sha`。Native 发布的授权与事务代码 checkout main 的触发 SHA，完整复核则通过可复用工作流的 `source_commit` 参数 checkout 已授权的 40 位候选源码 SHA；参数为空时仍使用 `github.sha`，非空且不是确切 SHA 时拒绝。因此发布 run 的 head SHA 表示事务代码，不能代替发行源码 SHA；二者分别写入发布结果。真实模型下载、受控媒体性能、GUI/IME/读屏、外部服务以及证书与安装事务继续按[开发指南](../development.md)和发布要求单独验收。
 
-2.x Native 预发行通过手动候选构建入口准备三平台资产，再从 main 手动调用唯一发布入口。发布只接受没有 build metadata 的 2.x 预发行源码版本，根 package 与 Native host 版本必须一致；GitHub Release 强制 `prerelease:true` 和 `make_latest:false`。旧 Tauri 发布与标签触发入口已删除；退役不重发历史资产，也不自动晋级稳定版。
+2.x Native 预发行通过手动候选构建入口准备三平台资产，再从 main 手动调用唯一发布入口。发布只接受没有 build metadata 的 2.x 预发行源码版本，根 package 与 Native host 版本必须一致；GitHub Release 强制 `prerelease:true` 和 `make_latest:false`。发行由用户显式发起，不自动晋级稳定版。
 
 ### Native bot 发布事务
 
@@ -91,7 +91,7 @@ gh workflow run build-native.yml --ref main -f target=all
 gh workflow run release-native.yml --ref main -f candidate_run_id=<successful-candidate-run-id>
 ```
 
-退役后须从当前 Native 源码重新构建候选；旧端仍存在时的候选运行使用旧完整任务集合，不可冒充当前 12 项门禁的发行输入。历史已发布资产保持不变。
+候选必须由当前完整任务集合验证；任务清单不匹配的运行不能作为发行输入。公开资产保持其绑定的版本与源码。
 
 发布入口检查候选运行的仓库、原工作流、确切源码、全部 12 项检查、`full-gate` 和三个主机候选任务。源码必须在本地和远端 main 历史中。下载原运行的四个 artifact 时核对 GitHub ZIP 大小及 SHA-256，再检查 ZIP 路径、精确文件集合、tar payload、三目标二进制架构、内嵌与外置 manifest、项目许可证和 Go notices。随后组装 19 份资产：原有 13 份技术资产，以及三平台安装器与对应的三份 installer manifest。安装器在匹配构建主机重新挂载或解包，核对内嵌文件、架构和可执行版本；Linux 发布端再次核对容器标识、源码与输入归档绑定、精确签名状态和安装器摘要。macOS 为 ad-hoc 临时签名而非 Developer ID/公证，Windows 不声称可信签名。格式 2 的统一清单不内嵌 Release ID 或发布尝试时间，便于断点恢复；发布结果和 Release 正文绑定最终 ID。
 

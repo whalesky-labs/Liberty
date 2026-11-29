@@ -14,14 +14,14 @@ Liberty 将本地转写、说话人分离、逐字稿校对、会议纪要和结
 
 ## 当前状态
 
-第四个 Native 预发行版 **[2.0.0-alpha.4](https://github.com/whalesky-labs/Liberty/releases/tag/v2.0.0-alpha.4)** 已公开，提供 macOS Apple Silicon、Intel 和 Windows x64 的安装器与便携归档。本版范围及核验见[发行说明](docs/releases/2.0.0-alpha.4.md)，后续改动记录在 [Unreleased](CHANGELOG.md#unreleased)。稳定版 latest 仍为 `v1.1.24`。
+第四个 Native 预发行版 **[2.0.0-alpha.4](https://github.com/whalesky-labs/Liberty/releases/tag/v2.0.0-alpha.4)** 已公开，提供 macOS Apple Silicon、Intel 和 Windows x64 的安装器与便携归档。本版范围及核验见[发行说明](docs/releases/2.0.0-alpha.4.md)，后续改动记录在 [Unreleased](CHANGELOG.md#unreleased)。
 
 | 实现 | 当前职责 |
 | --- | --- |
 | `apps/native` | Go + MyGo + SQLite；唯一客户端、启动、构建与发行入口 |
 | 共享资源与 Python Runner | 运行时、模型、数据契约、模板、文案、素材和转写协议 |
 
-旧 React/Tauri/Rust 客户端及专属发布链已退役，Native 是唯一开发、启动和发行入口。当前仍按预发行候选交付，保留独立资料目录，已有资料须显式导入。Windows 真机验收不作为本次退役门槛，未实测能力保持“未验证”；其他质量与发布要求见[发布边界](docs/architecture/release-readiness.md#cutover-and-retirement)。
+Native 是开发、启动和发行入口，当前按预发行候选交付，使用独立资料目录；已有资料须显式导入。Windows 真机验收不列为当前必需项，未实测能力保持“未验证”。其他质量与发布要求见[发布边界](docs/architecture/release-readiness.md#profiles-and-validation)。
 
 ## 实时转写与翻译演示
 
@@ -55,7 +55,7 @@ https://github.com/user-attachments/assets/02d47321-b5da-4ef1-a3bb-af427fe856be
 
 ## 安装、启动与更新
 
-从 [v2.0.0-alpha.4](https://github.com/whalesky-labs/Liberty/releases/tag/v2.0.0-alpha.4) 下载对应平台资产：macOS ad-hoc 临时签名 DMG、Windows 当前用户 MSI，以及便携候选归档；社区安装包不提供可信发布者签名或 Apple 公证。旧发行保持其原有资产。
+从 [v2.0.0-alpha.4](https://github.com/whalesky-labs/Liberty/releases/tag/v2.0.0-alpha.4) 下载对应平台资产：macOS ad-hoc 临时签名 DMG、Windows 当前用户 MSI，以及便携候选归档；社区安装包不提供可信发布者签名或 Apple 公证。
 
 源码开发使用固定的 `pnpm@10.30.3` 和 Go `1.27.4`：
 

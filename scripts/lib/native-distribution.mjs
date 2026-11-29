@@ -29,7 +29,7 @@ const windowsPayloadGuids = Object.freeze({
 });
 export const productionPromotion = Object.freeze({
   productionIdentity: 'com.westng.liberty',
-  requiredChange: 'Reviewed cutover must switch Go launch channel/profile, bundle identity, input manifest policy and the release entry together, then retire the old client; installer UpgradeCodes also change when an installer is delivered.',
+  requiredChange: 'Production promotion must review the launch channel/profile, bundle identity, input manifest policy and release entry together; any installer UpgradeCode change requires an upgrade and rollback plan.',
   requiredEvidence: ['all-three-target-execution', 'ui-accessibility-parity', 'runtime-security-clearance', 'data-migration-and-restore', 'distribution-upgrade-and-rollback', 'production-observation'],
 });
 const env = { ...process.env, GOTOOLCHAIN: 'go1.27.4', GOFLAGS: '-mod=readonly', GOWORK: 'off' };

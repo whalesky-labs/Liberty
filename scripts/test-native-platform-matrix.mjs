@@ -14,7 +14,7 @@ async function fixture() {
   };
 }
 
-test("Native target policy validates all three shared targets without reading the retired UI", async () => {
+test("Native target policy validates all three shared targets", async () => {
   const matrix = await checkNativePlatformMatrix();
   assert.equal(matrix.length, 3);
   assert.deepEqual(matrix.find((entry) => entry.platformId === "windows-x64"), { platformId: "windows-x64", goos: "windows", goarch: "amd64" });

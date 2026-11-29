@@ -16,7 +16,7 @@ async function temporary(context) {
   return { root, output };
 }
 
-test("unpacks and verifies the retired client's synthetic migration and document samples", async (context) => {
+test("unpacks and verifies synthetic migration and document samples", async (context) => {
   const { output } = await temporary(context);
   const manifest = await unpackNativeFixtures(output);
   assert.equal(manifest.synthetic, true);

@@ -55,7 +55,7 @@ func summaryWireCases() []summaryWireCase {
 		{"empty content array", envelope(`{"finish_reason":"stop","message":{"content":[]}}`), ErrAIStructured},
 		{"non-string reason", envelope(`{"finish_reason":true,"message":` + message + `}`), ErrAIResponse},
 		{"trailing value", envelope(choice) + `{}`, ErrAIResponse},
-		// The structured content is a JSON Value in Rust: duplicate object keys
+		// Structured content is decoded as a JSON object: duplicate object keys
 		// there keep the last value, unlike the typed completion envelope.
 		{"structured duplicates keep last", strings.Replace(envelope(choice), `\"title\":`, `\"title\":\"earlier\",\"title\":`, 1), nil},
 	}

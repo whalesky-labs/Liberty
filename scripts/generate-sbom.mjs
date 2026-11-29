@@ -93,7 +93,7 @@ const document = {
     properties: [
       { name: "liberty:sbom:node-version", value: process.version },
       { name: "liberty:sbom:source-locks", value: ["pnpm-lock.yaml", "apps/native/go.mod", "apps/native/go.sum", ...pythonLocks, sourceSBOMPath].join(",") },
-      { name: "liberty:sbom:scope", value: "Lock inventory: Native Go modules, production Python dependencies across three runtime targets including the local FunASR wheel and its authenticated upstream identity, optional CTranslate2 wheels, Python development tools, and transitive root pnpm build tools. Excludes other pnpm importers, Rust, candidate runtime inputs, interpreter/toolchain binaries, FFmpeg, native libraries embedded in Python wheels and model assets. Not an installed or packaged inventory." },
+      { name: "liberty:sbom:scope", value: "Lock inventory: Native Go modules, production Python dependencies across three runtime targets including the local FunASR wheel and its authenticated upstream identity, optional CTranslate2 wheels, Python development tools, and transitive root pnpm build tools. Excludes other pnpm importers, candidate runtime inputs, interpreter/toolchain binaries, FFmpeg, native libraries embedded in Python wheels and model assets. Not an installed or packaged inventory." },
     ],
   },
   components: [...components.values()].sort((left, right) => left.purl.localeCompare(right.purl)),

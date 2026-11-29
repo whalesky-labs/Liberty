@@ -1,6 +1,6 @@
 # Liberty 文档总览
 
-整理日期：2026-11-29。本目录维护当前源码的使用、开发、架构和交付规则。Native 是唯一客户端与发行入口，旧端已退役；当前仍按候选交付，源码能力、未完成验收和历史发行资产分别判断。
+整理日期：2026-11-29。本目录维护当前源码的使用、开发、架构和交付规则。Native 是客户端与发行入口，当前按候选交付；源码能力、未完成验收和发行资产分别判断。
 
 ## 使用与开发入口
 
@@ -15,7 +15,7 @@
 | 分层、数据、窗口授权和共享来源 | [原生架构](architecture/native-desktop-architecture.md) |
 | 导航、主题、设置、多窗口与更新交互 | [原生界面](architecture/native-ui.md) |
 | 按改动范围运行 CI、构建及发布事务 | [CI/CD 规则](architecture/ci-cd.md) |
-| 交付格式、验收门槛与旧端退役 | [发布就绪检查](architecture/release-readiness.md) |
+| 交付格式、资料边界与验收门槛 | [发布就绪检查](architecture/release-readiness.md) |
 | 未发布改动及当前版本记录 | [CHANGELOG](../CHANGELOG.md) / [alpha.4 发行说明](releases/2.0.0-alpha.4.md) |
 | 修改范围与验证约束 | [AGENTS](../AGENTS.md) |
 
@@ -31,7 +31,7 @@
 | Runner 协议与子进程 | [Runner](../apps/native/internal/infrastructure/runner/README.md) |
 | AI 响应与发布边界 | [AI](../apps/native/internal/infrastructure/ai/README.md) |
 | 远端能力与 JSON 适配 | [Remote](../apps/native/internal/infrastructure/remote/README.md) |
-| 旧格式任务导入 | [Legacy jobs](../apps/native/internal/infrastructure/legacyjobs/README.md) |
+| JSON 任务导入 | [Legacy jobs](../apps/native/internal/infrastructure/legacyjobs/README.md) |
 | Excel 文件与人员事务 | [Member XLSX](../apps/native/internal/infrastructure/memberxlsx/README.md) |
 | 日志脱敏 | [Diagnostics](../apps/native/internal/infrastructure/diagnostics/README.md) |
 | FunASR 固定 wheel 与来源证明 | [Vendor recipe](../python/funasr-runner/vendor/README.md) |
@@ -42,7 +42,7 @@
 
 ## 进行中的工作
 
-[过程文档入口](ai/README.md)只保留仍需执行的计划、设计及其直接依据。已被当前文档覆盖的迁移方案、验收快照、旧版本发布说明和旧界面截图不再留档。历史发行可查 Git 历史和 [GitHub Releases](https://github.com/whalesky-labs/Liberty/releases)。
+[过程文档入口](ai/README.md)只保留仍需执行的计划、设计及其直接依据。已完成的过程记录提炼到正式文档后删除。发行信息可查 [GitHub Releases](https://github.com/whalesky-labs/Liberty/releases)。
 
 当前仍需跟进会议工作流的实机与质量验收，以及 3D 桌宠的正式接入、互动和平台验证；具体范围见对应计划。本文不把旧测试日志作为当前工作区通过验证的证据。
 

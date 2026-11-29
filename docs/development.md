@@ -32,13 +32,13 @@ GOTOOLCHAIN=go1.27.4 GOFLAGS=-mod=readonly go -C apps/native test -race ./intern
 | 用途 | 命令 / 入口 | 资料与副作用 |
 | --- | --- | --- |
 | 构建新版候选 | `pnpm native:package`，随后运行 `pnpm start` | 打包命令输出候选包目录；启动器校验并激活该平台候选，默认使用独立资料 |
-| 日常启动新版 | `pnpm start`（等价于 `pnpm native:launch`） | 只启动已打包的原生候选，不解析或启动旧 React/Tauri |
+| 日常启动新版 | `pnpm start`（等价于 `pnpm native:launch`） | 启动已打包并通过完整性校验的原生候选 |
 | 合成只读预览 | `pnpm native:preview --theme light` | 先执行完整兼容测试，再打开临时合成库，退出清理 |
 | 合成可写预览 | `pnpm native:preview --writable --theme light` | 显式临时目录；只适合验收，不保存日常资料 |
 
-启动前先检查同资料目录是否已有 Liberty 实例，优先激活已有窗口。不要通过通用 `Liberty` 应用名或陈旧的 Tauri bundle 解析“新版”。构建包不会自动替换当前运行窗口。preview 和 candidate 的身份、参数及资料恢复方法见 [apps/native/README.md](../apps/native/README.md)。
+启动前先检查同资料目录是否已有 Liberty 实例，优先激活已有窗口。使用打包命令输出的确切应用路径。构建包不会自动替换当前运行窗口。preview 和 candidate 的身份、参数及资料恢复方法见 [apps/native/README.md](../apps/native/README.md)。
 
-旧 React/Tauri/Rust 客户端、启动脚本、专属依赖、构建与发布链已删除。Native 是唯一客户端入口。保留历史数据库迁移与兼容样本；用户已有的候选资料身份保持稳定，历史生产资料仍须显式导入。Windows 真机验收不作为本次退役门槛，CI Windows 自动测试、三目标编译和安装器元数据核验继续执行。
+Native 是客户端入口。数据库迁移与兼容样本、候选资料身份和显式导入规则分别维护。Windows 真机验收不列为当前必需项；CI Windows 自动测试、三目标编译和安装器元数据核验继续执行。
 
 只读快照调试示例：
 
@@ -53,21 +53,21 @@ GOTOOLCHAIN=go1.27.4 GOFLAGS=-mod=readonly go -C apps/native run ./cmd/liberty-n
 | 范围 | 检查 |
 | --- | --- |
 | 原生 Go 局部变更 | 相邻测试、`gofmt`；并发/生命周期变化加相关 `-race` |
-| 原生整体 | `pnpm native:check`：共享生成源漂移、打包/运行时策略自测、格式、模块校验、vet、全包普通测试；不读取旧端 inventory |
-| 原生完整本地质量入口 | `pnpm native:verify`：原生整体、Python lint/tests、Native 版本/平台/安全边界/锁/候选工作流检查与阻断自测；不调用旧前端或 Rust |
-| 源码独立重建 | `pnpm native:source:check`：复制当前受 Git 跟踪的 Native/共享输入到隔离目录，排除旧端、Cargo 和旧端 workflow；全新安装开发依赖，删除并重建九组生成产物，再执行 `native:verify`、`native:compat` 和三目标编译 |
-| 迁移数据/协议兼容 | `pnpm native:compat`：校验共享的冻结 Rust 黄金样本，重放 Go 迁移、查询、业务事务、重开及 XLSX/DOCX；不构建或运行旧客户端 |
+| 原生整体 | `pnpm native:check`：共享生成源漂移、打包/运行时策略自测、格式、模块校验、vet、全包普通测试 |
+| 原生完整本地质量入口 | `pnpm native:verify`：原生整体、Python lint/tests、Native 版本/平台/安全边界/锁/候选工作流检查与阻断自测 |
+| 源码独立重建 | `pnpm native:source:check`：复制当前受 Git 跟踪的 Native/共享输入到隔离目录；全新安装开发依赖，删除并重建九组生成产物，再执行 `native:verify`、`native:compat` 和三目标编译 |
+| 迁移数据/协议兼容 | `pnpm native:compat`：校验共享的冻结黄金样本，重放 Go 迁移、查询、业务事务、重开及 XLSX/DOCX |
 | 原生目标编译 | `pnpm native:build:matrix`：三目标主程序和测试包，只编译，不执行其他平台二进制 |
 | 跨层、数据库、权限、发布 | `pnpm check` 加原生及专项检查 |
 | 真实依赖安全与许可证 | `pnpm security:check`、`pnpm licenses:check`；必须有固定扫描器 |
-| 原生独立供应链 | `pnpm native:security:check`、`pnpm native:licenses:check`、`pnpm native:sbom:generate`；不读取 Cargo，不调用 cargo-deny；真实漏洞扫描仍会阻断未获豁免的发现 |
+| 原生独立供应链 | `pnpm native:security:check`、`pnpm native:licenses:check`、`pnpm native:sbom:generate`；真实漏洞扫描仍会阻断未获豁免的发现 |
 | 仅文档 | `pnpm ci:docs`；另核对未跟踪新文档、标题锚点、源码路径和命令，不能把旧测试日志写成本轮通过 |
 
-黄金样本和校验边界见[样本说明](../packages/desktop-resources/fixtures/native-v10/README.md)。跨进程锁、恢复 journal 和文件写入由 Native 回归验证；当前兼容入口不执行 Go/Rust 动态互操作，完整界面和系统交互仍需实机验收。
+黄金样本和校验边界见[样本说明](../packages/desktop-resources/fixtures/native-v10/README.md)。跨进程锁、恢复 journal 和文件写入由 Native 回归验证；完整界面和系统交互仍需实机验收。
 
-`native:source:check` 在 `target/native/source-isolation-*` 保存输入摘要、基准提交、工作区修改标记和逐项结果；源码副本放在仓库外的系统临时目录，避免向上查找时借用原工作区的 `node_modules`。成功后清理临时源码与依赖，失败时保留并输出隔离目录。它不复制工作区缓存、用户资料或 `.git`，不改当前源码；合成 ASR 阻断测试使用临时副本自己的空 Git 提交。新增业务输入须先纳入 Git 跟踪才能参加验证。工具会复用 Go 模块/编译缓存，不能称为断网或全空缓存构建；修改中的输入按摘要绑定，不能冒充已提交发行证据。此命令不打包、不运行 GUI，也不替代实机 ASR、安装回退、漏洞扫描或生产切换。
+`native:source:check` 在 `target/native/source-isolation-*` 保存输入摘要、基准提交、工作区修改标记和逐项结果；源码副本放在仓库外的系统临时目录，避免向上查找时借用原工作区的 `node_modules`。成功后清理临时源码与依赖，失败时保留并输出隔离目录。它不复制工作区缓存、用户资料或 `.git`，不改当前源码；合成 ASR 阻断测试使用临时副本自己的空 Git 提交。新增业务输入须先纳入 Git 跟踪才能参加验证。工具会复用 Go 模块/编译缓存，不能称为断网或全空缓存构建；修改中的输入按摘要绑定，不能冒充已提交发行证据。此命令不打包、不运行 GUI，也不替代实机 ASR、安装回退、漏洞扫描或生产验收。
 
-`pnpm check` 执行 `native:verify`、CI 策略回归与文档检查，共享 Python 只执行一次。完整兼容/race/matrix、真实漏洞扫描和发布验收分别执行，不存在旧端检查入口。
+`pnpm check` 执行 `native:verify`、CI 策略回归与文档检查，共享 Python 只执行一次。完整兼容/race/matrix、真实漏洞扫描和发布验收分别执行。
 
 PR 和 main 的 `quality.yml` 按改动范围选择检查，未知或高风险改动执行 `ci-full.yml`；没有定时任务，也不自动构建候选。`ci-gate` 汇总所有所需结果，取消的未验证改动会保留在后续 main 提交的检查范围中。操作和分类规则见 [CI/CD 说明](architecture/ci-cd.md)。
 
@@ -83,15 +83,15 @@ PR 和 main 的 `quality.yml` 按改动范围选择检查，未知或高风险�
 | `pnpm native:runtime:acceptance` | 默认生产配置的全新哈希锁安装、vendor 重建、四模型验证、真实 Runner/host 两种说话人模式、持久化重开、安装库存与真实扫描；使用合成音频和忽略目录，需固定 OSV 扫描器 |
 | `pnpm native:runtime:candidate:acceptance --runtime-input-directory <绝对目录>` | 验证固定候选输入、安装库存及扫描；不采用生产资料 |
 | `pnpm native:meeting:acceptance` | macOS 原生交互验收；需先完成运行时验收，使用合成资料、回环 AI 和临时凭据 |
-| `pnpm native:portable:acceptance --previous-archive <绝对旧包路径> --candidate-archive <绝对新包路径>` | 在匹配目标主机校验两份不同版本的候选归档，在全新临时安装/资料目录交互验证包替换、失败回退、SQLite 快照恢复及旧版本重开；不操作现有应用或用户资料，不证明 MSI 或其他主机通过 |
+| `pnpm native:portable:acceptance --previous-archive <绝对基线包路径> --candidate-archive <绝对新包路径>` | 在匹配目标主机校验两份不同版本的候选归档，在全新临时安装/资料目录交互验证包替换、失败回退、SQLite 快照恢复及回退后重开；不操作现有应用或用户资料，不证明 MSI 或其他主机通过 |
 | `pnpm native:remote:acceptance` | 外部测试服务的只读验收；环境中指定 URL、凭据引用、合成任务 ID |
-| `pnpm native:bench:reads` | 在冻结合成库上测量 Go 读取与分配；不运行 Rust 对照，不代替整应用性能验收 |
+| `pnpm native:bench:reads` | 在冻结合成库上测量 Go 读取与分配；不代替整应用性能验收 |
 
 生产配置的运行时验收和会议 GUI 验收在 `target/native/runtime-acceptance/` 下共用缓存，按目标平台、运行时版本、模型集版本和模型 profile 区分。切换运行时或模型集后先跑 `pnpm native:runtime:acceptance`，再开始会议 GUI 验收。安全候选在 `target/native/runtime-candidate-acceptance/` 下单独缓存，目录键还包括已验证的随包输入摘要。两者均保留旧缓存。
 
 远端验收变量为 `LIBERTY_REMOTE_ACCEPTANCE_URL`、`LIBERTY_REMOTE_ACCEPTANCE_CREDENTIAL_REF` 和 `LIBERTY_REMOTE_ACCEPTANCE_JOB_ID`。凭据引用指向系统凭据库中的测试条目，不在命令或文档中填写 Token。真实媒体 ASR 基准的输入和证据要求见 [benchmarks/asr](../benchmarks/asr/README.md)。
 
-便携包验收需人工或桌面自动化操作四个阶段：旧原生候选创建自己的数据库，在人员页面新增且只保存一名 `Portable baseline` 后正常退出；新候选将该人员改名为 `Portable upgraded` 并保存退出；确认恢复完成提示；回退到旧原生候选，复核 `Portable baseline` 后退出。脚本在升级前持有资料锁，通过 SQLite 保存包含 WAL 的旧 schema 快照，随后核对升级后的当前 schema、恢复后的旧 schema、失败替换前后的数据库字节、恢复前安全副本及每次退出释放资料锁。成功时清理本轮临时目录，失败时保留现场；不要将旧 Tauri 包作为 `--previous-archive`。归档内清单、逐文件摘要、确切文件集、目标架构及实际版本输出均须通过，档案摘要随日志输出；验收结果仅覆盖所选两个包及实际 schema 路径，不自动证明发行源码归因、其他旧 schema 或未来版本兼容。
+便携包验收需人工或桌面自动化操作四个阶段：基线候选创建自己的数据库，在人员页面新增且只保存一名 `Portable baseline` 后正常退出；新候选将该人员改名为 `Portable upgraded` 并保存退出；确认恢复完成提示；回退到基线候选，复核 `Portable baseline` 后退出。脚本在升级前持有资料锁，通过 SQLite 保存包含 WAL 的旧 schema 快照，随后核对升级后的当前 schema、恢复后的旧 schema、失败替换前后的数据库字节、恢复前安全副本及每次退出释放资料锁。成功时清理本轮临时目录，失败时保留现场；`--previous-archive` 必须是符合候选归档契约的应用包。归档内清单、逐文件摘要、确切文件集、目标架构及实际版本输出均须通过，档案摘要随日志输出；验收结果仅覆盖所选两个包及实际 schema 路径，不自动证明发行源码归因、其他旧 schema 或未来版本兼容。
 
 ## 生成源与发布
 
@@ -111,7 +111,7 @@ Windows 社区及证书安装器共用有序产品版本编码：`major.minor.(p
 
 ### 可选证书签名安装包
 
-原生分发入口为 `pnpm native:distribution:check`、`native:distribution:prepare`、`native:distribution:build`、`native:distribution:verify` 和 `native:distribution:accept-install`。后三类产物操作使用确切 `--target`、`--commit <40位SHA>`、`--output <新目录>`；`accept-install` 另需 `--previous <较旧已签名MSI>`。prepare 只生成不可分发的安装输入。build 在匹配目标平台强制执行质量、兼容、race、平台、供应链和凭据检查，再制作 macOS Developer ID 签名/公证 DMG 或 Windows Authenticode 签名的 per-user MSI。verify 重新校验签名、信任、摘要、架构、版本和签名覆盖的源码归因。Windows 事务验收覆盖失败升级回滚、成功升级、阻止降级、卸载和旧安装器回退；不证明数据库回滚。证书缺失或检查失败会阻断，不能跳过。凭据变量和生产切换条件见[发布就绪检查](architecture/release-readiness.md)。
+原生分发入口为 `pnpm native:distribution:check`、`native:distribution:prepare`、`native:distribution:build`、`native:distribution:verify` 和 `native:distribution:accept-install`。后三类产物操作使用确切 `--target`、`--commit <40位SHA>`、`--output <新目录>`；`accept-install` 另需 `--previous <较旧已签名MSI>`。prepare 只生成不可分发的安装输入。build 在匹配目标平台强制执行质量、兼容、race、平台、供应链和凭据检查，再制作 macOS Developer ID 签名/公证 DMG 或 Windows Authenticode 签名的 per-user MSI。verify 重新校验签名、信任、摘要、架构、版本和签名覆盖的源码归因。Windows 事务验收覆盖失败升级回滚、成功升级、阻止降级、卸载和旧安装器回退；不证明数据库回滚。证书缺失或检查失败会阻断，不能跳过。凭据变量和生产验收条件见[发布就绪检查](architecture/release-readiness.md)。
 
 ### 资产核验与版本
 

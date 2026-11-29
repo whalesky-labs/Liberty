@@ -98,7 +98,7 @@ func deterministicNumber(seed string, modulo int64) int64 {
 	for _, b := range []byte(seed) {
 		hash = hash*31 + int64(b)
 	}
-	if hash == math.MinInt64 { // Rust i64::abs panics for this one value; define a deterministic safe result.
+	if hash == math.MinInt64 { // The absolute value cannot fit in int64; use a deterministic safe result.
 		return 0
 	}
 	if hash < 0 {

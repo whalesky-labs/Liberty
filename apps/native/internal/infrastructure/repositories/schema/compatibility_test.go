@@ -18,7 +18,7 @@ func TestRustMigrationVersionsAndCompleteDataMatch(t *testing.T) {
 	if directory == "" {
 		t.Fatal("run pnpm native:compat")
 	}
-	// The independently hashed Rust golden corpus is frozen at v10. New native
+	// The independently hashed reference golden corpus is frozen at v10. New native
 	// migrations must preserve that projection and have their own adjacent tests.
 	for v := 0; v <= 10; v++ {
 		t.Run(fmt.Sprint(v), func(t *testing.T) {
@@ -110,7 +110,7 @@ func compareDatabases(t *testing.T, got, want *sql.DB) {
 	}
 	for table, rows := range b {
 		if !reflect.DeepEqual(a[table], rows) {
-			t.Errorf("table %s differs from Rust (details omitted to keep test output free of credentials)", table)
+			t.Errorf("table %s differs from reference (details omitted to keep test output free of credentials)", table)
 		}
 	}
 	if len(a) != len(b) {

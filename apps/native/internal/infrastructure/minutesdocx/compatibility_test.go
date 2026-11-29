@@ -45,7 +45,7 @@ func TestWriteRustWordDocumentCompatibility(t *testing.T) {
 		if !reflect.DeepEqual(a, b) {
 			for j := 0; j < min(len(a), len(b)); j++ {
 				if a[j] != b[j] {
-					t.Fatalf("case %d token %d: native %s / Rust %s", i, j, a[j], b[j])
+					t.Fatalf("case %d token %d: native %s / reference %s", i, j, a[j], b[j])
 				}
 			}
 			t.Fatalf("case %d XML token count differs %d/%d", i, len(a), len(b))

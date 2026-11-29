@@ -124,7 +124,7 @@ func TestImportConsistentWALSnapshotSeparatesActiveDataAndCredentialOwnership(t 
 	if readString(t, native, "SELECT COUNT(*) FROM credential_cleanup_intents") != "0" || readString(t, legacy, "SELECT api_token_ref FROM app_settings WHERE id=1") != "legacy-token" || readString(t, legacy, "SELECT COUNT(*) FROM credential_cleanup_intents") != "1" {
 		t.Fatal("source cleanup ownership crossed profiles")
 	}
-	if _, err := legacy.Exec("INSERT INTO meeting_members(id,name,sort_order,created_at,updated_at) VALUES('old-later','Old client later',2,'now','now')"); err != nil {
+	if _, err := legacy.Exec("INSERT INTO meeting_members(id,name,sort_order,created_at,updated_at) VALUES('old-later','Source snapshot later',2,'now','now')"); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := native.Exec("INSERT INTO meeting_members(id,name,sort_order,created_at,updated_at) VALUES('new-later','Native later',3,'now','now')"); err != nil {

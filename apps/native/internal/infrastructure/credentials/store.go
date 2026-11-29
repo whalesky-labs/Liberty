@@ -1,5 +1,5 @@
-// Package credentials uses the same service, target names and UTF-8 payloads
-// as the Rust client. No file or plaintext database fallback is provided.
+// Package credentials uses stable service/target names and UTF-8 payloads.
+// No file or plaintext database fallback is provided.
 package credentials
 
 import (

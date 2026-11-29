@@ -43,7 +43,7 @@ assert.throws(() => assertGoLockHasIntegrity(fixtureGoModule, ""), /lacks checks
 assert.throws(() => parseGoModules(`${fixtureGoModule}replace example.test/module => ../unlocked\n`), /locked module source/);
 assert.throws(() => parseGoModules("require example.test/module latest"), /Unpinned/);
 assert.ok(OSV_LOCK_FILES.some((lockFile) => lockFile.includes("requirements-lock-")));
-assert.ok(!OSV_LOCK_FILES.includes("Cargo.lock"));
+assert.equal(OSV_LOCK_FILES.length, 5);
 assert.doesNotThrow(() => assertOsvExceptionsAreGoverned(osvExceptions, new Date("2026-08-13T00:00:00Z")));
 assert.throws(
   () => assertOsvExceptionsAreGoverned('[[PackageOverrides]]\nname = "torch"\nignore = true\n'),
@@ -62,7 +62,7 @@ assert.deepEqual(dependencyGovernanceOptions([]), { mode: "security" });
 assert.deepEqual(dependencyGovernanceOptions(["--native", "licenses"]), { mode: "licenses" });
 for (const args of [["--native", "--native"], ["unknown"], ["security", "locks"], ["security", "--skip"]]) assert.throws(() => dependencyGovernanceOptions(args));
 
-// Invoke the actual entrypoints in a fixture repository with no Cargo sources.
+// Invoke the actual entrypoints in a fixture repository using only the declared sources.
 // Tools are local protocol fixtures: these tests verify dispatch and fail-closed
 // behavior, and do not claim to perform vulnerability or license scans.
 const fixtureRoot = await mkdtemp(path.join(os.tmpdir(), "liberty-native-governance-"));
@@ -90,9 +90,9 @@ importers:
       builder:
         specifier: 1.0.0
         version: 1.0.0
-  apps/desktop:
+  packages/extra-tool:
     dependencies:
-      desktop-only:
+      extra-tool-only:
         specifier: 2.0.0
         version: 2.0.0
 packages:
@@ -102,7 +102,7 @@ packages:
     resolution: {integrity: sha512-synthetic}
   optional@1.2.0:
     resolution: {integrity: sha512-synthetic}
-  desktop-only@2.0.0:
+  extra-tool-only@2.0.0:
     resolution: {integrity: sha512-synthetic}
 snapshots:
   builder@1.0.0:
@@ -112,7 +112,7 @@ snapshots:
       optional: 1.2.0
   transitive@1.1.0: {}
   optional@1.2.0: {}
-  desktop-only@2.0.0: {}
+  extra-tool-only@2.0.0: {}
 `;
   await put("pnpm-lock.yaml", nodeLock);
   const buildPackage = { devDependencies: { builder: "1.0.0" } };
@@ -161,7 +161,7 @@ if(name==='osv-scanner') {
   succeeds(invoke("check-dependency-governance.mjs", ["licenses", "--native"]));
   succeeds(invoke("check-dependency-governance.mjs", ["security", "--native"]));
   const calls = (await readFile(toolLog, "utf8")).trim().split("\n").map(JSON.parse);
-  assert(!calls.some(({ name }) => name === "cargo-deny"));
+  assert(calls.every(({ name }) => ["go", "osv-scanner"].includes(name)));
   const scans = calls.filter(({ name, args }) => name === "osv-scanner" && args[0] === "scan");
   assert.equal(scans.length, 9);
   const directScans = scans.filter(({ args }) => args[1] !== "source");
@@ -173,7 +173,7 @@ if(name==='osv-scanner') {
   await writeFile(toolLog, "");
   succeeds(invoke("check-dependency-governance.mjs", ["security"]));
   const combinedCalls = (await readFile(toolLog, "utf8")).trim().split("\n").map(JSON.parse);
-  assert(!combinedCalls.some(({ name }) => name === "cargo-deny"));
+  assert(combinedCalls.every(({ name }) => name === "osv-scanner"));
   const combinedScans = combinedCalls.filter(({ name, args }) => name === "osv-scanner" && args[0] === "scan");
   assert.equal(combinedScans.length, 9, "combined CI must scan shared inputs once without omitting development tools");
   assert.deepEqual(new Set(combinedScans.filter(({ args }) => args[1] !== "source").map(({ args }) => args[2])), new Set(["pnpm-lock.yaml", "apps/native/go.mod", PYTHON_LOCK_FILES[0]]));
@@ -194,7 +194,7 @@ if(name==='osv-scanner') {
   assert(sbom.components.some(({ purl }) => purl === "pkg:pypi/funasr@1.3.9%2Bliberty.local2"));
   assert(sbom.components.some(({ purl }) => purl === "pkg:pypi/funasr@1.3.9"));
   assert.deepEqual(sbom.dependencies, [{ ref: "pkg:pypi/funasr@1.3.9%2Bliberty.local2", dependsOn: ["pkg:pypi/funasr@1.3.9"] }]);
-  assert(!sbom.components.some(({ purl }) => purl.startsWith("pkg:cargo/")));
+  assert(sbom.components.every(({ purl }) => /^pkg:(?:npm|golang|pypi|generic)\//.test(purl)));
   assert(sbom.components.every(({ properties }) => properties.some(({ name }) => name === "liberty:source-lock")));
   assert(sbom.metadata.properties.some(({ name, value }) => name === "liberty:sbom:scope" && value.includes("Not an installed")));
   succeeds(invoke("generate-sbom.mjs", []));

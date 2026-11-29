@@ -59,7 +59,7 @@ func TestCompareReleaseReadLatency(t *testing.T) {
 func BenchmarkReadProjection(benchmark *testing.B) {
 	directory := os.Getenv("LIBERTY_NATIVE_FIXTURE_DIR")
 	if !filepath.IsAbs(directory) {
-		benchmark.Skip("requires the Rust-generated read fixture")
+		benchmark.Skip("requires the reference read fixture")
 	}
 	ctx := context.Background()
 	reader, err := Open(ctx, filepath.Join(directory, "reads.sqlite3"))

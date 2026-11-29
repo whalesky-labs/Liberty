@@ -13,7 +13,7 @@ import (
 var ErrIdentity = errors.New("runner_identity_unverified")
 var ErrProcessGone = errors.New("runner_process_gone")
 
-// Identity keeps the exact persisted Rust v1 shape for rollback compatibility.
+// Identity keeps the persisted v1 shape for snapshot compatibility.
 // It stays inside the execution service and is never included in diagnostics.
 type Identity struct {
 	Version    uint8    `json:"version"`

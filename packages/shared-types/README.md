@@ -2,8 +2,7 @@
 
 Versioned JSON Schema files under `schemas/` are the source of truth for the
 Native Go client and Python Runner. Historical JSON fixtures remain available
-for compatibility tests. The retired client's TypeScript outputs and generator
-have been removed.
+for compatibility tests.
 
 After a schema change, run from the repository root:
 

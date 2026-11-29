@@ -1,5 +1,5 @@
 // Package minutesdocx fills the original Word template, preserving all other
-// ZIP parts and paragraph/table styles. It does not invoke Python or Rust.
+// ZIP parts and paragraph/table styles. It performs all document encoding in process.
 package minutesdocx
 
 import (

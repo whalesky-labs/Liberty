@@ -26,12 +26,12 @@ func TestRustTextExports(t *testing.T) {
 		Expected string
 	}
 	if json.Unmarshal(data, &cases) != nil || len(cases) != 36 {
-		t.Fatal("invalid Rust export fixtures")
+		t.Fatal("invalid reference export fixtures")
 	}
 	for _, c := range cases {
 		text, err := RenderTextExport(c.Result, c.Kind, c.Labels)
 		if err != nil || text != c.Expected {
-			t.Fatalf("Rust export mismatch for %s/%s/%s", c.Locale, c.Kind, c.Result.Job.DiarizationStatus)
+			t.Fatalf("reference export mismatch for %s/%s/%s", c.Locale, c.Kind, c.Result.Job.DiarizationStatus)
 		}
 	}
 }

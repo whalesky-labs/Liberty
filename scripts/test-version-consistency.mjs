@@ -30,8 +30,8 @@ test('Native alpha metadata and changelog retain the exact prerelease identity',
   assert.notEqual(run('--tag', 'v2.0.0-alpha.1').status, 0);
 });
 
-test('retired publication flags are rejected and Native metadata works without old sources', async context => {
+test('unknown publication flags are rejected and Native metadata is consistent', async context => {
   const { run } = await fixture(context, '2.0.0-alpha.4');
   assert.equal(run('--print-version').stdout, '2.0.0-alpha.4');
-  assert.notEqual(run('--legacy-publication').status, 0);
+  assert.notEqual(run('--unknown-publication').status, 0);
 });

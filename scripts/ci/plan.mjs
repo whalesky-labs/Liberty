@@ -25,8 +25,8 @@ export function classifyChanges(files, { forceFull = false, platformFiles = [] }
       else reasons.add('documentation');
       continue;
     }
-    if (/^(?:\.github\/|scripts\/|config\/|AGENTS\.md$|package\.json$|pnpm-|Cargo\.|rust-toolchain|deny\.toml$|\.npmrc$|\.gitattributes$|\.gitignore$|LICENSE$)/.test(file)
-      || /(?:^|\/)(?:go\.(?:mod|sum)|Cargo\.(?:toml|lock)|package\.json|requirements[^/]*\.txt|pyproject\.toml|osv-scanner\.toml)$/.test(file)
+    if (/^(?:\.github\/|scripts\/|config\/|AGENTS\.md$|package\.json$|pnpm-|\.npmrc$|\.gitattributes$|\.gitignore$|LICENSE$)/.test(file)
+      || /(?:^|\/)(?:go\.(?:mod|sum)|package\.json|requirements[^/]*\.txt|pyproject\.toml|osv-scanner\.toml)$/.test(file)
       || /^python\/funasr-runner\/(?:tools|vendor)\//.test(file)
       || /^packages\/desktop-resources\/(?:runtime|distribution|redemption)\//.test(file)) {
       full = true; reasons.add('build-release-dependency-or-security-policy'); continue;

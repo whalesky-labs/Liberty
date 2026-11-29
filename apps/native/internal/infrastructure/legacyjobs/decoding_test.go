@@ -63,7 +63,7 @@ func TestLegacyDuplicateKnownFieldsRejectSnapshot(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			if _, err := decodeJob(withLegacyFields(fields)); err == nil {
-				t.Fatal("duplicate known field accepted where original Serde rejects it")
+				t.Fatal("duplicate known field accepted where the JSON contract rejects it")
 			}
 		})
 	}

@@ -59,7 +59,7 @@ jobs:
             if node --input-type=module -e 'const { planVersion } = await import(process.argv[1]); process.exit(planVersion === 2 ? 0 : 1)' "file://$RUNNER_TEMP/liberty-ci-plan.mjs"; then
               node "$RUNNER_TEMP/liberty-ci-plan.mjs"
             else
-              # A planner from before client retirement must select the entire new gate.
+              # A different planner protocol must select the entire current gate.
               node --input-type=module <<'JS'
           import { appendFileSync } from 'node:fs';
           const plan = { format: 2, head: process.env.GITHUB_SHA, base: null, mode: 'full', full: true, suites: ["docs","native","python","policy","compat","race","matrix","target-arm","target-intel","target-windows","windows-release","security"], reasons: ['trusted-planner-version-change'], changedFiles: 0 };

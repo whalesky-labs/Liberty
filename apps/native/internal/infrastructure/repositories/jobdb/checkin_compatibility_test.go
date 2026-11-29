@@ -80,7 +80,7 @@ func TestWriteRustCheckInMakeupMilestoneAndReopen(t *testing.T) {
 		t.Fatal(err)
 	}
 	if fixture.ClockMode != "thread-local-fixed" || fixture.StartDate != "2026-07-01" || fixture.ContinuousDays != 21 || len(fixture.Queries) != 10 || len(fixture.Columns) != 10 || len(fixture.Steps) != 83 {
-		t.Fatal("incomplete or unexpectedly changed Rust check-in fixture")
+		t.Fatal("incomplete or unexpectedly changed reference check-in fixture")
 	}
 	for name, columns := range checkinTableColumns {
 		if !reflect.DeepEqual(fixture.Columns[name], strings.Split(columns, ",")) || fixture.Queries[name] == "" {
@@ -167,7 +167,7 @@ func TestWriteRustCheckInMakeupMilestoneAndReopen(t *testing.T) {
 				t.Fatal(err)
 			}
 			if date := now.Local().Format("2006-01-02"); date != step.Input.Date {
-				t.Fatalf("Rust fixed local date=%s, Go input local date=%s", step.Input.Date, date)
+				t.Fatalf("reference fixed local date=%s, Go input local date=%s", step.Input.Date, date)
 			}
 			faultHits.Store(0)
 			if step.Input.FailWrite {
@@ -205,12 +205,12 @@ func TestWriteRustCheckInMakeupMilestoneAndReopen(t *testing.T) {
 				t.Fatalf("unknown check-in operation %q", step.Input.Operation)
 			}
 			if (actionErr != nil) != step.Input.Rejected {
-				t.Errorf("Rust rejected=%v, Go error=%v", step.Input.Rejected, actionErr)
+				t.Errorf("reference rejected=%v, Go error=%v", step.Input.Rejected, actionErr)
 			}
 			if step.Input.FailWrite {
 				faults++
 				if !errors.Is(actionErr, ErrDatabase) || faultHits.Load() != 1 || step.TriggerError == nil || *step.TriggerError != "synthetic-checkin-write-failure" {
-					t.Fatalf("synthetic trigger provenance: Go error=%v hits=%d Rust=%v", actionErr, faultHits.Load(), step.TriggerError)
+					t.Fatalf("synthetic trigger provenance: Go error=%v hits=%d reference=%v", actionErr, faultHits.Load(), step.TriggerError)
 				}
 				output = map[string]any{"fault": "synthetic-checkin-write-failure"}
 			} else {
@@ -343,7 +343,7 @@ func (ids *checkinIDs) bind(category, identity, rust, native string, baseline bo
 	}
 	opaque := category == "checkins" || category == "economy" || category == "events"
 	if (baseline || !opaque) && rust != native {
-		return fmt.Errorf("%s: existing or deterministic ID differs: Rust=%q Go=%q", key, rust, native)
+		return fmt.Errorf("%s: existing or deterministic ID differs: reference=%q Go=%q", key, rust, native)
 	}
 	for side, value := range []string{rust, native} {
 		if owner, exists := ids.owners[side][value]; exists && owner != key {
@@ -397,7 +397,7 @@ func (ids *checkinIDs) bindSnapshot(rust, native map[string]any, baseline bool) 
 			}
 		}
 		if len(rowsByKey[0]) != len(rowsByKey[1]) {
-			return fmt.Errorf("%s: row count differs: Rust=%d Go=%d", category, len(rowsByKey[0]), len(rowsByKey[1]))
+			return fmt.Errorf("%s: row count differs: reference=%d Go=%d", category, len(rowsByKey[0]), len(rowsByKey[1]))
 		}
 		for identity, rustID := range rowsByKey[0] {
 			if err := ids.bind(category, identity, rustID, rowsByKey[1][identity], baseline); err != nil {
@@ -568,7 +568,7 @@ func checkinJSONDifferences(path string, rust, native any) []string {
 				rustValue, rustExists := rust[key]
 				nativeValue, nativeExists := native[key]
 				if rustExists != nativeExists {
-					differences = append(differences, fmt.Sprintf("%s.%s: Rust field exists=%v, Go field exists=%v", path, key, rustExists, nativeExists))
+					differences = append(differences, fmt.Sprintf("%s.%s: reference field exists=%v, Go field exists=%v", path, key, rustExists, nativeExists))
 					continue
 				}
 				differences = append(differences, checkinJSONDifferences(path+"."+key, rustValue, nativeValue)...)
@@ -579,7 +579,7 @@ func checkinJSONDifferences(path string, rust, native any) []string {
 		if native, ok := native.([]any); ok {
 			var differences []string
 			if len(rust) != len(native) {
-				differences = append(differences, fmt.Sprintf("%s: Rust rows/items=%d Go rows/items=%d", path, len(rust), len(native)))
+				differences = append(differences, fmt.Sprintf("%s: reference rows/items=%d Go rows/items=%d", path, len(rust), len(native)))
 			}
 			for index := 0; index < min(len(rust), len(native)); index++ {
 				differences = append(differences, checkinJSONDifferences(fmt.Sprintf("%s[%d]", path, index), rust[index], native[index])...)
@@ -587,7 +587,7 @@ func checkinJSONDifferences(path string, rust, native any) []string {
 			return differences
 		}
 	}
-	return []string{fmt.Sprintf("%s: Rust=%#v Go=%#v", path, rust, native)}
+	return []string{fmt.Sprintf("%s: reference=%#v Go=%#v", path, rust, native)}
 }
 
 func compareCheckinJSON(t *testing.T, label string, expected, actual any) {

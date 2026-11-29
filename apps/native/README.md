@@ -1,6 +1,6 @@
 # Liberty 原生候选客户端
 
-文档核对：2026-11-29（当前源码与脚本，不表示重跑实机验收）。`apps/native` 使用 Go + MyGo，是唯一开发、验证、启动与发行入口；旧 React/Tauri/Rust 客户端及专属发布链已删除。现有预发行候选继续使用独立资料身份，退役不自动接管旧资料或宣称生产验收完成。Windows 真机验收按本次要求豁免，自动检查保留。开发见[开发指南](../../docs/development.md)，模块职责和数据契约见[原生架构](../../docs/architecture/native-desktop-architecture.md)。
+文档核对：2026-11-29（当前源码与脚本，不表示重跑实机验收）。`apps/native` 使用 Go + MyGo，是开发、验证、启动与发行入口。预发行候选使用独立资料身份，资料导入与恢复需遵守目录、锁和备份规则。Windows 真机验收不列为当前必需项，自动检查保留。开发见[开发指南](../../docs/development.md)，模块职责和数据契约见[原生架构](../../docs/architecture/native-desktop-architecture.md)。
 
 ## 启动与验证入口
 
@@ -11,9 +11,9 @@ pnpm native:check
 pnpm native:launch
 ```
 
-完整本地质量入口为 `pnpm native:verify`，包括 Go/生成物、Python 和原生发布策略，不调用 React/Tauri 或 Rust。PR/main CI 按改动范围选择检查；手动 `build-native.yml` 在共同完整门禁通过后打包所选目标并核验归档，门禁包含 Native、兼容、race、平台自动检查及真实供应链扫描。普通提交不打候选包，没有定时任务。命令与边界见[开发指南](../../docs/development.md)和 [CI/CD 规则](../../docs/architecture/ci-cd.md)。
+完整本地质量入口为 `pnpm native:verify`，包括 Go/生成物、Python 和原生发布策略。PR/main CI 按改动范围选择检查；手动 `build-native.yml` 在共同完整门禁通过后打包所选目标并核验归档，门禁包含 Native、兼容、race、平台自动检查及真实供应链扫描。普通提交不打候选包，没有定时任务。命令与边界见[开发指南](../../docs/development.md)和 [CI/CD 规则](../../docs/architecture/ci-cd.md)。
 
-`native:launch` 校验候选包清单、文件大小与 SHA-256 后，选择当前平台 SemVer 最高的候选；同版本按包目录修改时间选择。它只启动已打包文件，不编译当前源码，也不会通过通用应用名解析旧 Tauri 客户端。检测到原生进程的可执行文件路径与所选候选不同时，启动器拒绝启动并要求先从界面正常退出；不会强杀或主动结束任何运行进程。尚无候选包时先运行：
+`native:launch` 校验候选包清单、文件大小与 SHA-256 后，选择当前平台 SemVer 最高的候选；同版本按包目录修改时间选择。它只启动已打包文件，不编译当前源码。检测到原生进程的可执行文件路径与所选候选不同时，启动器拒绝启动并要求先从界面正常退出；不会强杀或主动结束任何运行进程。尚无候选包时先运行：
 
 ```sh
 pnpm native:package
@@ -30,13 +30,13 @@ pnpm native:preview --theme light
 pnpm native:preview --writable --theme light
 ```
 
-预览脚本先校验共享的冻结 Rust 黄金样本并执行 Go 兼容回归，全部通过后才构建并打开预览窗口；不再构建或运行旧客户端，也不等于全量 UI 或生产验收。默认把临时合成库作为 `--database <临时目录>/liberty.sqlite3` 只读打开；`--writable` 则使用 `--profile-directory <临时目录> --writable`。退出后临时根目录会清理，两者都不能当作日常资料保存位置。
+预览脚本先校验共享的冻结黄金样本并执行 Go 兼容回归，全部通过后才构建并打开预览窗口；不等于全量 UI 或生产验收。默认把临时合成库作为 `--database <临时目录>/liberty.sqlite3` 只读打开；`--writable` 则使用 `--profile-directory <临时目录> --writable`。退出后临时根目录会清理，两者都不能当作日常资料保存位置。
 
 直接运行 preview 二进制时，除 `--version` 或帮助输出外，必须显式选择 `--database`、`--profile-directory` 或 `--default-profile` 之一。隔离资料写入使用 `--profile-directory` 配合 `--writable`，创建缺失目录/新库或升级旧库另加 `--prepare-database`；`--default-profile` 明确选择现有生产资料。preview 构建不会自动使用候选默认目录；candidate 无参数启动才会选择独立、持久的候选资料目录。
 
 ## GitHub 安装与更新
 
-待发行安装包使用与便携候选相同的隔离资料身份，不自动切换旧资料或卸载用户已安装的历史客户端。已公开 alpha.1–alpha.3 仍以对应 Release 的实际资产为准；修改打包脚本不会重发或覆盖历史资产。
+待发行安装包使用与便携候选相同的隔离资料身份，资料导入由用户显式发起。已公开 alpha.1–alpha.3 仍以对应 Release 的实际资产为准；修改打包脚本不会重发或覆盖历史资产。
 
 - macOS Apple Silicon / Intel：下载对应架构的 `.dmg`，打开后将 `Liberty Native Candidate.app` 拖入 Applications。应用使用免费的 ad-hoc 临时签名，未经过 Developer ID 签名与 Apple 公证，首次启动可能出现系统安全提示。
 - Windows x64：下载 `.msi` 并安装到当前用户；没有可信发布者证书，不宣称消除 Windows 安全提示。卸载保留会议、模型、凭据和资料目录。
@@ -75,7 +75,7 @@ Windows 便携目录中的文件名为 `Liberty Native Candidate.exe`；不要�
 
 ## 生产资料接管与离线恢复
 
-此处说明的是候选 CLI 的资料操作，不代表生产切换或完整 GUI 恢复已验收。生产目录始终只读；旧发行客户端不具有本分支的锁与恢复协议，因此不允许 Native 原地接管。先让旧端完成或取消在途操作并正常退出，再导入一个尚不存在的独立目录：
+此处说明候选 CLI 的资料操作，不代表完整 GUI 恢复已验收。默认生产目录始终只读，写入与恢复使用独立 Native 资料目录。导入前须完成或取消源资料中的在途操作，并正常退出占用源目录的程序；目标目录必须尚不存在：
 
 ```sh
 binary='./Liberty Native Candidate.app/Contents/MacOS/liberty-native'
@@ -85,13 +85,13 @@ binary='./Liberty Native Candidate.app/Contents/MacOS/liberty-native'
 
 导入在同一只读事务中取得含 WAL 的 SQLite 快照，只接受静止的任务/删除/总结/安装状态，避免恢复旧进程身份。目标迁移并重新绑定现用凭据的随机引用，源凭据不删除；补偿与重试保留持久意图。目标的 `.native-profile-import.json` 只记录源目录摘要和操作身份，不保存原路径或秘密。同源重复导入只验证已发布标记并退出，不覆盖 Native 后续数据。源/目标重叠、软链接和任意既有目标均拒绝。导入不复制安装运行时文件或媒体目录。
 
-回滚到旧客户端时使用保留的旧目录；Native 后续产生的数据不会反向同步。独立 Native 目录需要恢复时，使用 `--profile-directory <Native目录> --restore-backup <同目录实际备份文件名>`。`--restore-backup` 只接受文件名，不接受任意路径。命令成功时当前内容回到快照时点，恢复前的当前内容保留在 `pre-restore` 安全副本中；进入写入阶段后返回错误不保证当前库未变。
+导入后源目录与目标目录独立，后续数据不会反向同步。独立 Native 目录需要恢复时，使用 `--profile-directory <Native目录> --restore-backup <同目录实际备份文件名>`。`--restore-backup` 只接受文件名，不接受任意路径。命令成功时当前内容回到快照时点，恢复前的当前内容保留在 `pre-restore` 安全副本中；进入写入阶段后返回错误不保证当前库未变。
 
 可写启动先持有 `.liberty-profile.lock`，为非空资料建立或校验首次接管恢复点，才导入或启动服务。文件名为 `liberty.sqlite3.pre-native-v<接管前schema版本>-<随机后缀>.bak`，版本取原库而非一律 v10；接管升级复用该恢复点，不保证另建迁移副本。真正空的新库记录无需备份，已有未版本化表则仍备份为 v0。后续启动复用已验证恢复点；不要删除该文件、锁文件或数据库规避启动失败。
 
 恢复先预检当前库、源快照、schema、快照引用的系统凭据及已有恢复记录；预检失败不替换当前业务数据。通过后创建包含已提交 WAL 的经验证 `pre-restore` 安全副本，再使用 SQLite backup API 恢复，并按恢复路径处理 WAL checkpoint。进入恢复写入后，凭据记录导入、checkpoint、读回验证、文件同步或恢复记录清理仍可能失败，此时数据可能已经改变；错误不保证当前库字节不变。失败后不要删除仍存在的安全副本或恢复记录；恢复记录清理阶段可能已部分完成，不能假设所有记录都仍存在。恢复对话框的完整原生 GUI 流程仍未单独验收。复制在线 SQLite 主文件也不构成 WAL 一致性备份。
 
-凭据始终留在系统存储。现用记录和可恢复快照仍引用的条目不能清理；轮换保留持久退休意图。恢复前发布的 `*.restore-credentials-<32hex>.json` 仅含引用而非秘密，跨越数据库覆盖保存回收依据；恢复路径完成数据校验、WAL checkpoint 和文件同步后才移除。不要手工删除已生成的恢复记录或凭据以跳过恢复。物理断电、安装器回退和已发行旧客户端回退仍需独立验收。
+凭据始终留在系统存储。现用记录和可恢复快照仍引用的条目不能清理；轮换保留持久退休意图。恢复前发布的 `*.restore-credentials-<32hex>.json` 仅含引用而非秘密，跨越数据库覆盖保存回收依据；恢复路径完成数据校验、WAL checkpoint 和文件同步后才移除。不要手工删除已生成的恢复记录或凭据以跳过恢复。物理断电和安装器回退仍需独立验收。
 
 ## 当前业务范围
 
@@ -135,8 +135,8 @@ pnpm native:package --target darwin-arm64 --runtime-input-directory /absolute/ne
 | AI 响应与持久化边界 | [ai](internal/infrastructure/ai/README.md) |
 | 远端协议与字段匹配 | [remote](internal/infrastructure/remote/README.md) |
 | Runner V1/V2 与子进程 | [runner](internal/infrastructure/runner/README.md) |
-| 旧 JSON 导入 | [legacyjobs](internal/infrastructure/legacyjobs/README.md) |
+| JSON 任务导入 | [legacyjobs](internal/infrastructure/legacyjobs/README.md) |
 | XLSX 文件与人员事务 | [memberxlsx](internal/infrastructure/memberxlsx/README.md) |
 | 日志与诊断脱敏 | [diagnostics](internal/infrastructure/diagnostics/README.md) |
 
-`pnpm native:compat` 校验并重放[冻结的 Rust 黄金样本](../../packages/desktop-resources/fixtures/native-v10/README.md)，覆盖 Go 查询/事务/重开、迁移、业务差分及 XLSX/DOCX。恢复 journal 与跨进程锁由 Native 自身回归验证；当前不执行 Go/Rust 双向互操作。`pnpm native:build:matrix` 仅编译三目标。真实系统凭据、运行时、会议 GUI、远端服务和性能使用独立验收，参数与副作用见[开发指南](../../docs/development.md)；通过一次样本或复用缓存不能代替目标平台的新安装、质量和完整交互验收。正式发布条件见[发布就绪检查](../../docs/architecture/release-readiness.md)。
+`pnpm native:compat` 校验并重放[冻结黄金样本](../../packages/desktop-resources/fixtures/native-v10/README.md)，覆盖 Go 查询/事务/重开、迁移、业务差分及 XLSX/DOCX。恢复 journal 与跨进程锁由 Native 自身回归验证。`pnpm native:build:matrix` 仅编译三目标。真实系统凭据、运行时、会议 GUI、远端服务和性能使用独立验收，参数与副作用见[开发指南](../../docs/development.md)；通过一次样本或复用缓存不能代替目标平台的新安装、质量和完整交互验收。正式发布条件见[发布就绪检查](../../docs/architecture/release-readiness.md)。

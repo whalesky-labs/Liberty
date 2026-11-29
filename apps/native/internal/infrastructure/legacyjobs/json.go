@@ -8,10 +8,9 @@ import (
 	"strings"
 )
 
-// Legacy files deserialize directly into Rust structs. Unlike remote jobs
-// (which first pass through serde_json::Value), duplicate known fields must be
-// rejected before an object map can collapse them. Unknown extensions remain
-// ignored, including keys that differ only in case from a known field.
+// Task files require duplicate known fields to be rejected before an object
+// map can collapse them; remote wire objects use a separate decoding policy.
+// Unknown extensions remain ignored, including case variants of known fields.
 func decodeLegacy(raw []byte, destination any) bool {
 	value := reflect.ValueOf(destination).Elem()
 	next := reflect.New(value.Type()).Elem()

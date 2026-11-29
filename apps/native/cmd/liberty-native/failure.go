@@ -24,13 +24,13 @@ func startupFailureMessage(err error) string {
 	case errors.Is(err, errNativeGUIUnsupported):
 		return "此系统架构不受支持。请使用 macOS Apple Silicon、macOS Intel 或 Windows x64 对应的候选程序。启动在打开资料库前停止，无需删除或重置资料。\n\nThis system architecture is unsupported. Use the candidate for macOS Apple Silicon, macOS Intel or Windows x64. Startup stopped before opening a profile. Keep the existing data."
 	case errors.Is(err, profile.ErrProfileOverlap):
-		return "此目录与现有生产资料重叠。请选择独立目录；使用 --import-profile <源目录> --profile-directory <新目录> 导入一致性快照，保留旧资料。\n\nThis directory overlaps the existing production profile. Choose a separate directory and use --import-profile <source> --profile-directory <new-directory> to import a consistent snapshot while preserving the original profile."
+		return "此目录与现有生产资料重叠。请选择独立目录；使用 --import-profile <源目录> --profile-directory <新目录> 导入一致性快照，保留源资料。\n\nThis directory overlaps the existing production profile. Choose a separate directory and use --import-profile <source> --profile-directory <new-directory> to import a consistent snapshot while preserving the original profile."
 	case errors.Is(err, profile.ErrProductionMutation):
-		return "旧版客户端可能不遵守资料锁，不能原地写入或恢复生产资料。请使用 --import-profile <源目录> --profile-directory <新目录> 导入独立 Native 资料，再对新目录执行写入或恢复；不要删除或重置旧库。--default-profile 仍可只读查看。\n\nOlder clients may ignore the profile lock. Import a separate Native profile with --import-profile <source> --profile-directory <new-directory>, then write or restore only that new directory. Keep the original database. --default-profile remains read only."
+		return "默认生产资料仅支持只读访问，不能原地写入或恢复。请使用 --import-profile <源目录> --profile-directory <新目录> 导入独立 Native 资料，再对新目录执行写入或恢复；不要删除或重置源资料库。--default-profile 仍可只读查看。\n\nThe default production profile is read only. Import a separate Native profile with --import-profile <source> --profile-directory <new-directory>, then write or restore only that new directory. Keep the original database. --default-profile remains read only."
 	case errors.Is(err, schema.ErrProfileTransferBusy):
-		return "源资料仍有排队、执行、删除或安装任务。请在旧客户端完成或取消这些操作后重试；不会从新目录终止旧版进程，也不会重置旧库。\n\nThe source snapshot still has queued, running, deletion or installation work. Finish or cancel those operations in the old client, then retry. The import will not terminate legacy processes or reset the original database."
+		return "源资料仍有排队、执行、删除或安装任务。请完成或取消源资料中的操作，并正常退出占用源目录的程序后重试；导入不会终止其他进程或重置源资料库。\n\nThe source snapshot still has queued, running, deletion or installation work. Finish or cancel the source operations and quit the program using that directory, then retry. Import does not terminate other processes or reset the source database."
 	case errors.Is(err, schema.ErrProfileTransfer):
-		return "导入尚未确认完成。请保留旧资料、新目录和其中的导入记录，恢复磁盘及系统凭据访问后，用同一命令重试；不要删除资料库或手工清理凭据。\n\nThe import could not be confirmed complete. Keep the original profile, new directory and import records. Restore disk and system credential access, then retry the same command. Do not delete databases or manually remove credentials."
+		return "导入尚未确认完成。请保留源资料、新目录和其中的导入记录，恢复磁盘及系统凭据访问后，用同一命令重试；不要删除资料库或手工清理凭据。\n\nThe import could not be confirmed complete. Keep the original profile, new directory and import records. Restore disk and system credential access, then retry the same command. Do not delete databases or manually remove credentials."
 	case errors.Is(err, profile.ErrInUse):
 		return "资料目录正在由另一个 Liberty 客户端使用。请先退出该客户端，再重新打开。\n\nAnother Liberty client is using this profile. Quit that client, then reopen this app."
 	case errors.Is(err, schema.ErrBackup):

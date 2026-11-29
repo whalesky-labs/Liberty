@@ -28,7 +28,7 @@ func TestSystemCredentialReadableByLegacySecurityCLI(t *testing.T) {
 	if store.Set(ctx, key, value) != nil {
 		t.Fatal("native credential write failed")
 	}
-	// Same command used by the Rust client. Capture only; never log its output.
+	// Verify the system CLI can read the entry. Capture only; never log its output.
 	output, err := exec.Command("/usr/bin/security", "find-generic-password", "-s", store.service, "-a", key, "-w").Output()
 	if err != nil {
 		t.Fatal("legacy credential reader unavailable")

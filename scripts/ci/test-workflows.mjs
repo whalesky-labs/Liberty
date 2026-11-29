@@ -12,15 +12,15 @@ test('actual workflows match reviewed generated event and gate policy', async ()
   await checkWorkflows();
   for (const [name, definition] of Object.entries(workflows)) assert.deepEqual(assertWorkflow(name, renderYaml(definition)), definition);
 });
-test('Native is the only workflow policy and retired entries cannot return', async context => {
+test('workflow inventory accepts only the reviewed entries', async context => {
   const directory = await mkdtemp(path.join(os.tmpdir(), 'native-workflow-isolation-'));
   context.after(() => rm(directory, { recursive: true, force: true }));
   for (const [name, definition] of Object.entries(workflows)) await writeFile(path.join(directory, name), renderYaml(definition));
   await checkNativeWorkflows(directory);
   await checkWorkflows(directory);
-  await writeFile(path.join(directory, 'build-desktop.yml'), 'on:\n  schedule: []\n');
+  await writeFile(path.join(directory, 'unreviewed.yml'), 'on:\n  schedule: []\n');
   await assert.rejects(checkWorkflows(directory), /Unreviewed workflow/);
-  await rm(path.join(directory, 'build-desktop.yml'));
+  await rm(path.join(directory, 'unreviewed.yml'));
   await writeFile(path.join(directory, 'unknown.yml'), 'on: push\n');
   await assert.rejects(checkNativeWorkflows(directory), /Unreviewed workflow/);
   await rm(path.join(directory, 'unknown.yml'));
@@ -133,11 +133,11 @@ for (const [name, label, change] of mutations) test(`rejects ${label}`, () => {
   assert.throws(() => assertWorkflow(name, renderYaml(value)));
 });
 
-test('a pre-retirement trusted planner forces complete Native validation', () => {
+test('a different trusted planner protocol forces complete Native validation', () => {
   const bootstrap = workflows['quality.yml'].jobs.plan.steps.at(-1).run;
   assert.match(bootstrap, /planVersion === 2/);
   assert.match(bootstrap, /trusted-planner-version-change/);
-  assert.ok(!fullSuites.some(suite => ['rust', 'frontend', 'windows-rust'].includes(suite)));
+  assert.deepEqual([...fullSuites], ['docs', 'native', 'python', 'policy', 'compat', 'race', 'matrix', 'target-arm', 'target-intel', 'target-windows', 'windows-release', 'security']);
 });
 
 for (const version of [1, 2, 999]) test(`trusted planner protocol ${version} executes or selects complete current validation`, async context => {

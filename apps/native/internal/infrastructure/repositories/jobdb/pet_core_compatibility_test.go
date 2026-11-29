@@ -336,12 +336,12 @@ func TestWriteRustPetCoreActionsAndReopen(t *testing.T) {
 					before := persist(t)
 					output, actionErr := petCoreAction(ctx, store, step.Input)
 					if (actionErr != nil) != step.Input.Rejected {
-						t.Errorf("Rust rejected=%v Go error=%v", step.Input.Rejected, actionErr)
+						t.Errorf("reference rejected=%v Go error=%v", step.Input.Rejected, actionErr)
 					}
 					if step.Trigger != nil {
 						faults++
 						if !errors.Is(actionErr, ErrDatabase) || hits.Load() != 1 || step.RawError == nil || *step.RawError != "synthetic-pet-core-write-failure" {
-							t.Fatalf("fault provenance: error=%v hits=%d Rust=%v", actionErr, hits.Load(), step.RawError)
+							t.Fatalf("fault provenance: error=%v hits=%d reference=%v", actionErr, hits.Load(), step.RawError)
 						}
 						output = map[string]any{"fault": "synthetic-pet-core-write-failure"}
 					} else {

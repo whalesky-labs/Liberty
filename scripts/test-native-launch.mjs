@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { lstat, mkdtemp, mkdir, readFile, realpath, rm, symlink, unlink, utimes, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, readFile, readdir, realpath, rm, symlink, unlink, utimes, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
@@ -25,9 +25,8 @@ function manifest(target, files, version = "1.1.24") {
   };
 }
 
-test("uses Native for startup without old-client compatibility aliases", async () => {
+test("all application startup aliases resolve to the verified Native launcher", async () => {
   const packageJSON = JSON.parse(await readFile(path.join(root, "package.json"), "utf8"));
-  const nativeLauncher = await readFile(path.join(root, "scripts/run-native.mjs"), "utf8");
   assert.equal(packageJSON.scripts["native:launch"], "node scripts/run-native.mjs launch");
   assert.equal(packageJSON.scripts["native:start"], "pnpm native:launch");
   assert.equal(packageJSON.scripts.start, "pnpm native:launch");
@@ -35,22 +34,20 @@ test("uses Native for startup without old-client compatibility aliases", async (
   for (const entrypoint of ["start", "native:start", "native:launch"]) {
     assert.equal(resolveRootScript(packageJSON.scripts, entrypoint), "node scripts/run-native.mjs launch");
   }
-  assert.equal(packageJSON.scripts["desktop:dev"], undefined);
-  assert.equal(packageJSON.scripts["desktop:dev:web"], undefined);
-  assert.equal(packageJSON.scripts["desktop:tauri"], undefined);
-  for (const [name, command] of Object.entries(packageJSON.scripts)) {
-    assert.doesNotMatch(name, /^(?:desktop|legacy|rust|contracts):/, `${name} retains a retired entry`);
-    assert.doesNotMatch(command, /--dir apps\/desktop (?:dev|dev:web|tauri)(?:\s|$)/, `${name} launches the old UI`);
+  for (const name of Object.keys(packageJSON.scripts)) {
+    assert.match(name, /^(?:start|check(?::fast)?|(?:native|python|redeem-key|release|security|licenses|sbom|asr|platform|ci):[\w:-]+)$/, `Unexpected root entry: ${name}`);
   }
-  assert.doesNotMatch(nativeLauncher, /apps\/desktop|run-tauri\.mjs|tauri dev/);
 });
 
-test("retired client sources, release workflow and dependencies stay absent", async () => {
-  for (const retired of ["apps/desktop", "Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "deny.toml", ".github/workflows/build-desktop.yml", "scripts/run-tauri.mjs", "packages/shared-types/src"]) {
-    await assert.rejects(lstat(path.join(root, retired)), { code: "ENOENT" }, `Retired client input returned: ${retired}`);
-  }
-  const lock = await readFile(path.join(root, "pnpm-lock.yaml"), "utf8");
-  assert.doesNotMatch(lock, /apps\/desktop:|@tauri-apps\/|react-dom@|(?:^|\n)  react@|json-schema-to-typescript@/);
+test("application inventory and build dependencies match the current supported inputs", async () => {
+  assert.deepEqual((await readdir(path.join(root, 'apps'))).filter(name => !name.startsWith('.')).sort(), ['native']);
+  const workspace = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'));
+  assert.deepEqual(Object.keys(workspace.devDependencies).sort(), ['@iconify-json/f7', '@iconify/utils', 'typescript']);
+  for (const field of ['dependencies', 'optionalDependencies']) assert.equal(workspace[field], undefined);
+  const lock = await readFile(path.join(root, 'pnpm-lock.yaml'), 'utf8');
+  const importers = lock.match(/^importers:\n([\s\S]*?)(?=^\S)/m)?.[1];
+  assert.ok(importers, 'Missing package manager input inventory');
+  assert.deepEqual([...importers.matchAll(/^  (\S.*):$/gm)].map(match => match[1]), ['.']);
 });
 
 function resolveRootScript(scripts, entrypoint, visited = new Set()) {

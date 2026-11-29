@@ -592,7 +592,7 @@ test('workflow ZIP extraction verifies exact entries and rejects traversal, link
   await assert.rejects(extractWorkflowZip(await zipFixture(context, ['link'], true), ['link']));
 });
 
-test('publication consumes the Native-only supply-chain archive and rejects retired or incomplete inputs', async context => {
+test('publication consumes the exact supply-chain archive and rejects extra or incomplete inputs', async context => {
   const expected = candidateArtifactFiles(version, null);
   assert.deepEqual(expected, ['liberty-native.cdx.json', 'native-go-NOTICES.txt']);
   const files = await extractWorkflowZip(await zipFixture(context, expected), expected);

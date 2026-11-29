@@ -37,8 +37,8 @@ func requireString(value map[string]json.RawMessage, keys ...string) bool {
 	return true
 }
 
-// This mirrors Rust's serde required/default fields, including legacy speaker
-// downgrade. Server-provided executable and media paths have no native DTO slot.
+// Validate required/default fields and downgrade unverified speaker labels.
+// Server-provided executable and media paths have no native DTO slot.
 func parseJob(data []byte) (domain.Result, error) {
 	obj, ok := object(data)
 	if !ok || !requireString(obj, "id", "title", "createdAt", "overallStatus", "lang", "summaryTemplate", "uploadStatus", "asrStatus", "summaryStatus") || !requireFields(obj, "durationMinutes", "enableSpeaker") {

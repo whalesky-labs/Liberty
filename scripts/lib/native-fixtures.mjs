@@ -10,7 +10,7 @@ const safePath = (name) => typeof name === "string" && name.length > 0 && !/[\\:
   && !name.startsWith("/") && name.split("/").every((part) => part && part !== "." && part !== "..");
 
 // The fixture archive contains only closed synthetic databases and documents.
-// Parse regular ustar records ourselves so tests need neither Rust nor tar on Windows.
+// Parse regular ustar records ourselves so tests need no external archive tool on Windows.
 export async function unpackNativeFixtures(directory, source = sourceDirectory) {
   if (!path.isAbsolute(directory) || !(await lstat(directory)).isDirectory() || (await readdir(directory)).length) {
     throw new Error("Native fixtures require an empty isolated directory");

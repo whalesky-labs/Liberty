@@ -21,20 +21,22 @@ async function fixture(context) {
   return { directory, source, destination, put };
 }
 
-test('isolated inventory excludes the old GUI, Cargo, profiles and dependency caches', async context => {
+test('isolated inventory includes only declared sources and excludes profiles and dependency caches', async context => {
   const f = await fixture(context);
   const kept = ['package.json', 'pnpm-lock.yaml', 'apps/native/go.mod', 'packages/desktop-resources/database/v01-baseline.sql', 'benchmarks/asr/thresholds.json', 'scripts/run-native.mjs'];
-  const excluded = ['apps/desktop/package.json', 'Cargo.lock', 'Cargo.toml', 'rust-toolchain.toml', 'deny.toml', '.github/workflows/build-desktop.yml', '.git/config', 'node_modules/private.txt', 'target/local.db', '.liberty-secrets/key'];
+  const excluded = ['apps/extra/package.json', 'unrelated.toml', '.git/config', 'node_modules/private.txt', 'target/local.db', '.liberty-secrets/key'];
   for (const name of [...kept, ...excluded]) await f.put(name);
   await f.put('apps/native/untracked-private.txt');
   assert.deepEqual(selectNativeSourceFiles([...kept, ...excluded]), [...kept].sort());
   const records = await copyNativeSources(f.source, f.destination, [...kept, ...excluded]);
   await assertNativeSourceSnapshot(f.destination, records);
   assert.equal(records.length, kept.length);
+  await mkdir(path.join(f.destination, '.pnpm-store'));
+  await assertNativeSourceSnapshot(f.destination, records, { regenerated: true });
   await assert.rejects(readFile(path.join(f.destination, 'apps/native/untracked-private.txt')), { code: 'ENOENT' });
-  await writeFile(path.join(f.destination, 'Cargo.lock'), 'unexpected');
-  await assert.rejects(assertNativeSourceSnapshot(f.destination, records), /Legacy source reappeared/);
-  await rm(path.join(f.destination, 'Cargo.lock'));
+  await writeFile(path.join(f.destination, 'unexpected-input.toml'), 'unexpected');
+  await assert.rejects(assertNativeSourceSnapshot(f.destination, records), /Unexpected snapshot root/);
+  await rm(path.join(f.destination, 'unexpected-input.toml'));
   await writeFile(path.join(f.destination, kept[0]), 'changed');
   await assert.rejects(assertNativeSourceSnapshot(f.destination, records), /content changed/);
 });

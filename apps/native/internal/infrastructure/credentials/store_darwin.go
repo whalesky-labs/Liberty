@@ -11,7 +11,7 @@ import (
 	"liberty.local/liberty/internal/domain"
 )
 
-// Use the same executable as Rust, preserving Keychain's trusted-application
+// Keep the system security executable to preserve Keychain's trusted-application
 // boundary. A different Security.framework caller creates different ACLs even
 // when the service/account strings match. Secret values never enter argv.
 type boundedOutput struct {

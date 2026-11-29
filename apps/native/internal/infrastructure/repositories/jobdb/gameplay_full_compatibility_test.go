@@ -130,7 +130,7 @@ func TestWriteRustAllFarmAndWorkActionsAndReopen(t *testing.T) {
 	ctx := context.Background()
 	directory := os.Getenv("LIBERTY_NATIVE_FIXTURE_DIR")
 	if directory == "" || !filepath.IsAbs(directory) {
-		t.Fatal("export the real Rust gameplay fixture to an isolated absolute LIBERTY_NATIVE_FIXTURE_DIR")
+		t.Fatal("unpack the verified gameplay fixture to an isolated absolute LIBERTY_NATIVE_FIXTURE_DIR")
 	}
 	var fixture struct {
 		ClockMode string            `json:"clockMode"`
@@ -170,7 +170,7 @@ func TestWriteRustAllFarmAndWorkActionsAndReopen(t *testing.T) {
 		t.Fatal("trailing gameplay fixture JSON")
 	}
 	if fixture.ClockMode != "thread-local-fixed" || len(fixture.Queries) != 14 || len(fixture.Cases) != 18 {
-		t.Fatal("incomplete real Rust gameplay oracle")
+		t.Fatal("incomplete reference gameplay oracle")
 	}
 	var hits atomic.Int64
 	function := fmt.Sprintf("liberty_gameplay_fault_%d", checkinFaultSequence.Add(1))
@@ -289,16 +289,16 @@ func TestWriteRustAllFarmAndWorkActionsAndReopen(t *testing.T) {
 						output, actionErr = runGameplayCompatibilityAction(ctx, store, step.Input.gameplayCompatibilityInput)
 					}
 					if (actionErr != nil) != step.Input.Rejected {
-						t.Errorf("Rust rejected=%v Go=%v", step.Input.Rejected, actionErr)
+						t.Errorf("reference rejected=%v Go=%v", step.Input.Rejected, actionErr)
 					}
 					if step.Input.Fault != "" {
 						faults++
 						if hits.Load() != 1 || step.RawError == nil {
-							t.Fatalf("fault provenance: hits=%d Rust=%v Go=%v", hits.Load(), step.RawError, actionErr)
+							t.Fatalf("fault provenance: hits=%d reference=%v Go=%v", hits.Load(), step.RawError, actionErr)
 						}
 						if !strings.HasPrefix(step.Input.Fault, "seed") {
 							if !errors.Is(actionErr, ErrDatabase) || *step.RawError != "synthetic-gameplay-write-failure" {
-								t.Fatalf("wrong storage fault: Rust=%v Go=%v", step.RawError, actionErr)
+								t.Fatalf("wrong storage fault: reference=%v Go=%v", step.RawError, actionErr)
 							}
 							output = map[string]any{"fault": "synthetic-gameplay-write-failure"}
 						} else if actionErr != nil {
@@ -372,5 +372,5 @@ func TestWriteRustAllFarmAndWorkActionsAndReopen(t *testing.T) {
 			t.Fatal("missing crop", crop)
 		}
 	}
-	t.Logf("%d real Rust farm/work steps, %d rejections, %d injected rollbacks; 8 crops, 9 jobs across 3 maps, LP/bonus boundaries, 14 complete tables and full APIs; every step reopened three times", steps, rejections, faults)
+	t.Logf("%d reference farm/work steps, %d rejections, %d injected rollbacks; 8 crops, 9 jobs across 3 maps, LP/bonus boundaries, 14 complete tables and full APIs; every step reopened three times", steps, rejections, faults)
 }

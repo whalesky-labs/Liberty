@@ -137,13 +137,13 @@ func TestPetSignedRedemptionRejectsKnownDuplicateNullAndCaseVariants(t *testing.
 	} {
 		t.Run(name, func(t *testing.T) {
 			if _, err := verifyPetRedemption(signedPetJSON(private, payload), now, public); !errors.Is(err, ErrPetRedemption) {
-				t.Fatal("signed payload rejected by Serde was accepted", err)
+				t.Fatal("signed payload rejected by the JSON contract was accepted", err)
 			}
 		})
 	}
 	unknown := `{"version":1,"campaignId":"synthetic","nonce":"a","unknown":{"version":null},"unknown":2,"rewards":{"lp":1}}`
 	if _, err := verifyPetRedemption(signedPetJSON(private, unknown), now, public); err != nil {
-		t.Fatal("unknown fields changed the existing Serde policy", err)
+		t.Fatal("unknown fields changed the JSON contract policy", err)
 	}
 }
 

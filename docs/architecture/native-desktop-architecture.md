@@ -4,9 +4,9 @@
 
 ## 客户端与发布状态
 
-Liberty 唯一客户端位于 `apps/native`，采用 Go + MyGo 自绘桌面 UI、应用服务和 SQLite，覆盖会议、资源、设置、宠物与打工业务。旧 React/Tauri/Rust GUI、专属依赖、构建与发布链已退役。Native 仍以预发行候选交付，保留既有 bundle identity、独立资料与显式导入边界；源码退役不改变历史发行资产，也不宣称所有设备验收已完成。Windows 真机验收不作为本次退役条件，自动平台检查继续保留。
+Liberty 客户端位于 `apps/native`，采用 Go + MyGo 自绘桌面 UI、应用服务和 SQLite，覆盖会议、资源、设置、宠物与打工业务。当前以预发行候选交付，使用固定 bundle identity、独立资料与显式导入边界。Windows 真机验收不列为当前必需项，自动平台检查继续保留；其他未完成验收见发布要求。
 
-Native 和 Python Runner 使用版本化数据与协议事实来源。原生窗口使用进程内能力对象授权，不使用 WebView 或 Tauri command。
+Native 和 Python Runner 使用版本化数据与协议事实来源。原生窗口使用进程内能力对象授权。
 
 ## 模块职责
 
@@ -69,7 +69,7 @@ OpenAI 兼容响应的正式字段按大小写精确匹配；typed envelope 的�
 
 ## 数据、接管与凭据
 
-SQLite 当前 schema 为 v14，维护实时会话、定稿字幕和状态事件，并记录自动翻译方向；v13 增加独立人工纪要、修订号与来源关联；v14 增加按片段保存的人员 ID、姓名／部门快照与人工纪要的人员证据摘要。数据库事实来源为 `packages/desktop-resources/database/` 下的 SQL 和内置总结模板；Go 从共享源生成 SQL 并由自己的执行器升级。旧 Rust 实现导出的 v0–v10 合成库、期望输出和文档已冻结在 `packages/desktop-resources/fixtures/native-v10/`，当前兼容入口校验并重放这些样本，不再运行旧客户端。`legacydb` 负责兼容读取，`jobdb` 负责事务写入。源码独立重建使用 `pnpm native:source:check`：在没有旧端与 Cargo 的隔离副本中删除、重建生成物，并完成 Native 检查、兼容回放和目标编译；验收范围及输入归因见[开发指南](../development.md)。
+SQLite 当前 schema 为 v14，维护实时会话、定稿字幕和状态事件，并记录自动翻译方向；v13 增加独立人工纪要、修订号与来源关联；v14 增加按片段保存的人员 ID、姓名／部门快照与人工纪要的人员证据摘要。数据库事实来源为 `packages/desktop-resources/database/` 下的 SQL 和内置总结模板；Go 从共享源生成 SQL 并由自己的执行器升级。v0–v10 合成库、期望输出和文档冻结在 `packages/desktop-resources/fixtures/native-v10/`，当前兼容入口校验并重放这些样本。`legacydb` 负责兼容读取，`jobdb` 负责事务写入。源码独立重建使用 `pnpm native:source:check`：在隔离副本中删除、重建生成物，并完成 Native 检查、兼容回放和目标编译；验收范围及输入归因见[开发指南](../development.md)。
 
 preview 必须选择显式快照或目录。candidate 无参数启动使用独立候选资料目录。`--database` 和 `--default-profile` 始终只读；生产资料使用离线 `--import-profile <源目录> --profile-directory <不存在的新目录>` 导入独立 Native 资料。目标按同一只读事务取得包含 WAL 的 SQLite 快照，迁移后给现用凭据分配独立随机引用，不继承源库清理所有权。源快照有排队、执行、删除、总结或安装中的操作时拒绝导入。重复导入验证已发布身份，不覆盖目标后续数据；导入不迁移安装运行时文件或用户媒体。显式可写目录和恢复拒绝与生产资料重叠。
 
@@ -81,7 +81,7 @@ API Key 与 Token 只保存在 Keychain / Windows Credential Manager，数据库
 
 `packages/desktop-resources/runtime/runtime-manifest.json` 是唯一的运行时清单，同目录 `models.json` 固定默认模型版本。根配置固定生产 Python 3.11.18 和 FunASR local2 元数据修正版。`productionInputs` 绑定标准库 builder、三锁和五件构建输出；安装器校验固定上游原包和所有产物，从私有快照按哈希安装。`candidateProfiles.security-candidate` 仍是独立显式候选配置。固定归档、平台哈希锁、模型映射、输入摘要和安装 profile 必须同时匹配；支持范围限四个固定 FunASR 模型，不包含 Transformers 5.x 的 Torch 后端。
 
-托管安装在 pip 前检查完整 CPython 版本，之后校验依赖、离线预热和模型目录。Go 在从已有就绪标记确认 Python 可用时，核对解释器文件身份、大小、修改时间和 SHA-256。首次检查或指纹变化时重新运行完整版本探针，探针通过且文件未改变才缓存结果。候选随包输入仍需联网安装。支持目标统一为 macOS Apple Silicon、macOS Intel 和 Windows x64；各目标的运行时与窗口实测结果须分别记录；Windows 未实测项不阻断本次退役。
+托管安装在 pip 前检查完整 CPython 版本，之后校验依赖、离线预热和模型目录。Go 在从已有就绪标记确认 Python 可用时，核对解释器文件身份、大小、修改时间和 SHA-256。首次检查或指纹变化时重新运行完整版本探针，探针通过且文件未改变才缓存结果。候选随包输入仍需联网安装。支持目标统一为 macOS Apple Silicon、macOS Intel 和 Windows x64；各目标的运行时与窗口实测结果须分别记录；Windows 未实测项保持“未验证”。
 
 | 事实来源 | Go 同步命令 |
 | --- | --- |
@@ -93,7 +93,7 @@ API Key 与 Token 只保存在 Keychain / Windows Credential Manager，数据库
 | `packages/desktop-resources/images/` 农场与工作素材 | `pnpm native:work-art:generate` |
 | `packages/desktop-resources/` 的 `pet/`、`images/pet/` 和 `redemption/` | `pnpm native:pet:generate`、`pnpm native:pet-art:generate`、`pnpm native:redemption:generate` |
 
-上述生成器从共享源、Runner 和平台锁读取输入。`native:compat` 使用独立、脱敏且逐文件验证摘要的历史黄金样本；Native 的恢复 journal、跨进程锁和文件写入使用自己的回归测试。当前检查不再证明运行中的 Go/Rust 双向互操作。资源清单及维护方法见[桌面共享资源](../../packages/desktop-resources/README.md)。
+上述生成器从共享源、Runner 和平台锁读取输入。`native:compat` 使用独立、脱敏且逐文件验证摘要的历史黄金样本；Native 的恢复 journal、跨进程锁和文件写入使用自己的回归测试。资源清单及维护方法见[桌面共享资源](../../packages/desktop-resources/README.md)。
 
 ## UI 与交互
 
@@ -103,7 +103,7 @@ MyGo View 只渲染并调用控制器，主菜单和设置共用 presentation �
 
 `native:verify` 是原生完整本地检查入口；根 `pnpm check` 再执行 CI 策略与文档检查，共享 Python 只执行一次。根质量工作流按改动范围选择检查，没有定时任务和默认候选打包。`build-native.yml` 仅手动或显式调用，要求 Native、兼容、race、平台自动检查和安全扫描的完整门禁通过；归档文件集合、架构、manifest 和摘要须在上传前独立核验。唯一公开发行入口为 `release-native.yml`，仍仅允许显式发布 2.x 预发行，详见 [CI/CD 规则](ci-cd.md)。
 
-开发检查、跨语言差分、竞态检测、跨目标编译、真实运行时、系统凭据、原生交互、依赖扫描与签名安装验收分别执行，不能相互替代。命令和环境见[开发指南](../development.md)。UI 组件截图不证明原生输入法或读屏验收；本机测试不证明 Intel/Windows，候选打包不代表生产切换。
+开发检查、跨语言差分、竞态检测、跨目标编译、真实运行时、系统凭据、原生交互、依赖扫描与签名安装验收分别执行，不能相互替代。命令和环境见[开发指南](../development.md)。UI 组件截图不证明原生输入法或读屏验收；本机测试不证明 Intel/Windows，候选打包不代表生产验收完成。
 
 ## 共同安全与证据要求
 

@@ -378,12 +378,12 @@ func TestWriteRustPetBoxActionsAndReopen(t *testing.T) {
 						t.Fatal("unknown box action")
 					}
 					if (actionErr != nil) != step.Input.Rejected {
-						t.Errorf("Rust rejected=%v Go error=%v", step.Input.Rejected, actionErr)
+						t.Errorf("reference rejected=%v Go error=%v", step.Input.Rejected, actionErr)
 					}
 					if step.Input.Fault != "" {
 						faults++
 						if !errors.Is(actionErr, ErrDatabase) || hits.Load() != 1 || step.RawError == nil || *step.RawError != "synthetic-pet-box-write-failure" {
-							t.Fatalf("fault provenance: error=%v hits=%d Rust=%v", actionErr, hits.Load(), step.RawError)
+							t.Fatalf("fault provenance: error=%v hits=%d reference=%v", actionErr, hits.Load(), step.RawError)
 						}
 						output = map[string]any{"fault": "synthetic-pet-box-write-failure"}
 					} else {
@@ -467,7 +467,7 @@ func TestWriteRustPetBoxActionsAndReopen(t *testing.T) {
 		if steps != 362 || boundaries != 296 || rejected != 35 || faults != 16 {
 			t.Fatalf("incomplete box oracle coverage: steps=%d endpoints=%d rejections=%d faults=%d", steps, boundaries, rejected, faults)
 		}
-		t.Logf("%d real Rust box steps, %d weighted interval endpoints, %d rejections, %d fault rollbacks; 11 complete tables and full APIs, every step reopened three times", steps, boundaries, rejected, faults)
+		t.Logf("%d reference box steps, %d weighted interval endpoints, %d rejections, %d fault rollbacks; 11 complete tables and full APIs, every step reopened three times", steps, boundaries, rejected, faults)
 	}
 }
 

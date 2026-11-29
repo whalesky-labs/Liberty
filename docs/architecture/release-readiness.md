@@ -6,9 +6,9 @@ Use the [development guide](../development.md) for commands, [CI/CD rules](ci-cd
 
 ## Native Candidate and Delivery
 
-[`2.0.0-alpha.4`](https://github.com/whalesky-labs/Liberty/releases/tag/v2.0.0-alpha.4) is published as a Native prerelease with 19 verified assets. Its source, publication identity, schema v13 migration and installer bundle are documented in the [alpha.4 release notes](../releases/2.0.0-alpha.4.md). Subsequent work belongs to [Unreleased](../../CHANGELOG.md#unreleased). Published alpha.1–alpha.3 retain their original assets; stable latest remains `v1.1.24`.
+[`2.0.0-alpha.4`](https://github.com/whalesky-labs/Liberty/releases/tag/v2.0.0-alpha.4) is published as a Native prerelease with 19 verified assets. Its source, publication identity, schema v13 migration and installer bundle are documented in the [alpha.4 release notes](../releases/2.0.0-alpha.4.md). Subsequent work belongs to [Unreleased](../../CHANGELOG.md#unreleased).
 
-`apps/native` is the only client, development, launch and release entry. The old React/Tauri/Rust client and its release chain have been removed. Candidate packages retain `Liberty Native Candidate`, the separate `com.westng.liberty.native-candidate` profile and `productionReady:false`.
+`apps/native` is the only client, development, launch and release entry. Candidate packages retain `Liberty Native Candidate`, the separate `com.westng.liberty.native-candidate` profile and `productionReady:false`.
 
 | Delivery path | Output and requirements |
 | --- | --- |
@@ -22,44 +22,33 @@ Installer preparation alone is non-distributable. Installer build and verificati
 
 Updates are user initiated. The Native update window reads the fixed repository's Releases API and compares semantic versions and channels; only the download action opens a release page. There is no background download, installer execution or self-replacement. Quit before replacing the app or running an upgrade. Runtime/model downloads remain a separate first-use operation.
 
-## Cutover and Retirement
+## Profiles and Validation
 
-The old client was retired on 2026-11-29 under the requested scope. Its GUI,
-commands/capabilities, dedicated dependencies, Cargo toolchain and build/release
-workflow are removed. Native sources, shared schemas, historical SQL migrations,
-sanitized compatibility fixtures, Python Runner, licenses and notices remain.
+Candidate delivery uses an isolated profile, fixed bundle identity and installer
+UpgradeCodes, with `productionReady:false`. Import existing data explicitly into
+a new directory using the documented offline workflow. Preserve the source data,
+profile locks, credential references and verified recovery snapshots.
 
-Retirement does not promote the candidate to a stable release or mutate user
-profiles. The existing candidate bundle identity, installer UpgradeCodes,
-`productionReady:false` and isolated profile are retained to keep current Native
-data accessible and avoid unsafe in-place takeover of historical profiles.
-Existing data is imported explicitly using the documented offline workflow.
-The sole publication entry remains `release-native.yml`, with exact-source full
-validation, least privileges and authenticated assets; no publication is implied
-by a source cleanup.
-
-Windows real-device acceptance is explicitly waived for this retirement. Keep
-Windows cross-compilation, hosted automated tests, credential adapter checks and
-installer metadata validation. Windows GUI, audio devices, managed ASR and real
-installation/upgrade transactions remain **unverified** until separately measured;
-the waiver is not evidence of success or a reason to bypass automated checks.
+Windows real-device acceptance is not currently required. Keep cross-compilation,
+hosted automated tests, credential adapter checks and installer metadata
+validation. GUI, audio devices, managed ASR and installation/upgrade transactions
+remain **unverified** until measured; automated checks retain their full scope.
 
 `pnpm native:source:check` regenerates shared inputs in an external source copy,
-verifies their content and runs Native checks, historical compatibility and
-three-target compilation. It binds the baseline commit and copied file digests,
-including working-tree changes. Independent device, accessibility, quality,
-resource-budget, recovery and release observations remain recorded below; they
-no longer require retaining the retired source tree.
+verifies their content and runs Native checks, compatibility and three-target
+compilation. It binds the baseline commit and copied file digests, including
+working-tree changes. Device, accessibility, quality, resource-budget, recovery
+and release observations remain separate.
 
 ## Stable Production Acceptance
 
-Source retirement does not close the remaining production evidence gates:
+Production acceptance requires the following evidence:
 
 | Gate | Required evidence |
 | --- | --- |
 | Business behavior | Import/record, queue/retry/delete, speakers, playback/correction, manual minutes, optional AI and exports; durable results after reopening and no automatic paid calls |
 | UI and accessibility | Chinese/English, light/dark, relevant states, keyboard/IME, screen readers, native dialogs, auxiliary-window focus/close and unsaved edits |
-| Runtime and platforms | Fresh installation, fixed models and actual execution on the promised targets and minimum OS; CPU and all child-process memory included; Windows retirement waiver remains explicitly unverified |
+| Runtime and platforms | Fresh installation, fixed models and actual execution on the promised targets and minimum OS; CPU and all child-process memory included; Windows real-device measurements remain explicitly unverified |
 | Quality and supply chain | Complete quality gate, real security and license scans, hash-locked inputs, source identity and reviewed distribution inventories |
 | Data recovery | Profile locks, sequential schema upgrades, failed migration/retry, credential rotation, snapshot restore and interruption recovery |
 | Upgrade and rollback | Selected-format transactions, retained previous installer/archive and compatible data snapshot; installer rollback alone is insufficient |
@@ -67,7 +56,7 @@ Source retirement does not close the remaining production evidence gates:
 
 Any future profile, bundle identity, installer UpgradeCode or stable-channel
 change requires a separate reviewed migration and startup, lock, recovery and
-rollback smoke tests. Do not infer those changes from removal of the old code.
+rollback smoke tests. Record profile and release changes separately.
 
 ## Required Platforms
 
@@ -83,10 +72,10 @@ Keep platform assets and runtime assumptions distinct. Compilation and headless 
 
 | Check | What it covers |
 | --- | --- |
-| `pnpm native:verify` | Go/generated sources, shared Python lint/tests and Native version/platform/security-baseline/lock/delivery-policy checks; no old UI or Rust |
+| `pnpm native:verify` | Go/generated sources, shared Python lint/tests and Native version/platform/security-baseline/lock/delivery-policy checks |
 | `pnpm check` | Native verification, CI policy regressions and documentation checks; shared Python runs once |
 | `pnpm native:compat` | Verified frozen historical inputs replayed through Go, including migration, business persistence and document compatibility |
-| `pnpm native:source:check` | Regeneration, Native verification, compatibility and target compilation from isolated sources without the old client; retains input digests and per-step results |
+| `pnpm native:source:check` | Regeneration, Native verification, compatibility and target compilation from isolated sources; retains input digests and per-step results |
 | Go `-race` | Concurrency and lifecycle checks, separately from ordinary tests |
 | `pnpm native:build:matrix` | Main and test compilation for all three targets |
 | `pnpm security:check`, `pnpm licenses:check` | Actual dependency scanners and license policy for the repository |
@@ -128,7 +117,7 @@ Restore accepts a validated same-directory snapshot under the profile lock and p
 
 API keys and tokens stay in the system store. Rotation retains references needed by live records and restorable snapshots, with durable cleanup intent. Restore preserves credential references in a versioned external record across SQLite replacement, and completes validation, FULL commit, WAL checkpoint and file synchronization before removing it. Invalid snapshots block cleanup. A failure after restore writing starts does not guarantee unchanged database bytes.
 
-Test interruption, retry, blocked checkpoints, lock release and delayed credential reclamation. Never delete the database, lock, recovery record or credentials to make a test pass. Old distributed clients do not gain the current recovery protocol retroactively. Detailed operational rules remain in the [Native guide](../../apps/native/README.md#生产资料接管与离线恢复).
+Test interruption, retry, blocked checkpoints, lock release and delayed credential reclamation. Never delete the database, lock, recovery record or credentials to make a test pass. Detailed operational rules remain in the [Native guide](../../apps/native/README.md#生产资料接管与离线恢复).
 
 ## Native Workflow Acceptance
 
@@ -152,9 +141,9 @@ Use synthetic or explicitly approved test data and the exact candidate path. Con
 
 `release-native.yml` is dispatched from main with a successful three-platform candidate run. It verifies the candidate source belongs to main history, reruns that exact source's complete gate, checks original artifact ZIP digests, and stages the bundle before granting only the publish job write permission.
 
-The current installer-inclusive bundle contains **19 assets**: three archives, six platform manifests, three installers, three installer manifests, Native SBOM, notices, release manifest and `SHA256SUMS`. Older 13-asset releases remain unchanged. Never supplement an old tag with binaries from another source commit.
+The current installer-inclusive bundle contains **19 assets**: three archives, six platform manifests, three installers, three installer manifests, Native SBOM, notices, release manifest and `SHA256SUMS`. Every tag and its assets must remain bound to the same source commit.
 
-Publication binds the returned draft Release ID, rejects overwrites/unknown assets, verifies real uploaded bytes before public release, then checks unauthenticated downloads, the resolved tag commit, bot author, prerelease status and stable latest. Native 2.x prereleases use `prerelease:true` and `make_latest:false`; the old Tauri publishing path has been removed. Transaction recovery and explicit manual-to-bot replacement are governed by [CI/CD publication rules](ci-cd.md#native-bot-发布事务), including immutable backup and fresh-gate requirements.
+Publication binds the returned draft Release ID, rejects overwrites/unknown assets, verifies real uploaded bytes before public release, then checks unauthenticated downloads, the resolved tag commit, bot author, prerelease status and stable latest. Native 2.x prereleases use `prerelease:true` and `make_latest:false`. Transaction recovery and explicit manual-to-bot replacement are governed by [CI/CD publication rules](ci-cd.md#native-bot-发布事务), including immutable backup and fresh-gate requirements.
 
 Optional signed distribution additionally requires:
 
@@ -166,6 +155,6 @@ Credential variables identify system-held credentials; private keys or passwords
 
 ## Outstanding Acceptance
 
-Stable production promotion remains open after source retirement. Outstanding evidence includes complete GUI/IME/screen-reader coverage; Intel managed ASR and native interactions; external remote services; microphone/system-audio permissions and device recovery; controlled recognition/translation quality and 8 GiB resource budgets; fresh installation and selected-format upgrade/rollback; and production observation. Windows real-device checks are waived for this retirement and remain unverified. These limitations do not restore the old client or its release chain.
+Stable production promotion remains open. Outstanding evidence includes complete GUI/IME/screen-reader coverage; Intel managed ASR and native interactions; external remote services; microphone/system-audio permissions and device recovery; controlled recognition/translation quality and 8 GiB resource budgets; fresh installation and selected-format upgrade/rollback; and production observation. Windows real-device checks are not currently required and remain unverified.
 
 The [active meeting plan](../ai/plans/2026-11-28-meeting-workflow-improvements.md) retains its dated failures and incomplete checks. The [3D plan](../ai/designs/2026-11-25-native-companion-interaction-3d.md) covers separate companion integration and performance work. Neither source availability, historical logs nor documentation cleanup closes these gates.

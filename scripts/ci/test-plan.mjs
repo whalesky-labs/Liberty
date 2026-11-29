@@ -16,9 +16,9 @@ test('documentation never selects compilers, dependency installation or packagin
   assert.equal(suiteCommands.docs.length, 1);
   assert.ok(suiteCommands.docs[0].includes('scripts/ci/check-docs.mjs'));
 });
-test('mixed changes are a union and UI edits do not require legacy or full regression', () => {
+test('mixed changes are a union and UI edits do not require unrelated suites or full regression', () => {
   assert.deepEqual(classifyChanges(['README.md', 'apps/native/internal/desktop/settings.go']).suites, ['docs', 'native']);
-  assert.equal(classifyChanges(['apps/desktop/src/App.tsx']).full, true);
+  assert.equal(classifyChanges(['apps/extra/main.go']).full, true);
   assert.deepEqual(classifyChanges(['python/funasr-runner/tests/test_runner.py']).suites, ['docs', 'python']);
   const runner = classifyChanges(['python/funasr-runner/runner.py']);
   assert.deepEqual(runner.suites, ['docs', 'native', 'python']);
@@ -47,7 +47,7 @@ test('platform constraints in neutrally named files, including removed constrain
   for (const suite of ['target-arm', 'target-intel', 'target-windows', 'matrix']) assert.ok(result.suites.includes(suite));
   assert.deepEqual(classifyChanges([plain]).suites, ['docs', 'native']);
 });
-for (const file of ['AGENTS.md', '.github/workflows/quality.yml', 'scripts/ci/plan.mjs', 'package.json', 'pnpm-lock.yaml', 'apps/native/go.mod', 'Cargo.lock', 'apps/desktop/src-tauri/Cargo.toml', 'python/funasr-runner/requirements-lock-windows-x64.txt', 'python/funasr-runner/osv-scanner.toml', 'packages/shared-types/schemas/runner/v2/result.schema.json', 'packages/desktop-resources/runtime/runtime-manifest.json', 'packages/desktop-resources/database/schema.sql', 'unknown/new-input.md']) {
+for (const file of ['AGENTS.md', '.github/workflows/quality.yml', 'scripts/ci/plan.mjs', 'package.json', 'pnpm-lock.yaml', 'apps/native/go.mod', 'unknown-input.lock', 'apps/extra/package.json', 'python/funasr-runner/requirements-lock-windows-x64.txt', 'python/funasr-runner/osv-scanner.toml', 'packages/shared-types/schemas/runner/v2/result.schema.json', 'packages/desktop-resources/runtime/runtime-manifest.json', 'packages/desktop-resources/database/schema.sql', 'unknown/new-input.md']) {
   test(`fail closed for global, shared, security or unknown input: ${file}`, () => {
     const plan = classifyChanges([file]);
     assert.equal(plan.full, true);
@@ -55,7 +55,7 @@ for (const file of ['AGENTS.md', '.github/workflows/quality.yml', 'scripts/ci/pl
   });
 }
 test('renamed and deleted files retain the previous risk classification', () => {
-  const files = parseNameStatus('R100\0apps/native/internal/host/profile.go\0docs/profile.md\0D\0Cargo.lock\0A\0README.md\0');
+  const files = parseNameStatus('R100\0apps/native/internal/host/profile.go\0docs/profile.md\0D\0unknown-input.lock\0A\0README.md\0');
   assert.equal(classifyChanges(files).full, true);
   assert.ok(files.includes('apps/native/internal/host/profile.go'));
   for (const text of ['M\0README.md', 'R100\0only-one-path\0', 'X\0README.md\0', 'M\0../escape\0']) assert.throws(() => parseNameStatus(text));

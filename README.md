@@ -14,14 +14,14 @@ The product is free. Basic meeting workflows require no API key or paid API; AI 
 
 ## Current Status
 
-**[2.0.0-alpha.4](https://github.com/whalesky-labs/Liberty/releases/tag/v2.0.0-alpha.4)** is published as the fourth Native prerelease, with installers and portable archives for Apple Silicon Macs, Intel Macs and Windows x64. See the [release scope and verification](docs/releases/2.0.0-alpha.4.md); subsequent work belongs to [Unreleased](CHANGELOG.md#unreleased). The stable latest remains `v1.1.24`.
+**[2.0.0-alpha.4](https://github.com/whalesky-labs/Liberty/releases/tag/v2.0.0-alpha.4)** is published as the fourth Native prerelease, with installers and portable archives for Apple Silicon Macs, Intel Macs and Windows x64. See the [release scope and verification](docs/releases/2.0.0-alpha.4.md); subsequent work belongs to [Unreleased](CHANGELOG.md#unreleased).
 
 | Implementation | Current role |
 | --- | --- |
 | `apps/native` | Go + MyGo + SQLite; the only client, launch, build and release entry |
 | Shared resources and Python Runner | Runtime, models, schemas, templates, messages, artwork and transcription protocol |
 
-The React/Tauri/Rust client and its dedicated release chain are retired. Native is the only development, launch and release entry. Delivery remains a prerelease candidate with an independent profile and explicit import of existing data. Windows real-device acceptance is waived for this retirement; untested behavior remains unverified. See the [delivery boundaries](docs/architecture/release-readiness.md#cutover-and-retirement).
+Native is the development, launch and release entry. Delivery uses prerelease candidates with an independent profile and explicit import of existing data. Windows real-device acceptance is not currently required; untested behavior remains unverified. See the [delivery boundaries](docs/architecture/release-readiness.md#profiles-and-validation).
 
 ## Live Transcription and Translation Demo
 
@@ -55,7 +55,7 @@ See [meeting workflows](docs/meeting-workflow.md), [live translation](docs/live-
 
 ## Install, Launch and Update
 
-Download the matching platform from [v2.0.0-alpha.4](https://github.com/whalesky-labs/Liberty/releases/tag/v2.0.0-alpha.4): ad-hoc-signed macOS DMGs and a Windows per-user MSI are available alongside portable candidate archives. Trusted publisher signing and Apple notarization are not provided by this community path. Older releases keep their original assets.
+Download the matching platform from [v2.0.0-alpha.4](https://github.com/whalesky-labs/Liberty/releases/tag/v2.0.0-alpha.4): ad-hoc-signed macOS DMGs and a Windows per-user MSI are available alongside portable candidate archives. Trusted publisher signing and Apple notarization are not provided by this community path.
 
 For source development, use pinned `pnpm@10.30.3` and Go `1.27.4`:
 

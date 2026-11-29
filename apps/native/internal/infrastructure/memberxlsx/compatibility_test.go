@@ -14,7 +14,7 @@ import (
 func TestRustEscapedWorkbookInteroperability(t *testing.T) {
 	directory := os.Getenv("LIBERTY_NATIVE_FIXTURE_DIR")
 	if directory == "" {
-		t.Fatal("explicit Rust escaped workbook fixture required")
+		t.Fatal("explicit reference escaped workbook fixture required")
 	}
 	directory, err := filepath.EvalSymlinks(directory)
 	if err != nil {
@@ -29,7 +29,7 @@ func TestRustEscapedWorkbookInteroperability(t *testing.T) {
 	t.Run("rust-export", func(t *testing.T) {
 		got, err := ReadFile(filepath.Join(directory, "rust-escaped-members.xlsx"))
 		if err != nil || !reflect.DeepEqual(got, values) {
-			t.Fatal("Rust escaped workbook differs", err)
+			t.Fatal("reference escaped workbook differs", err)
 		}
 	})
 	t.Run("encoded-xml", func(t *testing.T) {
@@ -64,7 +64,7 @@ func TestWriteRustWorkbookInteroperability(t *testing.T) {
 		t.Fatal(err)
 	}
 	if len(got) != 2 || got[0].Name != "合成人员" || got[0].Department != "A&B <研发>" || got[0].SortOrder != -7 || !got[0].IsRecorder || got[1].SortOrder != 9 || got[1].IsRecorder {
-		t.Fatal("Rust workbook differs")
+		t.Fatal("reference workbook differs")
 	}
 	directory, err = filepath.EvalSymlinks(directory)
 	if err != nil {

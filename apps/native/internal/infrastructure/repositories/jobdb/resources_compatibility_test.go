@@ -236,7 +236,7 @@ func TestWriteResourceImportAndReadonlyBuiltins(t *testing.T) {
 		}
 	}
 	if builtin == "" {
-		t.Fatal("Rust fixture missing builtin template")
+		t.Fatal("reference fixture missing builtin template")
 	}
 	if !errors.Is(service.DeleteTemplate(ctx, builtin), domain.ErrBuiltinTemplate) {
 		t.Fatal("builtin deleted")

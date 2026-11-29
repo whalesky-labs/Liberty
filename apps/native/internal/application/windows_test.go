@@ -117,7 +117,7 @@ func TestWindowCapabilities(t *testing.T) {
 	if _, err := replacement.Result(ctx, scopedID+"1"); err != nil {
 		t.Fatal("old close revoked replacement")
 	}
-	// Existing Rust grants are independent after issuance; child remains bound
+	// Window grants are independent after issuance; child remains bound
 	// to its original job until that child closes or its own role is replaced.
 	if _, err := child.Result(ctx, scopedID); err != nil {
 		t.Fatal("existing child changed scope")

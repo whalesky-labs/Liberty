@@ -46,7 +46,7 @@ const bootstrap = `if [[ "$TRUSTED_BASE" =~ ^[a-f0-9]{40}$ ]] && git show "$TRUS
   if node --input-type=module -e 'const { planVersion } = await import(process.argv[1]); process.exit(planVersion === ${planVersion} ? 0 : 1)' "file://$RUNNER_TEMP/liberty-ci-plan.mjs"; then
     node "$RUNNER_TEMP/liberty-ci-plan.mjs"
   else
-    # A planner from before client retirement must select the entire new gate.
+    # A different planner protocol must select the entire current gate.
     node --input-type=module <<'JS'
 import { appendFileSync } from 'node:fs';
 const plan = { format: ${planVersion}, head: process.env.GITHUB_SHA, base: null, mode: 'full', full: true, suites: ${JSON.stringify(fullSuites)}, reasons: ['trusted-planner-version-change'], changedFiles: 0 };

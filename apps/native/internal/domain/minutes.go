@@ -287,8 +287,8 @@ func ResolveSummaryExport(r Result, members []MeetingMember, requested string) (
 	return SummaryExportSource{}, ErrSummaryMissing
 }
 
-// Clone returns owned collections, serializing absent collections as [] like
-// Rust Vec rather than JSON null (which the original reader rejects).
+// Clone returns owned collections, serializing absent collections as []
+// because the document contract rejects JSON null.
 func (p MinutesPayload) Clone() MinutesPayload { return cloneMinutes(p) }
 
 func cloneMinutes(p MinutesPayload) MinutesPayload {
