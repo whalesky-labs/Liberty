@@ -39,6 +39,15 @@ func textButton(c *ui.Context, label string) ui.Element {
 	return ui.ButtonBase(c).Label(label).Padding(6, 8).Radius(5).TextColor(palette(c).NavAccent).Children(func() { ui.Text(c, label).FontSize(12) })
 }
 
+func iconButton(c *ui.Context, icon, label string, disabled bool) ui.Element {
+	// Text-button padding leaves too little room in a compact square button.
+	// Center the fixed-size icon in the full face, including when disabled.
+	return ui.Button(c, "").Size(36, 36).Shrink(0).Padding(0).Gap(0).Center().Radius(6).
+		Label(label).Tooltip(label).Disabled(disabled).Children(func() {
+		ui.Icon(c, presentation.Icon(icon)).Size(16, 16).Shrink(0).TextColor(c.Theme().TextMuted)
+	})
+}
+
 // segmentedControl binds stable values to MyGo's default segmented control.
 // Keep dimensions and styling in MyGo so every page follows the same defaults.
 func segmentedControl(c *ui.Context, value *string, values []string, labels ...string) ui.Element {

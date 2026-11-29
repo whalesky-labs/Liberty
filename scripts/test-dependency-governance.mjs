@@ -5,7 +5,6 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  CARGO_DENY_SECURITY_CHECKS,
   OSV_EXCEPTION_CONFIG,
   OSV_LOCK_FILES,
   PYTHON_LOCK_FILES,
@@ -34,7 +33,6 @@ assert.throws(
   () => assertNodeLockHasIntegrity("packages:\n\n  demo@1.0.0:\n    resolution: {}\n\nsnapshots:\n"),
   /without integrity/,
 );
-assert.ok(CARGO_DENY_SECURITY_CHECKS.includes("advisories"));
 assert.ok(OSV_LOCK_FILES.includes("pnpm-lock.yaml"));
 assert.ok(OSV_LOCK_FILES.includes("apps/native/go.mod"));
 const fixtureGoModule = "module fixture\nrequire (\n example.test/module v1.2.3 // indirect\n)\n";
@@ -60,8 +58,8 @@ assert.throws(
   /expired/,
 );
 
-assert.deepEqual(dependencyGovernanceOptions([]), { mode: "security", native: false });
-assert.deepEqual(dependencyGovernanceOptions(["--native", "licenses"]), { mode: "licenses", native: true });
+assert.deepEqual(dependencyGovernanceOptions([]), { mode: "security" });
+assert.deepEqual(dependencyGovernanceOptions(["--native", "licenses"]), { mode: "licenses" });
 for (const args of [["--native", "--native"], ["unknown"], ["security", "locks"], ["security", "--skip"]]) assert.throws(() => dependencyGovernanceOptions(args));
 
 // Invoke the actual entrypoints in a fixture repository with no Cargo sources.
@@ -142,9 +140,6 @@ if(name==='osv-scanner') {
     }
     process.exit(Number((sboms.length?process.env.RUNTIME_OSV_EXIT:undefined)||process.env.OSV_EXIT||0));
   }
-} else if(name==='cargo-deny') {
-  if(args[0]==='--version') console.log('cargo-deny ${policy.tools.cargoDeny}');
-  else process.exit(Number(process.env.CARGO_EXIT||0));
 } else if(name==='go') {
   if(args[0]==='mod'&&args[1]==='download') console.log(JSON.stringify({Path:'example.test/module',Version:'v1.2.3',Sum:${JSON.stringify(fixtureHash)},Dir:path.join(process.env.FIXTURE_ROOT,'tool-module')}));
   else if(args[0]==='env'&&args[1]==='GOROOT') console.log(path.join(process.env.FIXTURE_ROOT,'toolchain'));
@@ -152,7 +147,7 @@ if(name==='osv-scanner') {
   else if(args.join(' ')!=='mod verify') process.exit(3);
 }
 `;
-  for (const name of ["osv-scanner", "cargo-deny", "go"]) {
+  for (const name of ["osv-scanner", "go"]) {
     await put(`bin/${name}`, tool);
     await chmod(path.join(fixtureRoot, "bin", name), 0o700);
   }
@@ -178,7 +173,7 @@ if(name==='osv-scanner') {
   await writeFile(toolLog, "");
   succeeds(invoke("check-dependency-governance.mjs", ["security"]));
   const combinedCalls = (await readFile(toolLog, "utf8")).trim().split("\n").map(JSON.parse);
-  assert(combinedCalls.some(({ name, args }) => name === "cargo-deny" && args[0] === "check"));
+  assert(!combinedCalls.some(({ name }) => name === "cargo-deny"));
   const combinedScans = combinedCalls.filter(({ name, args }) => name === "osv-scanner" && args[0] === "scan");
   assert.equal(combinedScans.length, 9, "combined CI must scan shared inputs once without omitting development tools");
   assert.deepEqual(new Set(combinedScans.filter(({ args }) => args[1] !== "source").map(({ args }) => args[2])), new Set(["pnpm-lock.yaml", "apps/native/go.mod", PYTHON_LOCK_FILES[0]]));
@@ -188,7 +183,6 @@ if(name==='osv-scanner') {
   assert.equal(invoke("check-dependency-governance.mjs", ["security", "--native"], { RUNTIME_OSV_EXIT: "1" }).status, 1);
   assert.equal(invoke("check-dependency-governance.mjs", ["security", "--native"], { RUNTIME_OSV_EXIT: "2" }).status, 1);
   assert.equal(invoke("check-dependency-governance.mjs", ["security", "--native"], { OMIT_RUNTIME_UPSTREAM: "1" }).status, 1);
-  assert.equal(invoke("check-dependency-governance.mjs", ["security"], { CARGO_EXIT: "7" }).status, 7);
 
   succeeds(invoke("generate-sbom.mjs", ["--native"]));
   const sbom = JSON.parse(await readFile(path.join(fixtureRoot, "artifacts/sbom/liberty-native.cdx.json")));
@@ -203,13 +197,9 @@ if(name==='osv-scanner') {
   assert(!sbom.components.some(({ purl }) => purl.startsWith("pkg:cargo/")));
   assert(sbom.components.every(({ properties }) => properties.some(({ name }) => name === "liberty:source-lock")));
   assert(sbom.metadata.properties.some(({ name, value }) => name === "liberty:sbom:scope" && value.includes("Not an installed")));
-  assert.notEqual(invoke("generate-sbom.mjs", []).status, 0);
-  await put("Cargo.lock", 'version = 4\n[[package]]\nname = "rust-demo"\nversion = "1.0.0"\n');
   succeeds(invoke("generate-sbom.mjs", []));
-  const defaultSBOM = JSON.parse(await readFile(path.join(fixtureRoot, "artifacts/sbom/liberty.cdx.json")));
-  assert(defaultSBOM.components.some(({ purl }) => purl === "pkg:cargo/rust-demo@1.0.0"));
-  assert(defaultSBOM.components.some(({ name }) => name === "desktop-only"));
-  assert(defaultSBOM.components.some(({ purl }) => purl === "pkg:pypi/funasr@1.3.9"));
+  const defaultSBOM = JSON.parse(await readFile(path.join(fixtureRoot, "artifacts/sbom/liberty-native.cdx.json")));
+  assert.deepEqual(defaultSBOM.components, sbom.components);
   const sourceSBOMPath = path.join(fixtureRoot, "python/funasr-runner/vendor/source.cdx.json");
   const sourceSBOM = await readFile(sourceSBOMPath);
   await writeFile(sourceSBOMPath, Buffer.concat([sourceSBOM, Buffer.from("\n")]));

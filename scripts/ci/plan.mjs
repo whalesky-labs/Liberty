@@ -5,8 +5,8 @@ import { appendFile, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const fullSuites = Object.freeze(['docs', 'native', 'python', 'frontend', 'rust', 'policy', 'compat', 'race', 'matrix', 'target-arm', 'target-intel', 'target-windows', 'windows-rust', 'windows-release', 'security']);
-export const planVersion = 1;
+export const fullSuites = Object.freeze(['docs', 'native', 'python', 'policy', 'compat', 'race', 'matrix', 'target-arm', 'target-intel', 'target-windows', 'windows-release', 'security']);
+export const planVersion = 2;
 const sha = /^[a-f0-9]{40}$/;
 const allowedPath = value => typeof value === 'string' && value.length > 0 && !/[\x00-\x1f\\]/.test(value) && !value.startsWith('/') && value.split('/').every(part => part && part !== '.' && part !== '..');
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 }).trim();
@@ -39,26 +39,17 @@ export function classifyChanges(files, { forceFull = false, platformFiles = [] }
       else if (/_darwin(?:_test)?\.go$/.test(file)) add('macos-platform', 'matrix', 'target-arm', 'target-intel');
       else if (/\/(?:credentials|system)\//.test(file)) platforms();
       if (platformFiles.includes(file) || /_(?:arm64|amd64|unix|other)(?:_test)?\.go$/.test(file)) platforms();
-      if (/\/runner\//.test(file)) add('runner-consumers', 'python', 'rust');
+      if (/\/runner\//.test(file)) add('runner-consumers', 'python');
       if (/\/contracts\//.test(file)) { full = true; reasons.add('shared-contract'); }
       continue;
     }
-    if (/^apps\/desktop\/src-tauri\//.test(file)) {
-      add('rust-source', 'rust');
-      if (/\/(?:local_db|domain)\/|schema|capabilities|permissions|tauri\.conf|build\.rs/.test(file)) { full = true; reasons.add('production-data-or-permission-boundary'); }
-      if (/windows|Cargo\.toml/.test(file) || platformFiles.includes(file)) add('windows-rust', 'windows-rust');
-      continue;
-    }
-    if (/^apps\/desktop\/(?:src|public)\//.test(file) || /^apps\/desktop\/(?:index\.html|vite\.|tsconfig)/.test(file)) {
-      add('frontend', 'frontend'); continue;
-    }
     if (/^python\/funasr-runner\/tests\//.test(file)) { add('python-tests', 'python'); continue; }
-    if (/^python\/funasr-runner\/[^/]+\.py$/.test(file)) { add('shared-runner', 'python', 'native', 'rust'); continue; }
+    if (/^python\/funasr-runner\/[^/]+\.py$/.test(file)) { add('shared-runner', 'python', 'native'); continue; }
     if (/^packages\/shared-types\/|^packages\/desktop-resources\/(?:database|fixtures)\//.test(file)) {
       full = true; reasons.add('shared-data-contract'); continue;
     }
     if (/^packages\/desktop-resources\/(?:i18n|presentation|pet|images|templates)\//.test(file)) {
-      add('shared-desktop-resources', 'native', 'frontend', 'rust');
+      add('shared-desktop-resources', 'native');
       if (/\/pet\/.*\.json$/.test(file)) add('pet-economy', 'compat');
       continue;
     }
@@ -112,9 +103,8 @@ export async function successfulPushBase({ repository, token, head, branch, requ
 // Mixed-platform files can have neutral names. Inspect both revisions so
 // removing a build constraint cannot silently remove platform validation.
 export function platformSensitiveFiles(files, readVersions) {
-  return files.filter(file => /\.(?:go|rs)$/.test(file)).filter(file => readVersions(file).some(source =>
-    file.endsWith('.go') ? /^\/\/(?:go:build|\s+\+build)[^\n]*(?:darwin|windows|linux|amd64|arm64|unix)\b/m.test(source)
-      : /\b(?:cfg|cfg_attr)!?\s*\([^)]*(?:windows|target_os|target_arch|target_family|unix)\b/s.test(source)));
+  return files.filter(file => file.endsWith('.go')).filter(file => readVersions(file).some(source =>
+    /^\/\/(?:go:build|\s+\+build)[^\n]*(?:darwin|windows|linux|amd64|arm64|unix)\b/m.test(source)));
 }
 
 export function createPlan({ head, base = null, files = [], platformFiles = [], forceFull = false, mode = 'auto', reason }) {

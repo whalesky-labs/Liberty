@@ -6,16 +6,20 @@
 
 ### 中文
 
+- 完成旧 React/Tauri/Rust 客户端退役：删除旧源码、专属依赖、Cargo 工具链、旧构建发布链及 TypeScript 契约产物；Native 成为唯一入口。保留历史迁移、冻结兼容样本和现有 Native 资料身份。Windows 真机验收按本次范围豁免，自动平台检查与安全门禁继续保留，未实测项不标为通过。
+
 - 本地会议统一进入主窗口工作区，默认显示逐字稿，同页完成纪要整理、处理信息查看与集中导出；窄窗口切换内容，保留草稿和来源定位。讲话人支持选择人员管理记录或自定义姓名，可选同步建档，区分单句与整组修改；schema v14 持久化身份快照并检查人员变化冲突。
 
-- 增加旧端退役前的独立源码验收：在仓库外的临时副本中排除旧 GUI、Cargo 和旧端 workflow，重建共享生成物并检查 Native、历史兼容与三目标编译。修复主展示生成器遗漏动画重建/校验的问题；Native 策略检查不再依赖旧端 workflow，完整发布门禁仍保留现有要求。
+- 增加独立源码重建验收：在仓库外的临时副本中排除旧 GUI、Cargo 和旧端 workflow，重建共享生成物并检查 Native、历史兼容与三目标编译。修复主展示生成器遗漏动画重建/校验的问题；Native 策略检查不再依赖旧端 workflow，完整发布门禁仍保留现有要求。
 - 便携升级验收改由旧候选创建自己的数据库，核对升级、快照恢复和旧版重开时的 schema，避免用当前版本预建数据库掩盖真实升级路径。
 
 ### English
 
+- Retired the React/Tauri/Rust client, its dependencies, Cargo toolchain, build/release chain and generated TypeScript contracts. Native is the only entry; historical migrations, frozen compatibility fixtures and existing Native profile identity remain. Windows real-device acceptance is waived for this retirement; automated platform and security gates remain, without treating untested behavior as passed.
+
 - Local meetings now open a transcript-first workspace in the main window, with notes, processing details and export in the same context. Narrow windows switch views while retaining drafts and source navigation. Speakers can use directory records or custom names with optional directory creation, scoped to a segment or voice group; schema v14 persists identity snapshots and detects identity changes.
 
-- Added isolated source acceptance before retiring the old client: an external temporary copy excludes the old GUI, Cargo and desktop workflow, regenerates shared resources, and verifies Native, historical compatibility and all three build targets. Fixed omitted animation generation/validation in the presentation entry point. Native policy checks no longer depend on the desktop workflow; complete release gates retain their existing requirements.
+- Added isolated source regeneration acceptance: an external temporary copy excludes the old GUI, Cargo and desktop workflow, regenerates shared resources, and verifies Native, historical compatibility and all three build targets. Fixed omitted animation generation/validation in the presentation entry point. Native policy checks no longer depend on the desktop workflow; complete release gates retain their existing requirements.
 - Portable upgrade acceptance now lets the previous candidate create its own database and checks schema versions across upgrade, snapshot restore and reopening, instead of pre-seeding the database with the current version.
 
 ## 2.0.0-alpha.4 - 2026-11-28

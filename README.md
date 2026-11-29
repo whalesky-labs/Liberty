@@ -18,11 +18,10 @@ The product is free. Basic meeting workflows require no API key or paid API; AI 
 
 | Implementation | Current role |
 | --- | --- |
-| `apps/native` | Go + MyGo + SQLite candidate; daily development, launch and candidate packaging |
-| `apps/desktop` | Frozen React/Tauri implementation; temporary production release entry and migration reference |
+| `apps/native` | Go + MyGo + SQLite; the only client, launch, build and release entry |
 | Shared resources and Python Runner | Runtime, models, schemas, templates, messages, artwork and transcription protocol |
 
-Native production cutover is incomplete. After the [cutover gates](docs/architecture/release-readiness.md#cutover-and-retirement) pass, the old client and its release chain are removed together. Candidates use an independent profile; importing existing data is an explicit operation.
+The React/Tauri/Rust client and its dedicated release chain are retired. Native is the only development, launch and release entry. Delivery remains a prerelease candidate with an independent profile and explicit import of existing data. Windows real-device acceptance is waived for this retirement; untested behavior remains unverified. See the [delivery boundaries](docs/architecture/release-readiness.md#cutover-and-retirement).
 
 ## Live Transcription and Translation Demo
 
@@ -58,7 +57,7 @@ See [meeting workflows](docs/meeting-workflow.md), [live translation](docs/live-
 
 Download the matching platform from [v2.0.0-alpha.4](https://github.com/whalesky-labs/Liberty/releases/tag/v2.0.0-alpha.4): ad-hoc-signed macOS DMGs and a Windows per-user MSI are available alongside portable candidate archives. Trusted publisher signing and Apple notarization are not provided by this community path. Older releases keep their original assets.
 
-For source development, use pinned `pnpm@10.30.3`, Go `1.27.4` and Rust `1.94.0`:
+For source development, use pinned `pnpm@10.30.3` and Go `1.27.4`:
 
 ```sh
 pnpm install --frozen-lockfile
@@ -99,7 +98,7 @@ The `processingMode` setting selects local or remote processing; entering `backe
 
 Start with the [documentation index](docs/README.md) and [development guide](docs/development.md). Architecture lives in [Native architecture](docs/architecture/native-desktop-architecture.md); [CI/CD rules](docs/architecture/ci-cd.md) define automated gates.
 
-`pnpm native:verify` checks Native and shared Python. `pnpm native:compat` replays frozen compatibility fixtures, and `pnpm native:build:matrix` compiles three targets. Cross-layer changes use `pnpm check`, which also checks the temporary production client. Real dependency scans, device interaction and release verification are separate gates. Documentation-only checks use `pnpm ci:docs`.
+`pnpm native:verify` checks Native and shared Python. `pnpm native:compat` replays frozen compatibility fixtures, and `pnpm native:build:matrix` compiles three targets. Cross-layer changes use `pnpm check`, including Native, CI policy and documentation checks. Real dependency scans, device interaction and release verification are separate gates. Documentation-only checks use `pnpm ci:docs`.
 
 ## Organization
 

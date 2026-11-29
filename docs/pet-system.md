@@ -103,7 +103,7 @@ packages/desktop-resources/pet/catalog.json
 packages/desktop-resources/pet/stages.json
 ```
 
-Go 通过 `pnpm native:pet:generate` 同步到 `internal/domain/pet_generated.go`，图片通过 `native:pet-art:generate` 嵌入。修改来源后需检查两端，不能分别手改两套目录或奖励常量。
+Go 通过 `pnpm native:pet:generate` 同步到 `internal/domain/pet_generated.go`，图片通过 `native:pet-art:generate` 嵌入。修改来源后须重建并校验 Native 生成物，不手改生成目录或重复维护奖励常量。
 
 商品类型：
 
@@ -307,7 +307,7 @@ Go 通过 `scripts/generate-native-pet-art.mjs` 和 `scripts/generate-native-wor
 
 ## 验收命令
 
-按实际修改范围执行；两端共用规则或数据变化同时检查两端：
+按实际修改范围执行；共享规则或数据变化同时检查生成物与历史兼容：
 
 ```bash
 pnpm native:check

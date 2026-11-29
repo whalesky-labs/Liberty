@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -11,14 +12,15 @@ test('actual workflows match reviewed generated event and gate policy', async ()
   await checkWorkflows();
   for (const [name, definition] of Object.entries(workflows)) assert.deepEqual(assertWorkflow(name, renderYaml(definition)), definition);
 });
-test('Native policy is independent of the temporary desktop entry while the full gate still requires it', async context => {
+test('Native is the only workflow policy and retired entries cannot return', async context => {
   const directory = await mkdtemp(path.join(os.tmpdir(), 'native-workflow-isolation-'));
   context.after(() => rm(directory, { recursive: true, force: true }));
   for (const [name, definition] of Object.entries(workflows)) await writeFile(path.join(directory, name), renderYaml(definition));
   await checkNativeWorkflows(directory);
-  await assert.rejects(checkWorkflows(directory), { code: 'ENOENT' });
+  await checkWorkflows(directory);
   await writeFile(path.join(directory, 'build-desktop.yml'), 'on:\n  schedule: []\n');
-  await assert.rejects(checkWorkflows(directory), /Scheduled or privileged/);
+  await assert.rejects(checkWorkflows(directory), /Unreviewed workflow/);
+  await rm(path.join(directory, 'build-desktop.yml'));
   await writeFile(path.join(directory, 'unknown.yml'), 'on: push\n');
   await assert.rejects(checkNativeWorkflows(directory), /Unreviewed workflow/);
   await rm(path.join(directory, 'unknown.yml'));
@@ -60,20 +62,12 @@ test('complete gate retains all suites, target vault execution and shared scanne
   for (const target of ['target-arm', 'target-intel', 'target-windows']) assert.ok(suiteCommands[target].some(args => args.includes('credentials_acceptance')));
   const scanner = await readFile(new URL('../check-dependency-governance.mjs', import.meta.url), 'utf8');
   assert.match(scanner, /const locks = \[\.\.\.OSV_LOCK_FILES\.filter\([^\n]+PYTHON_LOCK_FILES\[0\]\]/);
-  assert.ok(suiteCommands.security.some(args => args.includes('--native')));
+  assert.equal(suiteCommands.security.filter(args => args.includes('scripts/generate-sbom.mjs')).length, 1);
+  assert.ok(!JSON.stringify(suiteCommands).includes('cargo'));
 });
 test('security-only manual result cannot satisfy the required code gate', () => {
   assert.match(workflows['quality.yml'].jobs.gate.name, /security-gate/);
   assert.match(workflows['quality.yml'].jobs.gate.name, /inputs.mode == 'security'/);
-});
-test('signed/public release entry requires complete validation and remains uncancellable', async () => {
-  const source = await readFile(new URL('../../.github/workflows/build-desktop.yml', import.meta.url), 'utf8');
-  assert.match(source, /quality:\s*\n\s+name: Quality Gate\s*\n\s+uses: \.\/\.github\/workflows\/ci-full.yml/);
-  assert.match(source, /cancel-in-progress: false/);
-  assert.match(source, /if: needs.prepare.outputs.should_publish == 'true'/);
-  assert.doesNotMatch(source, /^\s*(schedule|pull_request_target):/m);
-  assert.match(source, /tags:\s*\n\s+- "v1\.\*"\s*\n\s+- "!v\*-\*"\s*\n\s+- "!v\*\\\\\+\*"/);
-  assert.match(source, /--legacy-publication/);
 });
 test('Native publication validates authorized source and preserves inputs before granting bot writes', () => {
   const release = workflows['release-native.yml'];
@@ -136,4 +130,43 @@ const mutations = [
 for (const [name, label, change] of mutations) test(`rejects ${label}`, () => {
   const value = structuredClone(workflows[name]); change(value);
   assert.throws(() => assertWorkflow(name, renderYaml(value)));
+});
+
+test('a pre-retirement trusted planner forces complete Native validation', () => {
+  const bootstrap = workflows['quality.yml'].jobs.plan.steps.at(-1).run;
+  assert.match(bootstrap, /planVersion === 2/);
+  assert.match(bootstrap, /trusted-planner-version-change/);
+  assert.ok(!fullSuites.some(suite => ['rust', 'frontend', 'windows-rust'].includes(suite)));
+});
+
+for (const version of [1, 2, 999]) test(`trusted planner protocol ${version} executes or selects complete current validation`, async context => {
+  const directory = await realpath(await mkdtemp(path.join(os.tmpdir(), 'native-ci-bootstrap-')));
+  context.after(() => rm(directory, { recursive: true, force: true }));
+  const git = (...args) => execFileSync('git', args, { cwd: directory, encoding: 'utf8' }).trim();
+  git('init', '--quiet');
+  await mkdir(path.join(directory, 'scripts/ci'), { recursive: true });
+  await writeFile(path.join(directory, 'scripts/ci/plan.mjs'), `
+import { appendFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+export const planVersion = ${version};
+if (process.argv[1] === fileURLToPath(import.meta.url)) appendFileSync(process.env.GITHUB_OUTPUT, 'trusted=current\\n');
+`);
+  git('add', '.');
+  git('-c', 'user.name=Synthetic CI', '-c', 'user.email=ci@example.invalid', '-c', 'commit.gpgsign=false', 'commit', '-qm', 'Synthetic planner');
+  const head = git('rev-parse', 'HEAD');
+  const output = path.join(directory, 'output');
+  const result = spawnSync('bash', ['-euo', 'pipefail', '-c', workflows['quality.yml'].jobs.plan.steps.at(-1).run], {
+    cwd: directory, encoding: 'utf8', env: { ...process.env, TRUSTED_BASE: head, RUNNER_TEMP: directory, GITHUB_SHA: head, GITHUB_OUTPUT: output },
+  });
+  assert.equal(result.status, 0, result.stderr);
+  const contents = await readFile(output, 'utf8');
+  if (version === 2) assert.equal(contents, 'trusted=current\n');
+  else {
+    const plan = JSON.parse(contents.split('\n')[0].slice('plan='.length));
+    assert.equal(plan.full, true);
+    assert.equal(plan.format, 2);
+    assert.equal(plan.head, head);
+    assert.deepEqual(plan.suites, fullSuites);
+    assert.deepEqual(plan.reasons, ['trusted-planner-version-change']);
+  }
 });

@@ -10,10 +10,6 @@ async function fixture(context, version) {
   context.after(() => rm(directory, { recursive: true, force: true }));
   const files = {
     'package.json': JSON.stringify({ version, packageManager: 'pnpm@10.30.3' }),
-    'apps/desktop/package.json': JSON.stringify({ version }),
-    'apps/desktop/src-tauri/tauri.conf.json': JSON.stringify({ version }),
-    'apps/desktop/src-tauri/Cargo.toml': `version = "${version}"\n`,
-    'Cargo.lock': `[[package]]\nname = "liberty"\nversion = "${version}"\n`,
     'apps/native/internal/host/profile.go': `package host\nconst Version = "${version}"\n`,
     'CHANGELOG.md': `## ${version} - 2026-11-24\n\n### 中文\n原生候选。\n\n### English\nNative candidate.\n`,
   };
@@ -34,10 +30,8 @@ test('Native alpha metadata and changelog retain the exact prerelease identity',
   assert.notEqual(run('--tag', 'v2.0.0-alpha.1').status, 0);
 });
 
-for (const version of ['1.1.24', '1.2.0-alpha.1', '1.2.0+build.1', '2.0.0-alpha.1', '2.0.0']) {
-  test(`legacy publication version boundary: ${version}`, async context => {
-    const { run } = await fixture(context, version);
-    const result = run('--legacy-publication', '--tag', `v${version}`);
-    assert.equal(result.status, version === '1.1.24' ? 0 : 1, result.stderr);
-  });
-}
+test('retired publication flags are rejected and Native metadata works without old sources', async context => {
+  const { run } = await fixture(context, '2.0.0-alpha.4');
+  assert.equal(run('--print-version').stdout, '2.0.0-alpha.4');
+  assert.notEqual(run('--legacy-publication').status, 0);
+});

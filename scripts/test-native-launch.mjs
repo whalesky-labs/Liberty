@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtemp, mkdir, readFile, realpath, rm, symlink, unlink, utimes, writeFile } from "node:fs/promises";
+import { lstat, mkdtemp, mkdir, readFile, realpath, rm, symlink, unlink, utimes, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
@@ -39,10 +39,18 @@ test("uses Native for startup without old-client compatibility aliases", async (
   assert.equal(packageJSON.scripts["desktop:dev:web"], undefined);
   assert.equal(packageJSON.scripts["desktop:tauri"], undefined);
   for (const [name, command] of Object.entries(packageJSON.scripts)) {
-    assert.doesNotMatch(name, /^desktop:compat:/, `${name} retains a compatibility alias`);
+    assert.doesNotMatch(name, /^(?:desktop|legacy|rust|contracts):/, `${name} retains a retired entry`);
     assert.doesNotMatch(command, /--dir apps\/desktop (?:dev|dev:web|tauri)(?:\s|$)/, `${name} launches the old UI`);
   }
   assert.doesNotMatch(nativeLauncher, /apps\/desktop|run-tauri\.mjs|tauri dev/);
+});
+
+test("retired client sources, release workflow and dependencies stay absent", async () => {
+  for (const retired of ["apps/desktop", "Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "deny.toml", ".github/workflows/build-desktop.yml", "scripts/run-tauri.mjs", "packages/shared-types/src"]) {
+    await assert.rejects(lstat(path.join(root, retired)), { code: "ENOENT" }, `Retired client input returned: ${retired}`);
+  }
+  const lock = await readFile(path.join(root, "pnpm-lock.yaml"), "utf8");
+  assert.doesNotMatch(lock, /apps\/desktop:|@tauri-apps\/|react-dom@|(?:^|\n)  react@|json-schema-to-typescript@/);
 });
 
 function resolveRootScript(scripts, entrypoint, visited = new Set()) {

@@ -1,7 +1,5 @@
 import { readFile } from "node:fs/promises";
 
-export const CARGO_DENY_SECURITY_CHECKS = Object.freeze(["advisories", "bans", "sources"]);
-
 export const OSV_LOCK_FILES = Object.freeze([
   "pnpm-lock.yaml",
   "apps/native/go.mod",
@@ -18,12 +16,11 @@ export const PYTHON_LOCK_FILES = Object.freeze([
 ]);
 
 export function dependencyGovernanceOptions(args) {
-  const native = args.includes("--native");
   const modes = args.filter((argument) => argument !== "--native");
   if (args.filter((argument) => argument === "--native").length > 1 || modes.length > 1 || (modes.length && !["locks", "licenses", "security"].includes(modes[0]))) {
     throw new Error("Expected [locks|licenses|security] [--native]");
   }
-  return { mode: modes[0] ?? "security", native };
+  return { mode: modes[0] ?? "security" };
 }
 
 // Read the pnpm v9 importer/snapshot subset used by the root build tools.

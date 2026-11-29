@@ -7,15 +7,15 @@ import { loadRuntimeInputManifest, readProductionRuntimeScanInputs } from "./lib
 import { translationComponents } from "./lib/live-translation-inputs.mjs";
 
 const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-let native = false;
+let nativeFlag = false;
 let outputPath;
 const args = process.argv.slice(2);
 for (let index = 0; index < args.length; index++) {
-  if (args[index] === "--native" && !native) native = true;
+  if (args[index] === "--native" && !nativeFlag) nativeFlag = true;
   else if (args[index] === "--output" && !outputPath && args[index + 1] && !args[index + 1].startsWith("--")) outputPath = path.resolve(process.cwd(), args[++index]);
   else throw new Error("Expected [--native] [--output <file>]");
 }
-outputPath ??= path.join(repositoryRoot, `artifacts/sbom/${native ? "liberty-native" : "liberty"}.cdx.json`);
+outputPath ??= path.join(repositoryRoot, "artifacts/sbom/liberty-native.cdx.json");
 
 const components = new Map();
 const rootPackage = JSON.parse(await readFile(path.join(repositoryRoot, "package.json"), "utf8"));
@@ -25,11 +25,9 @@ const add = (ecosystem, name, version, source, role) => {
   const type = ecosystem;
   const key = `${type}:${name}@${version}`;
   const existing = components.get(key);
-  const properties = native ? [...(existing?.properties ?? [])] : undefined;
-  if (native) {
-    for (const [name, value] of [["liberty:source-lock", source], ["liberty:dependency-role", role]]) {
-      if (!properties.some((property) => property.name === name && property.value === value)) properties.push({ name, value });
-    }
+  const properties = [...(existing?.properties ?? [])];
+  for (const [name, value] of [["liberty:source-lock", source], ["liberty:dependency-role", role]]) {
+    if (!properties.some((property) => property.name === name && property.value === value)) properties.push({ name, value });
   }
   components.set(key, {
     type: "library",
@@ -37,37 +35,22 @@ const add = (ecosystem, name, version, source, role) => {
     version,
     purl: `pkg:${type}/${encodePurlName(type, name)}@${encodeURIComponent(version)}`,
     "bom-ref": `pkg:${type}/${encodePurlName(type, name)}@${encodeURIComponent(version)}`,
-    ...(native ? { properties } : {}),
+    properties,
   });
 };
 
-if (!native) {
-  const cargoLock = await readFile(path.join(repositoryRoot, "Cargo.lock"), "utf8");
-  for (const block of cargoLock.split("[[package]]").slice(1)) {
-    add("cargo", block.match(/\nname = "([^"]+)"/)?.[1], block.match(/\nversion = "([^"]+)"/)?.[1]);
-  }
-}
-
 const goModule = await readFile(path.join(repositoryRoot, "apps/native/go.mod"), "utf8");
-if (native) assertGoLockHasIntegrity(goModule, await readFile(path.join(repositoryRoot, "apps/native/go.sum"), "utf8"));
+assertGoLockHasIntegrity(goModule, await readFile(path.join(repositoryRoot, "apps/native/go.sum"), "utf8"));
 for (const { name, version } of parseGoModules(goModule)) add("golang", name, version, "apps/native/go.mod", "native-runtime");
 
 const pnpmLock = await readFile(path.join(repositoryRoot, "pnpm-lock.yaml"), "utf8");
-if (native) {
-  assertNodeLockHasIntegrity(pnpmLock);
-  for (const { name, version } of nativeNodeDependencies(pnpmLock, rootPackage)) add("npm", name, version, "pnpm-lock.yaml", "root-build-tools");
-} else {
-  for (const match of pnpmLock.matchAll(/^  (?:'([^']+)'|([^:\s]+)):\n    resolution:/gm)) {
-    const key = match[1] ?? match[2];
-    const separator = key.lastIndexOf("@");
-    if (separator > 0) add("npm", key.slice(0, separator), key.slice(separator + 1));
-  }
-}
+assertNodeLockHasIntegrity(pnpmLock);
+for (const { name, version } of nativeNodeDependencies(pnpmLock, rootPackage)) add("npm", name, version, "pnpm-lock.yaml", "root-build-tools");
 
-const pythonLocks = native ? PYTHON_LOCK_FILES : PYTHON_LOCK_FILES.slice(1);
+const pythonLocks = PYTHON_LOCK_FILES;
 for (const lock of pythonLocks) {
   const content = await readFile(path.join(repositoryRoot, lock), "utf8");
-  if (native) assertPythonLockHasHashes(content, lock);
+  assertPythonLockHasHashes(content, lock);
   for (const match of content.matchAll(/^([A-Za-z0-9_.-]+)==([^\s\\]+)/gm)) {
     add("pypi", match[1], match[2], lock, lock === PYTHON_LOCK_FILES[0] ? "python-dev-tools" : "production-python-runtime");
   }
@@ -103,14 +86,14 @@ const document = {
     tools: [{ vendor: "Liberty", name: "scripts/generate-sbom.mjs", version: "1" }],
     component: {
       type: "application",
-      name: native ? "Liberty Native" : "Liberty",
+      name: "Liberty Native",
       version: rootPackage.version,
-      purl: `pkg:generic/${native ? "liberty-native" : "liberty"}@${encodeURIComponent(rootPackage.version)}`,
+      purl: `pkg:generic/liberty-native@${encodeURIComponent(rootPackage.version)}`,
     },
     properties: [
       { name: "liberty:sbom:node-version", value: process.version },
-      { name: "liberty:sbom:source-locks", value: native ? ["pnpm-lock.yaml", "apps/native/go.mod", "apps/native/go.sum", ...pythonLocks, sourceSBOMPath].join(",") : `Cargo.lock,pnpm-lock.yaml,requirements-lock-*,apps/native/go.mod,apps/native/go.sum,${sourceSBOMPath}` },
-      ...(native ? [{ name: "liberty:sbom:scope", value: "Lock inventory: Native Go modules, production Python dependencies across three runtime targets including the local FunASR wheel and its authenticated upstream identity, optional CTranslate2 wheels, Python development tools, and transitive root pnpm build tools. Excludes other pnpm importers, Rust, candidate runtime inputs, interpreter/toolchain binaries, FFmpeg, native libraries embedded in Python wheels and model assets. Not an installed or packaged inventory." }] : []),
+      { name: "liberty:sbom:source-locks", value: ["pnpm-lock.yaml", "apps/native/go.mod", "apps/native/go.sum", ...pythonLocks, sourceSBOMPath].join(",") },
+      { name: "liberty:sbom:scope", value: "Lock inventory: Native Go modules, production Python dependencies across three runtime targets including the local FunASR wheel and its authenticated upstream identity, optional CTranslate2 wheels, Python development tools, and transitive root pnpm build tools. Excludes other pnpm importers, Rust, candidate runtime inputs, interpreter/toolchain binaries, FFmpeg, native libraries embedded in Python wheels and model assets. Not an installed or packaged inventory." },
     ],
   },
   components: [...components.values()].sort((left, right) => left.purl.localeCompare(right.purl)),

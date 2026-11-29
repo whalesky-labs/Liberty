@@ -13,18 +13,15 @@ export const suiteCommands = Object.freeze({
   version: [node('scripts/check-version-consistency.mjs')],
   native: [pnpm('native:check'), node('scripts/check-native-security-baseline.mjs')],
   python: [pnpm('python:bootstrap'), pnpm('python:lint'), pnpm('python:test')],
-  frontend: [pnpm('contracts:check'), pnpm('desktop:typecheck'), pnpm('desktop:test'), pnpm('desktop:build:web')],
-  rust: [['cargo', 'fmt', '--all', '--', '--check'], ['cargo', 'test', '--workspace', '--locked'], ['cargo', 'clippy', '--workspace', '--all-targets', '--locked', '--', '-D', 'warnings']],
-  policy: [pnpm('ci:check'), pnpm('native:policy:check'), pnpm('release:check'), node('scripts/check-release-policy.mjs'), node('scripts/test-release-checks.mjs')],
+  policy: [pnpm('ci:check'), pnpm('native:policy:check')],
   compat: [pnpm('native:compat')],
   race: [go('test', '-race', '-count=1', '-timeout=30m', './...')],
   matrix: [pnpm('native:build:matrix')],
   'target-arm': [go('test', '-count=1', '-timeout=30m', './...'), go('test', '-count=1', '-tags', 'credentials_acceptance', './internal/infrastructure/credentials')],
   'target-intel': [go('test', '-count=1', '-timeout=30m', './...'), go('test', '-count=1', '-tags', 'credentials_acceptance', './internal/infrastructure/credentials')],
   'target-windows': [go('test', '-count=1', '-timeout=30m', './...'), go('test', '-count=1', '-tags', 'credentials_acceptance', './internal/infrastructure/credentials')],
-  'windows-rust': [['cargo', 'check', '--workspace', '--all-targets', '--locked', '--target', 'x86_64-pc-windows-msvc']],
   'windows-release': [node('scripts/test-windows-release-checks.mjs')],
-  security: [node('scripts/test-dependency-governance.mjs'), node('scripts/check-dependency-governance.mjs', 'locks'), node('scripts/check-dependency-governance.mjs', 'licenses'), node('scripts/check-dependency-governance.mjs', 'security'), node('scripts/generate-sbom.mjs'), node('scripts/generate-sbom.mjs', '--native')],
+  security: [node('scripts/test-dependency-governance.mjs'), node('scripts/check-dependency-governance.mjs', 'locks'), node('scripts/check-dependency-governance.mjs', 'licenses'), node('scripts/check-dependency-governance.mjs', 'security'), node('scripts/generate-sbom.mjs')],
 });
 
 export function suiteEnvironment(suite, environment = process.env, platform = process.platform, arch = process.arch) {

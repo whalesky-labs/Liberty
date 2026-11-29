@@ -55,11 +55,21 @@ jobs:
           GH_TOKEN: "${{ github.token }}"
         run: |
           if [[ "$TRUSTED_BASE" =~ ^[a-f0-9]{40}$ ]] && git show "$TRUSTED_BASE:scripts/ci/plan.mjs" > "$RUNNER_TEMP/liberty-ci-plan.mjs"; then
-            node "$RUNNER_TEMP/liberty-ci-plan.mjs"
+            if node --input-type=module -e 'const { planVersion } = await import(process.argv[1]); process.exit(planVersion === 2 ? 0 : 1)' "file://$RUNNER_TEMP/liberty-ci-plan.mjs"; then
+              node "$RUNNER_TEMP/liberty-ci-plan.mjs"
+            else
+              # A planner from before client retirement must select the entire new gate.
+              node --input-type=module <<'JS'
+          import { appendFileSync } from 'node:fs';
+          const plan = { format: 2, head: process.env.GITHUB_SHA, base: null, mode: 'full', full: true, suites: ["docs","native","python","policy","compat","race","matrix","target-arm","target-intel","target-windows","windows-release","security"], reasons: ['trusted-planner-version-change'], changedFiles: 0 };
+          appendFileSync(process.env.GITHUB_OUTPUT, 'plan=' + JSON.stringify(plan) + '\nfull=true\nmatrix={"suite":["docs"]}\n');
+          console.log(JSON.stringify(plan, null, 2));
+          JS
+            fi
           else
             node --input-type=module <<'JS'
           import { appendFileSync } from 'node:fs';
-          const plan = { format: 1, head: process.env.GITHUB_SHA, base: null, mode: 'full', full: true, suites: ["docs","native","python","frontend","rust","policy","compat","race","matrix","target-arm","target-intel","target-windows","windows-rust","windows-release","security"], reasons: ['trusted-planner-unavailable'], changedFiles: 0 };
+          const plan = { format: 2, head: process.env.GITHUB_SHA, base: null, mode: 'full', full: true, suites: ["docs","native","python","policy","compat","race","matrix","target-arm","target-intel","target-windows","windows-release","security"], reasons: ['trusted-planner-unavailable'], changedFiles: 0 };
           appendFileSync(process.env.GITHUB_OUTPUT, 'plan=' + JSON.stringify(plan) + '\nfull=true\nmatrix={"suite":["docs"]}\n');
           console.log(JSON.stringify(plan, null, 2));
           JS

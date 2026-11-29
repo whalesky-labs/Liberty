@@ -1,6 +1,6 @@
 # Liberty 原生候选客户端
 
-文档核对：2026-11-28（当前源码与脚本，不表示重跑实机验收）。`apps/native` 使用 Go + MyGo，是日常开发、验证和启动入口；**正式生产发布入口暂时仍为 `apps/desktop`**。旧 React/Tauri 仅作为 Native 验收期间冻结的临时生产入口与迁移对照；Native 完整验收与生产切换完成后，旧端及其发布链必须在同一退役变更中删除，不作长期兼容维护。候选包使用独立资料身份。新端开发见[开发指南](../../docs/development.md)，模块职责和数据契约见[原生架构](../../docs/architecture/native-desktop-architecture.md)。
+文档核对：2026-11-29（当前源码与脚本，不表示重跑实机验收）。`apps/native` 使用 Go + MyGo，是唯一开发、验证、启动与发行入口；旧 React/Tauri/Rust 客户端及专属发布链已删除。现有预发行候选继续使用独立资料身份，退役不自动接管旧资料或宣称生产验收完成。Windows 真机验收按本次要求豁免，自动检查保留。开发见[开发指南](../../docs/development.md)，模块职责和数据契约见[原生架构](../../docs/architecture/native-desktop-architecture.md)。
 
 ## 启动与验证入口
 
@@ -11,7 +11,7 @@ pnpm native:check
 pnpm native:launch
 ```
 
-完整本地质量入口为 `pnpm native:verify`，包括 Go/生成物、Python 和原生发布策略，不调用 React/Tauri 或 Rust。PR/main CI 按改动范围选择检查；手动 `build-native.yml` 在共同完整门禁通过后打包所选目标并核验归档，门禁在旧端退役前仍包含临时生产端检查及真实供应链扫描。普通提交不打候选包，没有定时任务。命令与边界见[开发指南](../../docs/development.md)和 [CI/CD 规则](../../docs/architecture/ci-cd.md)。
+完整本地质量入口为 `pnpm native:verify`，包括 Go/生成物、Python 和原生发布策略，不调用 React/Tauri 或 Rust。PR/main CI 按改动范围选择检查；手动 `build-native.yml` 在共同完整门禁通过后打包所选目标并核验归档，门禁包含 Native、兼容、race、平台自动检查及真实供应链扫描。普通提交不打候选包，没有定时任务。命令与边界见[开发指南](../../docs/development.md)和 [CI/CD 规则](../../docs/architecture/ci-cd.md)。
 
 `native:launch` 校验候选包清单、文件大小与 SHA-256 后，选择当前平台 SemVer 最高的候选；同版本按包目录修改时间选择。它只启动已打包文件，不编译当前源码，也不会通过通用应用名解析旧 Tauri 客户端。检测到原生进程的可执行文件路径与所选候选不同时，启动器拒绝启动并要求先从界面正常退出；不会强杀或主动结束任何运行进程。尚无候选包时先运行：
 
@@ -21,7 +21,7 @@ pnpm native:package
 
 `native:package` 输出本机候选包的确切路径。macOS 启动器通过 `open <确切 .app 路径>` 启动或激活同构建实例；Windows 核实已有可执行文件、进程身份与唯一主窗口后，恢复窗口并核对前台状态。激活失败会返回错误，不重复启动。Windows 分支有启动器协议测试覆盖，真实窗口激活仍需 Windows 验收。构建后先正常退出当前候选，再启动新包才能加载修改；已有窗口不会自动更新。
 
-候选打包支持 `--target darwin-arm64`、`darwin-x64`、`windows-x64`；macOS 输出未签名/未公证应用，Windows 输出便携包。`native:package` 只核对根 `package.json` 与 `apps/native/internal/host/profile.go` 的 Native 版本，以及候选/生产资料身份；生产 Release 的版本一致性仍由发布检查单独核对旧生产来源。候选打包核验所选目标与归档；三目标编译及测试包交叉编译由 `native:build:matrix` 覆盖。编译、归档检查均不等于目标平台执行或安装器验收。
+候选打包支持 `--target darwin-arm64`、`darwin-x64`、`windows-x64`；macOS 输出未签名/未公证应用，Windows 输出便携包。`native:package` 只核对根 `package.json` 与 `apps/native/internal/host/profile.go` 的 Native 版本，以及候选/生产资料身份；统一版本检查与发行入口使用相同的两个版本来源。候选打包核验所选目标与归档；三目标编译及测试包交叉编译由 `native:build:matrix` 覆盖。编译、归档检查均不等于目标平台执行或安装器验收。
 
 合成数据预览：
 
@@ -36,7 +36,7 @@ pnpm native:preview --writable --theme light
 
 ## GitHub 安装与更新
 
-待发行安装包使用与便携候选相同的隔离资料身份，不自动切换生产资料或删除旧客户端。已公开 alpha.1–alpha.3 仍以对应 Release 的实际资产为准；修改打包脚本不会重发或覆盖历史资产。
+待发行安装包使用与便携候选相同的隔离资料身份，不自动切换旧资料或卸载用户已安装的历史客户端。已公开 alpha.1–alpha.3 仍以对应 Release 的实际资产为准；修改打包脚本不会重发或覆盖历史资产。
 
 - macOS Apple Silicon / Intel：下载对应架构的 `.dmg`，打开后将 `Liberty Native Candidate.app` 拖入 Applications。应用使用免费的 ad-hoc 临时签名，未经过 Developer ID 签名与 Apple 公证，首次启动可能出现系统安全提示。
 - Windows x64：下载 `.msi` 并安装到当前用户；没有可信发布者证书，不宣称消除 Windows 安全提示。卸载保留会议、模型、凭据和资料目录。

@@ -393,10 +393,10 @@ func (v *LiveView) history(c *ui.Context) {
 			separator(c)
 			ui.Row(c).FillWidth().Padding(6, 10, 6, 18).AlignItems(ui.Center).Children(func() {
 				ui.Text(c, fmt.Sprintf(v.text("第 %d 页", "Page %d"), 1+s.HistoryOffset/pageSize)).Grow(1).FontSize(12).TextColor(c.Theme().TextMuted)
-				if runtimeIconButton(c, "back", v.text("上一页", "Previous"), s.Busy || s.HistoryOffset == 0).Clicked() {
+				if iconButton(c, "back", v.text("上一页", "Previous"), s.Busy || s.HistoryOffset == 0).Clicked() {
 					s.RefreshHistory(max(0, s.HistoryOffset-pageSize))
 				}
-				if runtimeIconButton(c, "forward", v.text("下一页", "Next"), s.Busy || len(s.History) < pageSize).Clicked() {
+				if iconButton(c, "forward", v.text("下一页", "Next"), s.Busy || len(s.History) < pageSize).Clicked() {
 					s.RefreshHistory(s.HistoryOffset + pageSize)
 				}
 			})

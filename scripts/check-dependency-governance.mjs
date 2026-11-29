@@ -5,7 +5,6 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { loadRuntimeInputManifest, readProductionRuntimeScanInputs } from "./lib/native-runtime-inputs.mjs";
 import {
-  CARGO_DENY_SECURITY_CHECKS,
   OSV_EXCEPTION_CONFIG,
   OSV_LOCK_FILES,
   PYTHON_LOCK_FILES,
@@ -19,7 +18,7 @@ import {
 
 const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const policy = await readPolicy(path.join(repositoryRoot, "config/dependency-governance.json"));
-const { mode, native } = dependencyGovernanceOptions(process.argv.slice(2));
+const { mode } = dependencyGovernanceOptions(process.argv.slice(2));
 
 assertNodeLockHasIntegrity(await readFile(path.join(repositoryRoot, "pnpm-lock.yaml"), "utf8"));
 assertGoLockHasIntegrity(
@@ -43,7 +42,7 @@ if (mode === "locks") {
 
 if (mode === "licenses") await import("./collect-native-licenses.mjs");
 
-const requiredCommands = [...(native ? [] : ["cargo-deny"]), ...(mode === "security" ? ["osv-scanner"] : [])];
+const requiredCommands = mode === "security" ? ["osv-scanner"] : [];
 for (const command of requiredCommands) {
   const lookup = spawnSync("sh", ["-c", `command -v ${command}`], { encoding: "utf8" });
   if (lookup.status !== 0) {
@@ -52,17 +51,7 @@ for (const command of requiredCommands) {
   }
 }
 
-if (!native) assertToolVersion("cargo-deny", policy.tools.cargoDeny);
 if (mode === "security") assertToolVersion("osv-scanner", policy.tools.osvScanner);
-
-if (!native) {
-  const cargoDenyChecks = mode === "licenses" ? ["licenses"] : CARGO_DENY_SECURITY_CHECKS;
-  const cargoDeny = spawnSync("cargo-deny", ["check", ...cargoDenyChecks], {
-    cwd: repositoryRoot,
-    stdio: "inherit",
-  });
-  if (cargoDeny.status !== 0) process.exit(cargoDeny.status ?? 1);
-}
 
 if (mode === "security") {
   // Local vendor versions are not published on PyPI. Scan the production locks
@@ -85,7 +74,7 @@ if (mode === "security") {
   if (runtime.status !== 0) process.exit(runtime.status ?? 1);
 }
 
-console.log(`${native ? "Native " : ""}${mode} dependency governance passed.`);
+console.log(`Native ${mode} dependency governance passed.`);
 
 function assertToolVersion(command, expectedVersion) {
   const result = spawnSync(command, ["--version"], { encoding: "utf8" });

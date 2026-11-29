@@ -111,8 +111,9 @@ export async function checkNativeSourceIsolation() {
   const env = isolationEnvironment();
   const git = (...args) => execFileSync('git', args, { cwd: root, env, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
   const sourceCommit = git('rev-parse', 'HEAD').trim();
-  const tracked = git('ls-files', '-z').split('\0').filter(Boolean);
-  const files = [...new Set([...tracked, ...harnessFiles])];
+  const tracked = git('ls-files', '--cached', '--deduplicate', '-z').split('\0').filter(Boolean);
+  const deleted = new Set(git('ls-files', '--deleted', '-z').split('\0').filter(Boolean));
+  const files = [...new Set([...tracked.filter(name => !deleted.has(name)), ...harnessFiles])];
   const worktreeChanges = git('status', '--porcelain=v1', '--untracked-files=all', '--', ...trees, ...rootFiles).trim().length > 0;
   const parent = path.join(root, 'target/native');
   await mkdir(parent, { recursive: true });

@@ -239,7 +239,7 @@ func (v *RuntimeView) component(c *ui.Context, s domain.RuntimeComponent, source
 			ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
 				if s.Component != "model" {
 					label := name + " · " + v.msg("runtimeResourceConfigure")
-					if runtimeIconButton(c, "accent", label, busy || unsupported).Expanded(v.expandedComponent == s.Component).Clicked() {
+					if iconButton(c, "accent", label, busy || unsupported).Expanded(v.expandedComponent == s.Component).Clicked() {
 						if v.expandedComponent == s.Component {
 							v.expandedComponent = ""
 						} else {
@@ -261,7 +261,7 @@ func (v *RuntimeView) component(c *ui.Context, s domain.RuntimeComponent, source
 						label = "runtimeResourceDetectAgain"
 					}
 				}
-				if runtimeIconButton(c, icon, name+" · "+v.msg(label), busy || unsupported || (s.SourceName() == "managed" && source == "")).Clicked() {
+				if iconButton(c, icon, name+" · "+v.msg(label), busy || unsupported || (s.SourceName() == "managed" && source == "")).Clicked() {
 					if s.SourceName() == "system" {
 						v.Client.Detect(s.Component)
 					} else {
@@ -297,11 +297,6 @@ func (v *RuntimeView) component(c *ui.Context, s domain.RuntimeComponent, source
 			})
 		}
 	})
-}
-
-func runtimeIconButton(c *ui.Context, icon, label string, disabled bool) ui.Element {
-	button := ui.Button(c, "").Size(36, 36).Radius(6).Justify(ui.Center).AlignItems(ui.Center).Label(label).Tooltip(label).Disabled(disabled)
-	return button.Children(func() { ui.Icon(c, presentation.Icon(icon)).Size(16, 16).TextColor(c.Theme().TextMuted) })
 }
 
 func (v *RuntimeView) installLogs(c *ui.Context, panel domain.RuntimePanel) {

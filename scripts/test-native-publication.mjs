@@ -7,7 +7,7 @@ import test from 'node:test';
 import { gzipSync } from 'node:zlib';
 import { candidateIdentity, candidateName, candidatePlist, fileDigest, nativeTargets } from './lib/native-package.mjs';
 import { assembleRelease, assertCandidateRun, assertFreshSourceValidation, assertMainPublication, assertPrereleaseVersion, assertRecoveryRun, assertWorkflowArtifacts, checksums, describe, jsonBytes, latestAttemptJobs, positiveId, publishRelease, recoveryBundleNames, releaseAssetNames, releaseMarkers, releaseNotes, releaseTargets, resolveTag, restoreReleaseBackup, verifyReleaseBundle } from './lib/native-release.mjs';
-import { extractWorkflowZip, GitHubReleaseClient } from './publish-native-release.mjs';
+import { candidateArtifactFiles, extractWorkflowZip, GitHubReleaseClient } from './publish-native-release.mjs';
 import { fullSuites } from './ci/plan.mjs';
 import { installerManifest, installerName } from './lib/native-installers.mjs';
 import { windowsExecutableFixture, windowsIconFixture } from './test-fixtures/native-windows.mjs';
@@ -590,4 +590,21 @@ test('workflow ZIP extraction verifies exact entries and rejects traversal, link
   for (const name of ['../outside', 'dir/file', 'C:file']) await assert.rejects(extractWorkflowZip(await zipFixture(context, [name]), [name]));
   await assert.rejects(extractWorkflowZip(await zipFixture(context, ['same', 'same']), ['same']));
   await assert.rejects(extractWorkflowZip(await zipFixture(context, ['link'], true), ['link']));
+});
+
+test('publication consumes the Native-only supply-chain archive and rejects retired or incomplete inputs', async context => {
+  const expected = candidateArtifactFiles(version, null);
+  assert.deepEqual(expected, ['liberty-native.cdx.json', 'native-go-NOTICES.txt']);
+  const files = await extractWorkflowZip(await zipFixture(context, expected), expected);
+  assert.deepEqual([...files.keys()], expected);
+  for (const names of [expected.slice(0, 1), [...expected, 'liberty.cdx.json']]) {
+    await assert.rejects(extractWorkflowZip(await zipFixture(context, names), expected));
+  }
+  for (const target of releaseTargets) {
+    assert.deepEqual(candidateArtifactFiles(version, target), [
+      `liberty-native-candidate-${version}-${target}.tar.gz`, 'candidate-manifest.json', 'native-build-manifest.json',
+      installerName(version, target), 'installer-manifest.json', 'SHA256SUMS',
+    ]);
+  }
+  assert.throws(() => candidateArtifactFiles(version, 'unknown'));
 });

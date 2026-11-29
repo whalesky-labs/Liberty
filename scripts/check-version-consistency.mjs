@@ -13,9 +13,7 @@ if (!nativeVersion) {
   errors.push("Unable to read native application version from apps/native/internal/host/profile.go.");
 }
 
-const versions = args.native
-  ? { rootPackage: rootPackage.version, nativeHost: nativeVersion }
-  : readProductionVersions(rootPackage.version, nativeVersion, errors);
+const versions = { rootPackage: rootPackage.version, nativeHost: nativeVersion };
 const releaseVersions = new Set(Object.values(versions).filter(Boolean));
 
 if (releaseVersions.size !== 1) {
@@ -29,10 +27,6 @@ if (releaseVersions.size !== 1) {
 const releaseVersion = [...releaseVersions][0];
 if (releaseVersion && !semverPattern.test(releaseVersion)) {
   errors.push(`Release version must be valid SemVer. Found ${releaseVersion}.`);
-}
-
-if (args.legacyPublication && !/^1\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(releaseVersion ?? "")) {
-  errors.push("The temporary Tauri release entry only publishes stable 1.x versions. Native 2.x and prereleases require Native candidate artifacts.");
 }
 
 if (rootPackage.packageManager !== "pnpm@10.30.3") {
@@ -84,7 +78,6 @@ if (args.printVersion) {
 function parseArgs(values) {
   const parsed = {
     native: false,
-    legacyPublication: false,
     tag: undefined,
     changelogOutput: undefined,
     printVersion: false,
@@ -92,13 +85,7 @@ function parseArgs(values) {
 
   for (let index = 0; index < values.length; index += 1) {
     const value = values[index];
-    if (value === "--legacy-publication") {
-      if (parsed.legacyPublication) {
-        console.error("- --legacy-publication may only be specified once.");
-        process.exit(1);
-      }
-      parsed.legacyPublication = true;
-    } else if (value === "--native") {
+    if (value === "--native") {
       if (parsed.native) {
         console.error("- --native may only be specified once.");
         process.exit(1);
@@ -121,33 +108,6 @@ function parseArgs(values) {
   }
 
   return parsed;
-}
-
-function readProductionVersions(rootVersion, nativeHostVersion, errors) {
-  const desktopPackage = JSON.parse(readFileSync("apps/desktop/package.json", "utf8"));
-  const tauriConfig = JSON.parse(readFileSync("apps/desktop/src-tauri/tauri.conf.json", "utf8"));
-  const cargoToml = readFileSync("apps/desktop/src-tauri/Cargo.toml", "utf8");
-  const cargoVersion = cargoToml.match(/^version = "([^"]+)"$/m)?.[1];
-  const cargoLock = readFileSync("Cargo.lock", "utf8");
-  const cargoLockVersion = readCargoLockVersion(cargoLock, "liberty");
-  if (!cargoVersion) errors.push("Unable to read version from apps/desktop/src-tauri/Cargo.toml.");
-  if (!cargoLockVersion) errors.push("Unable to read the liberty package version from Cargo.lock.");
-  return {
-    rootPackage: rootVersion,
-    desktopPackage: desktopPackage.version,
-    tauriConfig: tauriConfig.version,
-    cargoToml: cargoVersion,
-    cargoLock: cargoLockVersion,
-    nativeHost: nativeHostVersion,
-  };
-}
-
-function readCargoLockVersion(contents, packageName) {
-  const blocks = contents.split(/\n(?=\[\[package\]\]\n)/);
-  const packageBlock = blocks.find((block) =>
-    new RegExp(`^name = "${escapeRegExp(packageName)}"$`, "m").test(block),
-  );
-  return packageBlock?.match(/^version = "([^"]+)"$/m)?.[1];
 }
 
 function readChangelogSection(version) {

@@ -1,6 +1,6 @@
 # CI/CD 操作与检查规则
 
-最后核实：2026-11-28。执行来源为 `.github/workflows/`、`scripts/ci/` 和根 `package.json`。支持 macOS Apple Silicon、macOS Intel、Windows x64；当前 Native 仍为隔离候选，生产切换按[发布要求](release-readiness.md)验收。
+最后核实：2026-11-29。执行来源为 `.github/workflows/`、`scripts/ci/` 和根 `package.json`。支持 macOS Apple Silicon、macOS Intel、Windows x64；Native 是唯一客户端及发行入口，当前仍为隔离候选，稳定生产晋级按[发布要求](release-readiness.md)验收。
 
 ## 何时执行
 
@@ -12,7 +12,6 @@
 | 手动 Quality Gate，mode 为 security | 仅执行真实安全、许可证和 SBOM；结果为 `security-gate`，不能替代 `ci-gate` |
 | 手动 Build Native Candidates | 完整门禁通过后，按选择的一个平台或全部三平台构建并核验候选 |
 | 从 main 手动 Publish Native Prerelease | 选定已成功的三平台候选运行；核实源提交属于 main 历史，重新执行该确切源码的完整门禁，再由 Actions bot 公开预发行 |
-| 稳定 1.x 发行标签或显式旧端生产发布 | 完整门禁后执行现有发布事务，核对版本、提交、Release ID 与资产；2.x/预发布在旧入口拒绝 |
 
 没有 `schedule` 定时任务。工作分支的普通 push 不另跑一次 PR 检查。main 更新不自动发布 Release。
 
@@ -28,15 +27,15 @@
 | repository、旧任务、资料导入、凭据、domain、host | 追加完整冻结兼容回放 |
 | macOS / Windows 平台文件 | 追加三目标编译及对应平台的实际 Go 测试和隔离系统凭据验收 |
 | 通用凭据与 system 实现 | 三目标编译和三个系统目标执行 |
-| Python Runner | Python lint/tests，以及 Native 和 Rust 消费方检查；仅 Python 测试文件改动只跑 Python |
-| TS/TSX/CSS、旧生产端 UI | 契约漂移、类型、前端测试、Web 构建 |
-| Rust 普通实现 | workspace tests、fmt、Clippy；Windows 实现追加 Windows x64 编译 |
-| 共享文案、素材、模板 | Native、前端和 Rust 消费方；宠物 JSON 另加兼容回放 |
+| Python Runner | Python lint/tests，以及 Native 消费方检查；仅 Python 测试文件改动只跑 Python |
+| 共享文案、素材、模板 | Native 消费方；宠物 JSON 另加兼容回放 |
 | 数据库、共享契约、依赖声明和锁、运行时资源、供应链、脚本、工作流、全局配置 | 完整验证 |
 
-选择粒度以模块为单位：Native 普通检查和 race 覆盖整个 Go 模块，Rust 检查整个 workspace。没有根据文件名猜测单个测试函数。`AGENTS.md`、生成器输入、模板与可执行脚本不进入纯文档通道。
+选择粒度以模块为单位：Native 普通检查和 race 覆盖整个 Go 模块。没有根据文件名猜测单个测试函数。`AGENTS.md`、生成器输入、模板与可执行脚本不进入纯文档通道。
 
-平台范围同时检查文件命名和改动前后的 Go build tags / Rust 条件编译声明；移除平台约束仍会触发目标检查。通用 Go 平台约束扩大到全部受支持目标，Rust 平台条件追加 Windows x64 编译。
+平台范围同时检查文件命名和改动前后的 Go build tags；移除平台约束仍会触发目标检查。通用 Go 平台约束扩大到全部受支持目标。
+
+CI 计划协议为 v2。若可信基线仍是退役前 v1 规划器，执行当前完整 Native 清单，而不下发已删除的前端/Rust 任务；未知或缺失规划器同样要求全量检查。
 
 PR 从目标分支与 PR head 的 merge-base 比较到 GitHub 实际合并提交，重命名前后路径与删除均纳入。PR 分类器来自目标分支基线；main 来自推送前的提交。引入分类器的首个提交或基线缺少分类器时执行完整验证。
 
@@ -50,18 +49,17 @@ main 的差异基准为 Quality Gate 最近一次成功 push 的祖先提交，�
 | --- | --- |
 | `quality.yml` | PR/main 改动分类、按需调用、固定结果汇总 |
 | `ci-suite.yml` | 封闭检查单元的工具链、缓存、执行环境 |
-| `ci-full.yml` | 文档、Go、Python、前端、Rust、策略、兼容、race、矩阵、三平台执行、Windows 专项及供应链完整集合 |
+| `ci-full.yml` | 文档、Go、Python、策略、兼容、race、矩阵、三平台执行、Windows 专项及供应链完整集合 |
 | `build-native.yml` | 按需完整门禁、候选归档与 DMG/MSI 安装包；无证书秘密或公开发布权限 |
 | `release-native.yml` | main 授权、确切源提交全量复核、候选 ZIP 与资产校验、备份、bot 草稿事务和公开下载验证 |
-| `build-desktop.yml` | 临时生产发布事务，强制调用完整门禁；随旧端退役删除 |
 | `pnpm ci:generate` | 从 `scripts/ci/workflows.mjs` 生成五个受控工作流 |
 | `pnpm ci:check` | 校验封闭工作流契约、分类器与失败阻断回归 |
 | `pnpm ci:docs` | 只检查受 Git 跟踪文档的相对链接与围栏 |
-| `pnpm check` | 开发者主动执行的完整本地质量入口，包含共享 Python 一次、Native、临时旧端、发布和 CI 策略 |
+| `pnpm check` | 开发者主动执行的完整本地质量入口，包含共享 Python 一次、Native、CI 策略和文档检查 |
 
-`pnpm check` 不包含真实漏洞扫描、完整冻结兼容、全包 race 或所有系统的实际执行；完整 CI 分别执行这些检查。`pnpm native:verify` 仍是无需旧前端或 Rust 的原生本地检查入口。候选交付在旧端退役前调用共同完整门禁，因而也要求临时生产端检查通过。
+`pnpm check` 不包含真实漏洞扫描、完整冻结兼容、全包 race 或所有系统的实际执行；完整 CI 分别执行这些检查。`pnpm native:verify` 仍是无需旧前端或 Rust 的原生本地检查入口。候选交付调用 Native 完整门禁；旧端检查和工具链已移除。
 
-Native 发布策略校验只读取五个受控工作流，不依赖旧 `build-desktop.yml` 的存在；根 `ci:check` 和完整发布门禁仍要求旧入口存在并满足既有规则。独立退役验收使用 `pnpm native:source:check`，在临时副本中实际移除旧端输入后重建与检查；它是显式命令，普通 CI 仅执行其边界回归，不自动重复整套隔离构建。
+Native 与根 CI 策略共同核验五个受控工作流，并拒绝旧端或未知 workflow 重新出现。源码独立重建使用 `pnpm native:source:check`；普通 CI 运行其边界回归，不重复整套隔离重建。Windows 真机验收不作为本次退役条件，Windows hosted 自动测试、三平台编译、凭据适配与 MSI 元数据校验继续保留。
 
 Windows 发布专项除 PowerShell 路径传递外，还使用固定且校验摘要的 WiX 3.14.1 编译真实 MSI 模板，并核验产品版本、架构、当前用户范围和文件清单。测试载荷为合成文件，不执行或安装；实际候选构建另验证安装器中的真实程序。WiX 失败仅输出错误码、ICE 编号和模板行号，不转发工具原始日志。
 
@@ -75,7 +73,7 @@ gh workflow run build-native.yml --ref main -f target=windows-x64
 
 普通检查和候选构建 checkout 触发时的 `github.sha`。Native 发布的授权与事务代码 checkout main 的触发 SHA，完整复核则通过可复用工作流的 `source_commit` 参数 checkout 已授权的 40 位候选源码 SHA；参数为空时仍使用 `github.sha`，非空且不是确切 SHA 时拒绝。因此发布 run 的 head SHA 表示事务代码，不能代替发行源码 SHA；二者分别写入发布结果。真实模型下载、受控媒体性能、GUI/IME/读屏、外部服务以及证书与安装事务继续按[开发指南](../development.md)和发布要求单独验收。
 
-2.x Native 预发行通过手动候选构建入口准备三平台资产，再从 main 手动调用独立发布入口。发布只接受没有 build metadata 的 2.x 预发行源码版本，所有版本文件必须一致；GitHub Release 强制 `prerelease:true` 和 `make_latest:false`。旧 Tauri 的标签触发器排除预发布和 build metadata，手动发布另以源码版本拒绝非稳定 1.x，避免将 Native 版本名用于旧端安装包。
+2.x Native 预发行通过手动候选构建入口准备三平台资产，再从 main 手动调用唯一发布入口。发布只接受没有 build metadata 的 2.x 预发行源码版本，根 package 与 Native host 版本必须一致；GitHub Release 强制 `prerelease:true` 和 `make_latest:false`。旧 Tauri 发布与标签触发入口已删除；退役不重发历史资产，也不自动晋级稳定版。
 
 ### Native bot 发布事务
 
@@ -86,7 +84,9 @@ gh workflow run build-native.yml --ref main -f target=all
 gh workflow run release-native.yml --ref main -f candidate_run_id=<successful-candidate-run-id>
 ```
 
-发布入口检查候选运行的仓库、原工作流、确切源码、全部 15 项检查、`full-gate` 和三个主机候选任务。源码必须在本地和远端 main 历史中。下载原运行的四个 artifact 时核对 GitHub ZIP 大小及 SHA-256，再检查 ZIP 路径、精确文件集合、tar payload、三目标二进制架构、内嵌与外置 manifest、项目许可证和 Go notices。随后组装 19 份资产：原有 13 份技术资产，以及三平台安装器与对应的三份 installer manifest。安装器在匹配构建主机重新挂载或解包，核对内嵌文件、架构和可执行版本；Linux 发布端再次核对容器标识、源码与输入归档绑定、精确签名状态和安装器摘要。macOS 为 ad-hoc 临时签名而非 Developer ID/公证，Windows 不声称可信签名。格式 2 的统一清单不内嵌 Release ID 或发布尝试时间，便于断点恢复；发布结果和 Release 正文绑定最终 ID。
+退役后须从当前 Native 源码重新构建候选；旧端仍存在时的候选运行使用旧完整任务集合，不可冒充当前 12 项门禁的发行输入。历史已发布资产保持不变。
+
+发布入口检查候选运行的仓库、原工作流、确切源码、全部 12 项检查、`full-gate` 和三个主机候选任务。源码必须在本地和远端 main 历史中。下载原运行的四个 artifact 时核对 GitHub ZIP 大小及 SHA-256，再检查 ZIP 路径、精确文件集合、tar payload、三目标二进制架构、内嵌与外置 manifest、项目许可证和 Go notices。随后组装 19 份资产：原有 13 份技术资产，以及三平台安装器与对应的三份 installer manifest。安装器在匹配构建主机重新挂载或解包，核对内嵌文件、架构和可执行版本；Linux 发布端再次核对容器标识、源码与输入归档绑定、精确签名状态和安装器摘要。macOS 为 ad-hoc 临时签名而非 Developer ID/公证，Windows 不声称可信签名。格式 2 的统一清单不内嵌 Release ID 或发布尝试时间，便于断点恢复；发布结果和 Release 正文绑定最终 ID。
 
 授权、完整源码复核和准备阶段均只读。准备阶段将所有资产、来源、摘要、发布计划和必要的原发行备份上传为不可变 artifact 后，发布 job 才获得 `contents: write`，并使用 `${{ github.token }}` 创建草稿。API 创建响应中的 ID用于后续全部操作；已有 bot 草稿只复用同提交、同构建和同清单的资产，拒绝覆盖、未知资产或不完整上传。全部上传后的真实字节通过验证后才公开，随后逐一核验无需登录的下载、标签、bot 作者、ID、预发行状态和 stable latest。
 
@@ -104,7 +104,7 @@ gh workflow run release-native.yml --ref main -f candidate_run_id=<successful-ca
 
 普通 CI 按工作流和 PR/ref 分组，取消被新提交取代的运行。候选构建和正式发布单独分组，不中断正在执行的交付事务。
 
-按需安装对应语言工具链，文档任务只需要 Node。缓存锁定 pnpm store、Go 和 Cargo 依赖/编译缓存、Python 开发工具下载；缓存不提供测试通过证明。共享 Python 不再重复测试，完整供应链任务统一扫描 Node、Go、Python 开发工具和三个生产运行时，并保留 Rust cargo-deny 与两种 SBOM。现有例外的范围和到期时间保持原规则，发布前重新扫描。
+按需安装对应语言工具链，文档任务只需要 Node。缓存锁定 pnpm store、Go 依赖/编译缓存、Python 开发工具下载；缓存不提供测试通过证明。共享 Python 不再重复测试，完整供应链任务统一扫描 Node、Go、Python 开发工具和三个生产运行时，并生成统一 Native SBOM。现有例外的范围和到期时间保持原规则，发布前重新扫描。
 
 Go race 与跨目标编译使用各自的构建缓存，按工具链、系统、架构、锁和提交区分，并从相同模式恢复。普通 Go 检查先写入依赖缓存时，不会让 race 和跨平台编译一直重复冷构建。
 

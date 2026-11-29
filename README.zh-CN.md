@@ -18,11 +18,10 @@ Liberty 将本地转写、说话人分离、逐字稿校对、会议纪要和结
 
 | 实现 | 当前职责 |
 | --- | --- |
-| `apps/native` | Go + MyGo + SQLite 原生候选；日常开发、启动与候选打包入口 |
-| `apps/desktop` | 冻结的 React/Tauri 实现；临时生产发布入口与迁移对照 |
+| `apps/native` | Go + MyGo + SQLite；唯一客户端、启动、构建与发行入口 |
 | 共享资源与 Python Runner | 运行时、模型、数据契约、模板、文案、素材和转写协议 |
 
-Native 生产切换尚未完成。[切换门槛](docs/architecture/release-readiness.md#cutover-and-retirement)全部通过后，旧端及其发布链在同一变更中删除。候选版使用独立资料目录，已有资料须显式导入。
+旧 React/Tauri/Rust 客户端及专属发布链已退役，Native 是唯一开发、启动和发行入口。当前仍按预发行候选交付，保留独立资料目录，已有资料须显式导入。Windows 真机验收不作为本次退役门槛，未实测能力保持“未验证”；其他质量与发布要求见[发布边界](docs/architecture/release-readiness.md#cutover-and-retirement)。
 
 ## 实时转写与翻译演示
 
@@ -58,7 +57,7 @@ https://github.com/user-attachments/assets/02d47321-b5da-4ef1-a3bb-af427fe856be
 
 从 [v2.0.0-alpha.4](https://github.com/whalesky-labs/Liberty/releases/tag/v2.0.0-alpha.4) 下载对应平台资产：macOS ad-hoc 临时签名 DMG、Windows 当前用户 MSI，以及便携候选归档；社区安装包不提供可信发布者签名或 Apple 公证。旧发行保持其原有资产。
 
-源码开发使用固定的 `pnpm@10.30.3`、Go `1.27.4` 和 Rust `1.94.0`：
+源码开发使用固定的 `pnpm@10.30.3` 和 Go `1.27.4`：
 
 ```sh
 pnpm install --frozen-lockfile
@@ -99,7 +98,7 @@ pnpm start
 
 从[文档总览](docs/README.md)和[开发指南](docs/development.md)开始。实现边界见[原生架构](docs/architecture/native-desktop-architecture.md)，自动门禁见 [CI/CD 规则](docs/architecture/ci-cd.md)。
 
-`pnpm native:verify` 检查 Native 与共享 Python；`pnpm native:compat` 重放冻结兼容样本；`pnpm native:build:matrix` 编译三个目标。跨层改动执行 `pnpm check`，同时检查临时生产端。真实漏洞扫描、实机交互和发行核验分别执行；纯文档检查使用 `pnpm ci:docs`。
+`pnpm native:verify` 检查 Native 与共享 Python；`pnpm native:compat` 重放冻结兼容样本；`pnpm native:build:matrix` 编译三个目标。跨层改动执行 `pnpm check`，包含 Native、CI 策略和文档检查。真实漏洞扫描、实机交互和发行核验分别执行；纯文档检查使用 `pnpm ci:docs`。
 
 ## 组织
 

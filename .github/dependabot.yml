@@ -9,8 +9,8 @@ updates:
       - dependencies
     commit-message:
       prefix: deps
-  - package-ecosystem: cargo
-    directory: /
+  - package-ecosystem: gomod
+    directory: /apps/native
     schedule:
       interval: weekly
     open-pull-requests-limit: 5

@@ -130,12 +130,7 @@ async function prepare(api, environment) {
   const workspace = JSON.parse(sourceText(sourceCommit, 'package.json'));
   assert.equal(workspace.packageManager, 'pnpm@10.30.3');
   const version = workspace.version;
-  const cargoLock = sourceText(sourceCommit, 'Cargo.lock').split(/\n(?=\[\[package\]\]\n)/).find(block => /^name = "liberty"$/m.test(block));
   const tag = assertPrereleaseVersion(version, [
-    JSON.parse(sourceText(sourceCommit, 'apps/desktop/package.json')).version,
-    JSON.parse(sourceText(sourceCommit, 'apps/desktop/src-tauri/tauri.conf.json')).version,
-    sourceText(sourceCommit, 'apps/desktop/src-tauri/Cargo.toml').match(/^version = "([^"]+)"$/m)?.[1],
-    cargoLock?.match(/^version = "([^"]+)"$/m)?.[1],
     sourceText(sourceCommit, 'apps/native/internal/host/profile.go').match(/^const Version = "([^"]+)"$/m)?.[1],
   ]);
   const artifacts = await api.list(`actions/runs/${runId}/artifacts`, 'artifacts');
@@ -174,6 +169,13 @@ export async function recoverPreviousRelease(api, context, files) {
   return restored;
 }
 
+export function candidateArtifactFiles(version, target) {
+  if (target === null) return ['liberty-native.cdx.json', 'native-go-NOTICES.txt'];
+  assert.ok(releaseTargets.includes(target), 'Unknown candidate artifact target');
+  assertPrereleaseVersion(version);
+  return [`liberty-native-candidate-${version}-${target}.tar.gz`, 'candidate-manifest.json', 'native-build-manifest.json', installerName(version, target), 'installer-manifest.json', 'SHA256SUMS'];
+}
+
 async function stage(api, context) {
   assert.equal(await resolveTag(api, context.tag) ?? context.sourceCommit, context.sourceCommit, 'Existing tag points elsewhere');
   const payload = new Map();
@@ -181,7 +183,7 @@ async function stage(api, context) {
     const target = releaseTargets.find(target => artifact.name === `liberty-native-candidate-${target}-${context.sourceCommit}`);
     const archiveName = target ? `liberty-native-candidate-${context.version}-${target}.tar.gz` : null;
     const installer = target ? installerName(context.version, target) : null;
-    const expected = target ? [archiveName, 'candidate-manifest.json', 'native-build-manifest.json', installer, 'installer-manifest.json', 'SHA256SUMS'] : ['liberty.cdx.json', 'liberty-native.cdx.json', 'native-go-NOTICES.txt'];
+    const expected = candidateArtifactFiles(context.version, target ?? null);
     const files = await extractWorkflowZip(await api.artifact(artifact), expected);
     if (target) {
       assert.equal(files.get('SHA256SUMS').toString(), expected.filter(name => name !== 'SHA256SUMS').map(name => `${fileDigest(files.get(name))}  ${name}\n`).join(''), 'Platform checksums differ');

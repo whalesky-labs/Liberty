@@ -8,7 +8,6 @@
 
 | 文档 | 用途与边界 |
 | --- | --- |
-| [Native 切换与旧端退役](plans/2026-11-28-native-retirement.md) | 源码独立重建、当前验收结果和旧端删除前的剩余门槛；不授予生产放行 |
 | [会议工作流实施与验收](plans/2026-11-28-meeting-workflow-improvements.md) | 保留当前执行进度、失败记录和未完成项；行为见[会议工作流](../meeting-workflow.md)与[实时翻译](../live-translation.md) |
 | [会议工作区与流程重设计](designs/2026-11-28-meeting-workspace-ux.md) | 会议工作区与讲话人人员关联已实现；记录剩余跨平台实机、无障碍与用户任务验收 |
 | [会议产品对比](research/2026-11-27-github-meeting-products-comparison.md) | 上述计划的调研依据，限 2026-11-27 的资料与源码快照；不作为当前功能清单或竞品质量排名 |

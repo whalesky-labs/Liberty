@@ -18,10 +18,10 @@ test('documentation never selects compilers, dependency installation or packagin
 });
 test('mixed changes are a union and UI edits do not require legacy or full regression', () => {
   assert.deepEqual(classifyChanges(['README.md', 'apps/native/internal/desktop/settings.go']).suites, ['docs', 'native']);
-  assert.deepEqual(classifyChanges(['apps/desktop/src/App.tsx']).suites, ['docs', 'frontend']);
+  assert.equal(classifyChanges(['apps/desktop/src/App.tsx']).full, true);
   assert.deepEqual(classifyChanges(['python/funasr-runner/tests/test_runner.py']).suites, ['docs', 'python']);
   const runner = classifyChanges(['python/funasr-runner/runner.py']);
-  assert.deepEqual(runner.suites, ['docs', 'native', 'python', 'rust']);
+  assert.deepEqual(runner.suites, ['docs', 'native', 'python']);
 });
 test('persistence, ownership and lifecycle paths require their expensive regressions', () => {
   for (const file of ['apps/native/internal/host/profile.go', 'apps/native/internal/infrastructure/profiletransfer/import.go', 'apps/native/internal/infrastructure/credentials/store.go']) {
@@ -31,21 +31,20 @@ test('persistence, ownership and lifecycle paths require their expensive regress
   assert.ok(classifyChanges(['apps/native/internal/infrastructure/repositories/schema/migrations.go']).suites.includes('compat'));
 });
 test('platform edits execute matching hosts and preserve cross-target compilation', () => {
-  assert.deepEqual(classifyChanges(['apps/native/internal/infrastructure/runner/process_windows.go']).suites, ['docs', 'matrix', 'native', 'python', 'race', 'rust', 'target-windows']);
+  assert.deepEqual(classifyChanges(['apps/native/internal/infrastructure/runner/process_windows.go']).suites, ['docs', 'matrix', 'native', 'python', 'race', 'target-windows']);
   const mac = classifyChanges(['apps/native/internal/infrastructure/system/memory_darwin.go']);
   for (const suite of ['matrix', 'target-arm', 'target-intel']) assert.ok(mac.suites.includes(suite));
   assert.ok(!mac.suites.includes('target-windows'));
 });
 test('platform constraints in neutrally named files, including removed constraints, require target checks', () => {
   const goFile = 'apps/native/internal/infrastructure/profile/lock.go';
-  const rustFile = 'apps/desktop/src-tauri/src/local_runtime.rs';
   const plain = 'apps/native/internal/desktop/settings.go';
-  const platformFiles = platformSensitiveFiles([goFile, rustFile, plain], file => file === goFile
+  const platformFiles = platformSensitiveFiles([goFile, plain], file => file === goFile
     ? ['//go:build darwin || linux\npackage profile', 'package profile']
-    : file === rustFile ? ['', '#[cfg(target_os = "windows")]\nfn check() {}'] : ['package desktop']);
-  assert.deepEqual(platformFiles, [goFile, rustFile]);
-  const result = createPlan({ head, base, files: [goFile, rustFile, plain], platformFiles });
-  for (const suite of ['target-arm', 'target-intel', 'target-windows', 'matrix', 'windows-rust']) assert.ok(result.suites.includes(suite));
+    : ['package desktop']);
+  assert.deepEqual(platformFiles, [goFile]);
+  const result = createPlan({ head, base, files: [goFile, plain], platformFiles });
+  for (const suite of ['target-arm', 'target-intel', 'target-windows', 'matrix']) assert.ok(result.suites.includes(suite));
   assert.deepEqual(classifyChanges([plain]).suites, ['docs', 'native']);
 });
 for (const file of ['AGENTS.md', '.github/workflows/quality.yml', 'scripts/ci/plan.mjs', 'package.json', 'pnpm-lock.yaml', 'apps/native/go.mod', 'Cargo.lock', 'apps/desktop/src-tauri/Cargo.toml', 'python/funasr-runner/requirements-lock-windows-x64.txt', 'python/funasr-runner/osv-scanner.toml', 'packages/shared-types/schemas/runner/v2/result.schema.json', 'packages/desktop-resources/runtime/runtime-manifest.json', 'packages/desktop-resources/database/schema.sql', 'unknown/new-input.md']) {
