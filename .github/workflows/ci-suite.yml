@@ -56,7 +56,7 @@ jobs:
           JS
       - name: "Go race and cross-compilation cache"
         if: "${{ contains(fromJSON('[\"race\",\"matrix\"]'), inputs.suite) }}"
-        uses: "actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830"
+        uses: "actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9"
         with:
           path: "${{ steps.go-build-cache.outputs.path }}"
           key: "go-build-${{ runner.os }}-${{ runner.arch }}-1.27.4-${{ inputs.suite }}-${{ hashFiles('apps/native/go.sum') }}-${{ github.sha }}"
@@ -78,7 +78,7 @@ jobs:
           pnpm config set store-dir "$RUNNER_TEMP/liberty-pnpm-store"
       - name: "Node dependency cache"
         if: "${{ contains(fromJSON('[\"native\",\"python\",\"policy\",\"compat\",\"matrix\",\"security\"]'), inputs.suite) }}"
-        uses: "actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830"
+        uses: "actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9"
         with:
           path: "${{ runner.temp }}/liberty-pnpm-store"
           key: "pnpm-${{ runner.os }}-${{ runner.arch }}-10.30.3-${{ hashFiles('pnpm-lock.yaml') }}"
