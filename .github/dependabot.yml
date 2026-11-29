@@ -1,10 +1,11 @@
+# Dependency upgrades are reviewed and applied manually; CI security scans remain enabled.
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: weekly
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 0
     labels:
       - dependencies
     commit-message:
@@ -13,7 +14,7 @@ updates:
     directory: /apps/native
     schedule:
       interval: weekly
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 0
     labels:
       - dependencies
     commit-message:
@@ -22,7 +23,7 @@ updates:
     directory: /python/funasr-runner
     schedule:
       interval: weekly
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 0
     labels:
       - dependencies
       - asr-benchmark-required
@@ -32,7 +33,7 @@ updates:
     directory: /
     schedule:
       interval: weekly
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 0
     labels:
       - dependencies
     commit-message:

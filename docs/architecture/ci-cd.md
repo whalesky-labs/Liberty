@@ -16,6 +16,10 @@
 
 没有 `schedule` 定时任务。除显式 `codex/direct/**` 验证分支外，普通工作分支 push 不另跑一次 PR 检查。main 更新不自动发布 Release。
 
+## 依赖更新
+
+Dependabot 的 npm、Go、Python 和 GitHub Actions 版本更新均设置 `open-pull-requests-limit: 0`，不自动创建版本升级 PR 或分支。依赖升级按需人工评估，使用固定版本和锁文件验证后直接推送。该设置不关闭 CI 漏洞扫描、许可证检查和 SBOM；GitHub 安全更新 PR 是独立的仓库设置，不能把版本更新配置视为安全告警开关。
+
 ## 不使用 PR 的提交方式
 
 先在本地提交，再将同一提交推到 `codex/direct/<名称>`。`push` 事件运行完整质量门禁；确认确切 SHA 的 `ci-gate` 成功后，正常快进推送 `main`，不强推、不降低保护、不创建 PR。若 main 已前进，先合并或变基并对新 SHA 重新验证。完成后可删除临时验证分支。
