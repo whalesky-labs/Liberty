@@ -28,7 +28,7 @@ Native 生产切换尚未完成。[切换门槛](docs/architecture/release-readi
 
 2026-11-29 录制于 macOS Native 开发版，展示实时中文转写、英文翻译与字幕滚动。
 
-<video src="docs/images/screenshots/录屏2026-11-29%2000.43.57.mov" controls preload="metadata" aria-label="实时转写与翻译演示"></video>
+https://github.com/user-attachments/assets/02d47321-b5da-4ef1-a3bb-af427fe856be
 
 [观看演示（MOV · 约 31 秒 · 5.9 MiB · 无音轨）](docs/images/screenshots/录屏2026-11-29%2000.43.57.mov) · [使用说明](docs/live-translation.md)
 
