@@ -113,6 +113,17 @@ class Decoder:
     def samples(self, pcm):
         return self.np.frombuffer(pcm, dtype="<i2").astype(self.np.float32) / 32768.0
 
+    def skip_generated_silence(self, duration_ms, offset):
+        # Only the overlap router calls this for its artificial empty lane.
+        # Preserve delayed speech/VAD tails before skipping redundant inference.
+        if self.active or self.text or self.pending or any(self.history):
+            return False
+        if offset != self.end_ms:
+            return False
+        self.end_ms += duration_ms
+        self.reset()
+        return True
+
     def infer(self, final=False):
         if not self.pending and not self.asr_cache:
             return
@@ -283,8 +294,11 @@ def main():
     for directory in (args.overlap_model, args.overlap_engine):
         if directory is not None and (not directory.is_absolute() or not directory.is_dir() or directory.is_symlink()):
             parser.error("validated overlap directory required")
+    # Small depthwise separation kernels lose time to multithread scheduling.
+    # One worker leaves headroom for capture and the independent translator.
+    threads = 1 if args.overlap_model else args.threads
     for key in ["OMP_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"]:
-        os.environ[key] = str(args.threads)
+        os.environ[key] = str(threads)
     # Audio arrives every 100 ms: inference threads must sleep between chunks,
     # rather than spend the OpenMP block time spinning while awaiting audio.
     os.environ["OMP_WAIT_POLICY"] = "PASSIVE"
@@ -297,7 +311,7 @@ def main():
             from funasr import AutoModel
 
             common = dict(device="cpu", disable_update=True, disable_pbar=True,
-                          disable_log=True, ncpu=args.threads, trust_remote_code=False,
+                          disable_log=True, ncpu=threads, trust_remote_code=False,
                           frontend_conf={"dither": 0.0})
             asr = AutoModel(model=str(args.model), **common)
             vad = AutoModel(model=str(args.vad), **common)
@@ -309,10 +323,13 @@ def main():
             decoder = Decoder(asr, vad, protocol.emit)
             # Prewarm before granting the application permission to start capture.
             warmup_cache = {}
+            asr_seconds = 0.0
             for size, final in [(ASR_CHUNK_BYTES, False), (ASR_MIN_FINAL_BYTES, True)]:
+                tick = time.monotonic()
                 asr.generate(input=decoder.samples(bytes(size)), cache=warmup_cache,
                              is_final=final, chunk_size=[0, 10, 5], encoder_chunk_look_back=4,
                              decoder_chunk_look_back=1, disable_pbar=True, disable_log=True)
+                asr_seconds = max(asr_seconds, time.monotonic() - tick)
             for offset in range(0, 600, 100):
                 decoder.feed(bytes(FRAME_BYTES), offset)
             decoder.finish()
@@ -321,6 +338,7 @@ def main():
             if args.overlap_model:
                 enhance = overlap.load_enhancer(args.overlap_model, args.overlap_engine)
                 decoder = overlap.OverlapDecoder(lambda emit: Decoder(asr, vad, emit), enhance, protocol.emit)
+                decoder.apply_preflight(asr_seconds)
             serve(sys.stdin.buffer, protocol, decoder)
     except (KeyboardInterrupt, BrokenPipeError):
         return 1

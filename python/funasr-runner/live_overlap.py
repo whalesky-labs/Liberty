@@ -81,7 +81,10 @@ def load_enhancer(directory, engine):
         return preserve_clean_speech(signal, separated, logits)
 
     with torch.inference_mode():
-        model(torch.zeros(1, 16000))
+        model(torch.zeros(1, 51200))
+        tick = time.monotonic()
+        model(torch.zeros(1, 51200))
+        enhance.preflight_seconds = time.monotonic() - tick
     enhance(np.zeros(16000, dtype=np.float32), 0, 16000)
     return enhance
 
@@ -205,6 +208,15 @@ class OverlapDecoder:
         self.enhancement_paused = False
         self.retry_ms = 0
 
+    def apply_preflight(self, asr_seconds):
+        # Use the complete 3.2 s separation window and both ASR lanes to
+        # estimate the budget before capture starts. Underpowered/busy hosts
+        # begin with explicit raw-ASR fallback instead of stalling a live queue.
+        estimate = getattr(self.enhance, 'preflight_seconds', 0) + asr_seconds * 2 * 4
+        if estimate > self.BLOCK_MS / 1000 * .75:
+            self.enhancement_paused = True
+            self.retry_ms = 60000
+
     def samples(self, pcm):
         return self.lanes[0].samples(pcm)
 
@@ -257,18 +269,23 @@ class OverlapDecoder:
             output_pcm = [bytes(count), bytes(count)]
             output_pcm[lane] = bytes(self.pending[:count])
             stop = left_samples + count // 2
-            self.previous = outputs[:, max(left_samples, stop - context // 2):].copy()
+            self.previous = outputs[:, max(0, stop - context // 2):].copy()
         else:
             outputs = np.asarray(outputs, dtype=np.float32)
             if outputs.shape != (2, len(signal)) or not np.isfinite(outputs).all():
                 raise ValueError("invalid separated audio")
             outputs = self.align(outputs, left_samples)
             stop = left_samples + count // 2
-            self.previous = outputs[:, max(left_samples, stop - context // 2):].copy()
+            self.previous = outputs[:, max(0, stop - context // 2):].copy()
             output_pcm = [(np.clip(v[left_samples:stop], -1, 32767 / 32768) * 32768).astype("<i2").tobytes() for v in outputs]
         for offset in range(0, count, 3200):
             for lane, pcm in zip(self.lanes, output_pcm):
-                lane.feed(pcm[offset:offset + 3200], self.committed_ms + offset // 32)
+                chunk = pcm[offset:offset + 3200]
+                position = self.committed_ms + offset // 32
+                skip = getattr(lane, 'skip_generated_silence', None)
+                if outputs is not None and not any(chunk) and skip is not None and skip(len(chunk) // 32, position):
+                    continue
+                lane.feed(chunk, position)
             self.publish()
         self.left = (self.left + bytes(self.pending[:count]))[-context:]
         del self.pending[:count]
@@ -279,7 +296,7 @@ class OverlapDecoder:
             # entire budget. The raw microphone samples continue through ASR.
             self.enhancement_paused = time.monotonic() - started > max(.25, count / 32000 * .75)
             if self.enhancement_paused:
-                self.retry_ms = self.committed_ms + 15000
+                self.retry_ms = self.committed_ms + 60000
 
     def feed(self, pcm, offset):
         if offset != self.end_ms:
@@ -292,12 +309,24 @@ class OverlapDecoder:
         # decides overlap, removes samples, or replaces the ASR's own VAD.
         self.quiet_ms = self.quiet_ms + len(pcm) // 32 if float((values * values).mean()) < 0.000009 else 0
         block = self.BLOCK_MS * 32
-        while len(self.pending) >= block + self.CONTEXT_MS * 32:
-            self.process(block)
+        while self.pending:
+            if self.committed_ms < self.retry_ms:
+                # Bypass needs no future separation context. Feed accepted raw
+                # PCM immediately while cooling down instead of retaining the
+                # 2.6 s enhancement window and adding latency to normal ASR.
+                self.process(min(len(self.pending), 3200, (self.retry_ms - self.committed_ms) * 32))
+            elif len(self.pending) >= block + self.CONTEXT_MS * 32:
+                self.process(block)
+            else:
+                break
         if self.quiet_ms >= 600 and len(self.pending) >= 600 * 32:
             self.process(len(self.pending))
 
     def finish(self):
+        if self.enhancement_paused:
+            # Stopping is a drain operation, not an opportunity to restart an
+            # expensive optional worker on the final short audio fragment.
+            self.retry_ms = max(self.retry_ms, self.end_ms + 1)
         while self.pending:
             self.process(min(len(self.pending), self.BLOCK_MS * 32))
         for lane in self.lanes:

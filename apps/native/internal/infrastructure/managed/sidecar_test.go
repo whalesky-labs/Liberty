@@ -74,7 +74,7 @@ func TestCandidateManifestSelectionKeepsProductionAndSharedAssets(t *testing.T) 
 	if err != nil || candidate == nil || selected.RuntimeVersion != "2026.11.20-security-candidate.2" || selected.PythonVersion != "3.11.18" {
 		t.Fatal("candidate identity was not selected", err)
 	}
-	if manifest.PythonVersion != "3.11.18" || manifest.RuntimeVersion != "2026.11.22-python311-security.1" || selected.ModelSetVersion != manifest.ModelSetVersion || !reflect.DeepEqual(selected.Sources, manifest.Sources) {
+	if manifest.PythonVersion != "3.11.18" || manifest.RuntimeVersion != "2026.12.01-torch214-cpu.1" || selected.ModelSetVersion != manifest.ModelSetVersion || !reflect.DeepEqual(selected.Sources, manifest.Sources) {
 		t.Fatal("production or inherited facts changed")
 	}
 	for _, original := range manifest.Platforms {

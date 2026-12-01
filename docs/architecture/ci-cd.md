@@ -12,7 +12,7 @@
 | 手动 Quality Gate，mode 为 full | 对所选 ref 在触发时解析出的确切 SHA 执行完整验证 |
 | 手动 Quality Gate，mode 为 security | 仅执行真实安全、许可证和 SBOM；结果为 `security-gate`，不能替代 `ci-gate` |
 | 手动 Build Native Candidates | 完整门禁通过后，按选择的一个平台或全部三平台构建并核验候选 |
-| 从 main 手动 Publish Native Prerelease | 选定已成功的三平台候选运行；核实源提交属于 main 历史，重新执行该确切源码的完整门禁，再由 Actions bot 公开预发行 |
+| 从 main 手动 Publish Native Release | 选定已成功的三平台候选运行；核实源提交属于 main 历史，重新执行该确切源码的完整门禁，再由 Actions bot 公开预发行 |
 
 没有 `schedule` 定时任务。除显式 `codex/direct/**` 验证分支外，普通工作分支 push 不另跑一次 PR 检查。main 更新不自动发布 Release。
 
@@ -84,7 +84,7 @@ gh workflow run build-native.yml --ref main -f target=windows-x64
 
 普通检查和候选构建 checkout 触发时的 `github.sha`。Native 发布的授权与事务代码 checkout main 的触发 SHA，完整复核则通过可复用工作流的 `source_commit` 参数 checkout 已授权的 40 位候选源码 SHA；参数为空时仍使用 `github.sha`，非空且不是确切 SHA 时拒绝。因此发布 run 的 head SHA 表示事务代码，不能代替发行源码 SHA；二者分别写入发布结果。真实模型下载、受控媒体性能、GUI/IME/读屏、外部服务以及证书与安装事务继续按[开发指南](../development.md)和发布要求单独验收。
 
-2.x Native 预发行通过手动候选构建入口准备三平台资产，再从 main 手动调用唯一发布入口。发布只接受没有 build metadata 的 2.x 预发行源码版本，根 package 与 Native host 版本必须一致；GitHub Release 强制 `prerelease:true` 和 `make_latest:false`。发行由用户显式发起，不自动晋级稳定版。
+2.x Native 预发行通过手动候选构建入口准备三平台资产，再从 main 手动调用唯一发布入口。发布接受没有 build metadata 的 2.x 版本，根 package 与 Native host 版本必须一致；显式 `release_channel` 必须与版本匹配。默认 `prerelease` 保持 `prerelease:true`、`make_latest:false`；`stable` 要求无预发行后缀，公开后核验它成为 latest。稳定通道不允许替换已有人工发行，仍等待相同完整门禁与资产验证。发行由用户显式发起。
 
 ### Native bot 发布事务
 
@@ -92,7 +92,9 @@ gh workflow run build-native.yml --ref main -f target=windows-x64
 
 ```sh
 gh workflow run build-native.yml --ref main -f target=all
-gh workflow run release-native.yml --ref main -f candidate_run_id=<successful-candidate-run-id>
+gh workflow run release-native.yml --ref main -f candidate_run_id=<successful-candidate-run-id> -f release_channel=prerelease
+# Stable source versions require an explicit stable channel:
+gh workflow run release-native.yml --ref main -f candidate_run_id=<successful-stable-candidate-run-id> -f release_channel=stable
 ```
 
 候选必须由当前完整任务集合验证；任务清单不匹配的运行不能作为发行输入。公开资产保持其绑定的版本与源码。

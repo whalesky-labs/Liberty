@@ -15,6 +15,38 @@ spec.loader.exec_module(overlap)
 
 @unittest.skipIf(np is None, 'run numerical checks with managed runtime')
 class OverlapTests(unittest.TestCase):
+    def test_stop_does_not_restart_paused_separation_on_short_tail(self):
+        decoder, lanes, _ = self.decoder(lambda *args: self.fail('stop restarted separation'))
+        decoder.enhancement_paused = True
+        decoder.retry_ms = 0
+        decoder.pending.extend(np.full(800, 1000, dtype='<i2').tobytes())
+        decoder.end_ms = 50
+        decoder.finish()
+        self.assertEqual(decoder.committed_ms, 50)
+        self.assertEqual(sum(len(p) for _, p in lanes[0].frames), 1600)
+
+    def test_paused_enhancement_does_not_buffer_future_context(self):
+        decoder, lanes, _ = self.decoder(lambda *args: self.fail('enhancement ran during cooldown'))
+        decoder.enhancement_paused = True
+        decoder.retry_ms = 15000
+        pcm = np.full(1600, 1000, dtype='<i2').tobytes()
+        for offset in range(0, 14000, 100):
+            decoder.feed(pcm, offset)
+            self.assertEqual(decoder.committed_ms, offset + 100)
+            self.assertEqual(len(decoder.pending), 0)
+        self.assertEqual(b''.join(p for _, p in lanes[0].frames), pcm * 140)
+
+    def test_short_bypass_blocks_keep_matching_alignment_context(self):
+        decoder, lanes, _ = self.decoder(lambda *args: None)
+        decoder.retry_ms = 15000
+        signal = np.random.default_rng(7).integers(-12000, 12000, 16000, dtype=np.int16).astype('<i2').tobytes()
+        for offset in range(0, len(signal), 3200):
+            decoder.feed(signal[offset:offset + 3200], offset // 32)
+            expected = decoder.samples(decoder.left)
+            np.testing.assert_array_equal(decoder.previous[0, :len(expected)], expected)
+        self.assertEqual(b''.join(p for _, p in lanes[0].frames), signal)
+        self.assertEqual(b''.join(p for _, p in lanes[1].frames), bytes(len(signal)))
+
     def test_slow_optional_enhancement_bypasses_then_recovers_without_dropping_pcm(self):
         from unittest.mock import patch
         calls = []
@@ -29,7 +61,7 @@ class OverlapTests(unittest.TestCase):
                 decoder.process(len(pcm))
         block(0,2)
         self.assertTrue(decoder.enhancement_paused)
-        for n in range(8):
+        for n in range(30):
             decoder.pending.extend(pcm)
             with patch.object(overlap.time,'monotonic',return_value=n):
                 decoder.process(len(pcm))
@@ -37,7 +69,19 @@ class OverlapTests(unittest.TestCase):
         block(20,20.1)
         self.assertFalse(decoder.enhancement_paused)
         self.assertEqual(len(calls),2)
-        self.assertEqual(b''.join(p for _,p in lanes[0].frames),pcm*10)
+        self.assertEqual(b''.join(p for _,p in lanes[0].frames),pcm*32)
+
+    def test_preflight_reserves_two_asr_lanes_and_exposes_fallback(self):
+        def enhance(*args):
+            return None
+        enhance.preflight_seconds = 1.0
+        decoder, _, _ = self.decoder(enhance)
+        decoder.apply_preflight(.1)
+        self.assertTrue(decoder.enhancement_paused)
+        self.assertEqual(decoder.retry_ms, 60000)
+        ready, _, _ = self.decoder(enhance)
+        ready.apply_preflight(.01)
+        self.assertFalse(ready.enhancement_paused)
 
     def test_uncorroborated_detector_decision_keeps_original_audio(self):
         class Detector:

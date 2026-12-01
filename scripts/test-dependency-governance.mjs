@@ -45,6 +45,9 @@ assert.throws(() => parseGoModules("require example.test/module latest"), /Unpin
 assert.ok(OSV_LOCK_FILES.some((lockFile) => lockFile.includes("requirements-lock-")));
 assert.equal(OSV_LOCK_FILES.length, 5);
 assert.doesNotThrow(() => assertOsvExceptionsAreGoverned(osvExceptions, new Date("2026-08-13T00:00:00Z")));
+assert.doesNotThrow(() => assertOsvExceptionsAreGoverned('IgnoredVulns = []\n'));
+assert.throws(() => assertOsvExceptionsAreGoverned(''), /explicitly declare/);
+assert.throws(() => assertOsvExceptionsAreGoverned('IgnoredVulns = []\nunknown = true'), /explicitly declare/);
 assert.throws(
   () => assertOsvExceptionsAreGoverned('[[PackageOverrides]]\nname = "torch"\nignore = true\n'),
   /entire package/,
@@ -71,7 +74,7 @@ try {
     await mkdir(path.dirname(path.join(fixtureRoot, name)), { recursive: true });
     await writeFile(path.join(fixtureRoot, name), content);
   };
-  for (const name of ["scripts/check-dependency-governance.mjs", "scripts/check-native-runtime-security.mjs", "scripts/generate-sbom.mjs", "scripts/collect-native-licenses.mjs", "scripts/lib/dependency-governance.mjs", "scripts/lib/native-runtime-inputs.mjs", "scripts/lib/native-package.mjs", "scripts/lib/live-translation-inputs.mjs", "scripts/lib/live-overlap-inputs.mjs", "packages/desktop-resources/presentation/bloub/source.json", "packages/desktop-resources/presentation/bloub/LICENSE", "packages/desktop-resources/presentation/bloub/NOTICE", "packages/desktop-resources/runtime/runtime-manifest.json", "python/funasr-runner/tools/build_vendor_wheel.py", "python/funasr-runner/vendor/funasr-1.3.9.json", "python/funasr-runner/vendor/source.cdx.json", ...PYTHON_LOCK_FILES.slice(1)]) {
+  for (const name of ["scripts/check-dependency-governance.mjs", "scripts/check-native-runtime-security.mjs", "scripts/generate-sbom.mjs", "scripts/collect-native-licenses.mjs", "scripts/lib/dependency-governance.mjs", "scripts/lib/native-runtime-inputs.mjs", "scripts/lib/native-package.mjs", "scripts/lib/live-translation-inputs.mjs", "scripts/lib/live-overlap-inputs.mjs", "scripts/lib/native-inference-inputs.mjs", "packages/desktop-resources/presentation/bloub/source.json", "packages/desktop-resources/presentation/bloub/LICENSE", "packages/desktop-resources/presentation/bloub/NOTICE", "packages/desktop-resources/runtime/runtime-manifest.json", "python/funasr-runner/tools/build_vendor_wheel.py", "python/funasr-runner/vendor/funasr-1.3.9.json", "python/funasr-runner/vendor/source.cdx.json", ...PYTHON_LOCK_FILES.slice(1)]) {
     await mkdir(path.dirname(path.join(fixtureRoot, name)), { recursive: true });
     await copyFile(path.join(repositoryRoot, name), path.join(fixtureRoot, name));
   }
@@ -124,6 +127,7 @@ snapshots:
   await put("tool-module/LICENSE", "Synthetic MIT license notice\n");
   await put("toolchain/LICENSE", "Synthetic Go license notice\n");
   await put("toolchain/PATENTS", "Synthetic Go patents notice\n");
+  await put("apps/native/internal/desktop/game-bundle/NOTICE.txt", "Synthetic Phaser and EventEmitter3 notices\n");
   const tool = `#!${process.execPath}
 const fs = require('node:fs');
 const path = require('node:path');

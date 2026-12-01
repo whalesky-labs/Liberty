@@ -51,6 +51,7 @@ await append(go("env", "GOVERSION"), goroot, ["LICENSE", "PATENTS"]);
 const bloubDirectory = path.join(root, "packages/desktop-resources/presentation/bloub");
 const bloubSource = JSON.parse(await readFile(path.join(bloubDirectory, "source.json"), "utf8"));
 await append(`bloub ${bloubSource.commit} (MIT) — ${bloubSource.repository}`, bloubDirectory, ["LICENSE", "NOTICE"]);
+await append("Phaser work scenes (Phaser and EventEmitter3, MIT)", path.join(root, "apps/native/internal/desktop/game-bundle"), ["NOTICE.txt"]);
 const output = path.join(root, "artifacts/sbom/native-go-NOTICES.txt");
 await mkdir(path.dirname(output), { recursive: true });
 const temporary = `${output}.${process.pid}.tmp`;

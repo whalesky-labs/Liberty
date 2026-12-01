@@ -7,7 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fileDigest } from './lib/native-package.mjs';
 import { assertOsvExceptionsAreGoverned, OSV_EXCEPTION_CONFIG } from './lib/dependency-governance.mjs';
-import { assembleRelease, assertAsset, assertCandidateRun, assertFreshSourceValidation, assertMainPublication, assertPrereleaseVersion, assertRecoveryRun, assertWorkflowArtifacts, describe, findRelease, jsonBytes, latestAttemptJobs, positiveId, publishRelease, recoveryBundleNames, releaseAssetNames, releaseMarkers, releaseNotes, releaseTargets, resolveTag, restoreReleaseBackup, verifyPreviousRelease, verifyReleaseBundle } from './lib/native-release.mjs';
+import { assembleRelease, assertAsset, assertCandidateRun, assertFreshSourceValidation, assertMainPublication, assertReleaseVersion, publicationChannel, assertRecoveryRun, assertWorkflowArtifacts, describe, findRelease, jsonBytes, latestAttemptJobs, positiveId, publishRelease, recoveryBundleNames, releaseAssetNames, releaseMarkers, releaseNotes, releaseTargets, resolveTag, restoreReleaseBackup, verifyPreviousRelease, verifyReleaseBundle } from './lib/native-release.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const bundleDirectory = path.join(root, 'artifacts/native-release');
@@ -130,21 +130,24 @@ async function prepare(api, environment) {
   const workspace = JSON.parse(sourceText(sourceCommit, 'package.json'));
   assert.equal(workspace.packageManager, 'pnpm@10.30.3');
   const version = workspace.version;
-  const tag = assertPrereleaseVersion(version, [
+  const tag = assertReleaseVersion(version, [
     sourceText(sourceCommit, 'apps/native/internal/host/profile.go').match(/^const Version = "([^"]+)"$/m)?.[1],
   ]);
+  const releaseChannel = environment.NATIVE_RELEASE_CHANNEL || 'prerelease';
+  publicationChannel({version, releaseChannel});
   const artifacts = await api.list(`actions/runs/${runId}/artifacts`, 'artifacts');
   assertWorkflowArtifacts(artifacts, run);
   const latest = await api.json('releases/latest');
   if (latest) assert.ok(latest.draft === false && latest.prerelease === false, 'Existing latest must be stable');
   const replaceReleaseId = environment.NATIVE_REPLACE_RELEASE_ID ? positiveId(environment.NATIVE_REPLACE_RELEASE_ID) : null;
   const recoveryRunId = environment.NATIVE_RECOVERY_RUN_ID ? positiveId(environment.NATIVE_RECOVERY_RUN_ID) : null;
+  if (releaseChannel === 'stable') assert.ok(!replaceReleaseId && !recoveryRunId, 'Stable releases cannot replace existing releases');
   if (recoveryRunId) {
     assert.ok(replaceReleaseId, 'Recovery requires the exact original Release ID');
     assert.notEqual(recoveryRunId, positiveId(environment.GITHUB_RUN_ID), 'Recovery cannot refer to its current run');
   }
   if (environment.NATIVE_EXPECTED_SOURCE_COMMIT) assert.equal(sourceCommit, environment.NATIVE_EXPECTED_SOURCE_COMMIT, 'Candidate source changed after authorization');
-  return { repository: environment.GITHUB_REPOSITORY, sourceCommit, version, tag, candidateRunId: runId, candidateRunAttempt: run.run_attempt, workflowSourceCommit: environment.GITHUB_SHA, publicationRunId: positiveId(environment.GITHUB_RUN_ID), artifacts, replaceReleaseId, recoveryRunId, stableLatest: latest ? { id: latest.id, tag: latest.tag_name } : null };
+  return { repository: environment.GITHUB_REPOSITORY, sourceCommit, version, tag, releaseChannel, candidateRunId: runId, candidateRunAttempt: run.run_attempt, workflowSourceCommit: environment.GITHUB_SHA, publicationRunId: positiveId(environment.GITHUB_RUN_ID), artifacts, replaceReleaseId, recoveryRunId, stableLatest: latest ? { id: latest.id, tag: latest.tag_name } : null };
 }
 
 export async function recoverPreviousRelease(api, context, files) {
@@ -172,7 +175,7 @@ export async function recoverPreviousRelease(api, context, files) {
 export function candidateArtifactFiles(version, target) {
   if (target === null) return ['liberty-native.cdx.json', 'native-go-NOTICES.txt'];
   assert.ok(releaseTargets.includes(target), 'Unknown candidate artifact target');
-  assertPrereleaseVersion(version);
+  assertReleaseVersion(version);
   return [`liberty-native-candidate-${version}-${target}.tar.gz`, 'candidate-manifest.json', 'native-build-manifest.json', installerName(version, target), 'installer-manifest.json', 'SHA256SUMS'];
 }
 
@@ -237,7 +240,7 @@ async function stage(api, context) {
   await writeFile(path.join(bundleDirectory, 'plan.json'), jsonBytes({ ...context, assets: verifyReleaseBundle(files, verificationContext), hasPreviousRelease: Boolean(previousRelease) }), { flag: 'wx', mode: 0o600 });
   await writeFile(path.join(bundleDirectory, 'notes.md'), releaseNotes(sourceText(context.sourceCommit, 'CHANGELOG.md'), context, files), { flag: 'wx', mode: 0o600 });
   if (process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT, `bundle_attempt=${positiveId(process.env.GITHUB_RUN_ATTEMPT)}\n`);
-  console.log(`Staged ${files.size} verified prerelease assets for ${context.sourceCommit}; no Release or tag has been changed.`);
+  console.log(`Staged ${files.size} verified release assets for ${context.sourceCommit}; no Release or tag has been changed.`);
 }
 
 async function publish(api, currentContext) {
@@ -246,7 +249,7 @@ async function publish(api, currentContext) {
   const record = value => writeFile(reportPath, jsonBytes(value), { mode: 0o600 });
   await record({ status: 'validating', tag: currentContext.tag, sourceCommit: currentContext.sourceCommit });
   const plan = JSON.parse(await readFile(path.join(bundleDirectory, 'plan.json'), 'utf8'));
-  for (const key of ['repository', 'sourceCommit', 'version', 'tag', 'candidateRunId', 'candidateRunAttempt', 'workflowSourceCommit', 'publicationRunId', 'replaceReleaseId', 'recoveryRunId']) assert.equal(plan[key], currentContext[key], `Preserved publication plan differs: ${key}`);
+  for (const key of ['repository', 'sourceCommit', 'version', 'tag', 'candidateRunId', 'candidateRunAttempt', 'workflowSourceCommit', 'publicationRunId', 'replaceReleaseId', 'recoveryRunId', 'releaseChannel']) assert.equal(plan[key], currentContext[key], `Preserved publication plan differs: ${key}`);
   assert.deepEqual(plan.artifacts, currentContext.artifacts, 'Candidate artifact identities changed');
   const files = new Map(await Promise.all(releaseAssetNames(plan.version).map(async name => [name, await readFile(path.join(bundleDirectory, 'assets', name))])));
   assert.deepEqual((await readdir(path.join(bundleDirectory, 'assets'))).sort(), releaseAssetNames(plan.version));
@@ -262,7 +265,7 @@ async function publish(api, currentContext) {
     for (const name of ['release-manifest.json', 'SHA256SUMS']) previousFiles.set(name, await readFile(path.join(bundleDirectory, 'previous', name)));
   }
   const result = await publishRelease({ api, context, files, previousRelease, previousFiles, notes: await readFile(path.join(bundleDirectory, 'notes.md'), 'utf8'), record });
-  if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, `Published [${result.tag}](https://github.com/${result.repository}/releases/tag/${result.tag}) as **${result.publisher}**. Release ID **${result.releaseId}**, source \`${result.sourceCommit}\`, ${result.assetCount} public downloads verified. Stable latest retained.\n`);
+  if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, `Published [${result.tag}](https://github.com/${result.repository}/releases/tag/${result.tag}) as **${result.publisher}**. Release ID **${result.releaseId}**, source \`${result.sourceCommit}\`, ${result.assetCount} public downloads verified. Release channel and latest verified.\n`);
   console.log(JSON.stringify(result, null, 2));
 }
 

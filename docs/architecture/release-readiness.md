@@ -6,7 +6,7 @@ Use the [development guide](../development.md) for commands, [CI/CD rules](ci-cd
 
 ## Native Candidate and Delivery
 
-[`2.0.0-alpha.4`](https://github.com/whalesky-labs/Liberty/releases/tag/v2.0.0-alpha.4) is published as a Native prerelease with 19 verified assets. Its source, publication identity, schema v13 migration and installer bundle are documented in the [alpha.4 release notes](../releases/2.0.0-alpha.4.md). The source version is now being prepared for **2.0.0**, which is not yet published or cleared for stable delivery. See the [2.0.0 preparation and blockers](../releases/2.0.0.md); the existing prerelease-only publisher and all security/acceptance gates remain enforced.
+[`2.0.0-alpha.4`](https://github.com/whalesky-labs/Liberty/releases/tag/v2.0.0-alpha.4) is published as a Native prerelease with 19 verified assets. Its source, publication identity, schema v13 migration and installer bundle are documented in the [alpha.4 release notes](../releases/2.0.0-alpha.4.md). The source version is now being prepared for **2.0.0**, which is not yet published or cleared for stable delivery. See the [2.0.0 preparation and blockers](../releases/2.0.0.md); the explicit stable/prerelease publisher retains all security and acceptance gates.
 
 `apps/native` is the only client, development, launch and release entry. Candidate packages retain `Liberty Native Candidate`, the separate `com.westng.liberty.native-candidate` profile and `productionReady:false`.
 
@@ -89,17 +89,17 @@ PR/main checks select suites by changed paths. High-risk changes, manual full ch
 
 ## Runtime and Supply Chain
 
-The [runtime manifest](../../packages/desktop-resources/runtime/runtime-manifest.json) and [model registry](../../packages/desktop-resources/runtime/models.json) are the version and asset authorities. Current defaults are runtime `2026.11.22-python311-security.1`, Python `3.11.18` and FunASR `1.3.9+liberty.local2`. Platform locks retain hashes.
+The [runtime manifest](../../packages/desktop-resources/runtime/runtime-manifest.json) and [model registry](../../packages/desktop-resources/runtime/models.json) are the version and asset authorities. Current defaults are runtime `2026.12.01-torch214-cpu.1`, Python `3.11.18` and FunASR `1.3.9+liberty.local2`. Platform locks retain hashes.
 
 Production installation verifies the fixed upstream wheel and reproduces the five authenticated vendor outputs before hash-locked pip installation. The [vendor recipe](../../python/funasr-runner/vendor/README.md) retains upstream identity, patch/source/output digests and licenses. The metadata patch moves `oss2` to an explicit extra and adds `six`; local package naming must not hide upstream advisories.
 
 `security-candidate` and `funasr-upgrade` remain explicit isolated profiles. Their locks, sidecar inputs and private runtime roots are validated independently; missing or changed inputs fail instead of falling back. Bundled input files do not make installation fully offline. See [Native runtime preparation](../../apps/native/README.md#运行时与安全候选) and [FunASR upgrade](../live-translation.md#funasr-升级候选).
 
-As recorded in the current [Python exception policy](../../python/funasr-runner/osv-scanner.toml), 20 Torch-related exceptions expired on **2026-11-30** and currently block the full gate. The [2.0.0 pre-publication verification](../releases/2.0.0.md#发布前复核--pre-publication-verification) separately records a fresh unfiltered scan of the three production Python locks: 20 Torch 2.2.2 advisory groups after alias deduplication. Each release must rerun the pinned scanners, retain filtered and unfiltered findings, and reject expired exceptions. A policy-filtered pass does not mean no vulnerabilities; overlapping platform inventories must not be summed as distinct findings.
+Production now pins Torch 2.14.1, torchaudio 2.11.1 and torchvision 0.29.2. The [Python exception policy](../../python/funasr-runner/osv-scanner.toml) explicitly contains no exceptions; retired Torch 2.2.2 candidate profiles receive unfiltered findings. The three production Python inventories, authenticated FunASR upstream identity and optional translation/overlap engines passed the pinned OSV scanner on 2026-12-01. This is package-version coverage, not a claim that all native libraries have no vulnerabilities. Intel additionally uses fixed conda-forge CPU assets recorded in the manifest, notices and SBOM; their native dependency coverage must be assessed separately. Each release reruns current scans rather than reusing this dated result.
 
 The scanner versions come from [dependency governance](../../config/dependency-governance.json). Native SBOM generation includes locked Go, production/development Python and root Node tooling, with FunASR upstream provenance. It covers the sole root pnpm importer and is not the installed inventory of interpreters, ffmpeg, models or all native libraries.
 
-Current locks retain Torch 2.2.2; the pinned Transformers 5.x Torch backend requires a newer Torch and is disabled. Supported model evidence must cover the four fixed FunASR models, not arbitrary Transformers models. An Intel runtime replacement requires reproducible sources, native-library licenses, pinned delivery, installed inventory and real device tests; an isolated experiment is not approval to change the default.
+The default runtime retains the pinned standalone CPython. Apple Silicon (macOS 14+) and Windows use upstream wheels; Intel (macOS 12+) uses application-managed, SHA-256-verified native CPU packages with offline installation, file verification and retained notices. Users do not install Conda or configure another environment. Intel native archives add about 197 MiB of downloads plus installation tools and occupy several GiB installed; ordinary-device storage/performance acceptance remains necessary. Successful imports do not certify arbitrary Transformers models.
 
 Before delivery:
 
@@ -143,7 +143,7 @@ Use synthetic or explicitly approved test data and the exact candidate path. Con
 
 The current installer-inclusive bundle contains **19 assets**: three archives, six platform manifests, three installers, three installer manifests, Native SBOM, notices, release manifest and `SHA256SUMS`. Every tag and its assets must remain bound to the same source commit.
 
-Publication binds the returned draft Release ID, rejects overwrites/unknown assets, verifies real uploaded bytes before public release, then checks unauthenticated downloads, the resolved tag commit, bot author, prerelease status and stable latest. Native 2.x prereleases use `prerelease:true` and `make_latest:false`. Transaction recovery and explicit manual-to-bot replacement are governed by [CI/CD publication rules](ci-cd.md#native-bot-发布事务), including immutable backup and fresh-gate requirements.
+Publication binds the returned draft Release ID, rejects overwrites/unknown assets, verifies real uploaded bytes before public release, then checks unauthenticated downloads, the resolved tag commit, bot author, prerelease status and stable latest. Native 2.x prereleases use `prerelease:true` and `make_latest:false`; explicit stable publication requires a matching stable version and verifies the resulting latest Release ID. Candidate application/profile identity remains unchanged. Transaction recovery and explicit manual-to-bot replacement are governed by [CI/CD publication rules](ci-cd.md#native-bot-发布事务), including immutable backup and fresh-gate requirements.
 
 Optional signed distribution additionally requires:
 

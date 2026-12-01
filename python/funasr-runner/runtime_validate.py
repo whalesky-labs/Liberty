@@ -94,10 +94,8 @@ def main():
     print(f"torchvision={torchvision.__version__}")
     print(f"torchaudio={torchaudio.__version__}")
     print(f"transformers={transformers.__version__}")
-    # The pinned FunASR Paraformer/VAD/punctuation/speaker implementations use
-    # Torch directly. Transformers 5 requires Torch >=2.6 for its own models;
-    # Intel macOS's final official Torch wheel is 2.2.2. Report that boundary
-    # explicitly; successful imports do not certify Transformers Torch models.
+    # Validate the actual installed backend; a successful import alone does not
+    # establish model accuracy or resource budgets on the target device.
     print(f"transformers_torch_backend={'enabled' if is_torch_available() else 'disabled'}")
     print(f"funasr={AutoModel.__module__}")
     print("torch runtime validation passed.")

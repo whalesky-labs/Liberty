@@ -386,10 +386,13 @@ def run(args, pins):
         overlap.optimize_separator(asr.model)
     load_seconds = time.monotonic() - started
     warmup_cache = {}
+    asr_seconds = 0.0
     for size, final in ((9600, False), (960, True)):
+        tick = time.monotonic()
         asr.generate(input=np.zeros(size, dtype=np.float32), cache=warmup_cache, is_final=final,
                      chunk_size=[0, 10, 5], encoder_chunk_look_back=4, decoder_chunk_look_back=1,
                      disable_pbar=True, disable_log=True)
+        asr_seconds = max(asr_seconds, time.monotonic() - tick)
     if model is not None:
         with torch.inference_mode():
             model(torch.zeros(1, 32000))
@@ -407,6 +410,8 @@ def run(args, pins):
         def emit(kind, **values):
             events.append(dict(type=kind, **values))
         decoder = live.Decoder(asr, vad, emit) if enhance is None else overlap.OverlapDecoder(lambda emit: live.Decoder(asr, vad, emit), enhance, emit)
+        if enhance is not None:
+            decoder.apply_preflight(asr_seconds)
         for offset in range(0, len(pcm), 3200):
             decoder.feed(pcm[offset:offset + 3200], offset // 32)
             if getattr(decoder, "enhancement_paused", False):

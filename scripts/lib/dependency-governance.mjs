@@ -161,7 +161,9 @@ export function assertOsvExceptionsAreGoverned(content, now = new Date()) {
 
   const entries = content.split(/^\[\[IgnoredVulns\]\]\s*$/m).slice(1);
   if (entries.length === 0) {
-    throw new Error("OSV policy contains no vulnerability-specific exceptions");
+    const active = content.split(/\r?\n/).map(line => line.replace(/#.*$/, '').trim()).filter(Boolean).join('\n');
+    if (active === 'IgnoredVulns = []') return;
+    throw new Error("OSV policy must explicitly declare no exceptions or list vulnerability-specific exceptions");
   }
 
   const seenIds = new Set();

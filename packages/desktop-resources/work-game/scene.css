@@ -1,0 +1,133 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font:
+    14px/1.4 system-ui,
+    sans-serif;
+  color: #2c372e;
+  background: #38493b;
+  --accent: #386244;
+}
+body[data-map="mine"] { --accent: #365b74; }
+body[data-map="factory"] { --accent: #956029; }
+body[data-map="convenience-store"] { --accent: #96523e; }
+main {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100vh;
+  position: relative;
+}
+#field {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  touch-action: none;
+}
+canvas {
+  display: block;
+}
+#controls {
+  background: #f8f5ed;
+  border-top: 2px solid #baa37d;
+  padding: 10px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+}
+h1 {
+  margin: 0;
+  font-size: 16px;
+}
+#actions,
+#pieces,
+#round {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+select,
+button {
+  color: inherit;
+  font: inherit;
+  background: #fff;
+  border: 1px solid #a5bdab;
+  border-radius: 5px;
+  min-height: 34px;
+  padding: 4px 9px;
+  max-width: 100%;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+#act {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+  min-width: 68px;
+}
+#notice {
+  flex-basis: 100%;
+  font-size: 13px;
+}
+#notice:empty {
+  display: none;
+}
+#pieces button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+#pieces button::before {
+  content: "";
+  width: 24px;
+  height: 24px;
+  background: url("station-pieces.svg") var(--col, 0%) var(--row, 0%) / 300% 300%;
+}
+#pieces button:nth-child(2) { --col: 50%; }
+#pieces button:nth-child(3) { --col: 100%; }
+[data-map="factory"] #pieces { --row: 50%; }
+[data-map="convenience-store"] #pieces { --row: 100%; }
+#pieces button.requested { box-shadow: inset 0 0 0 2px #ae843e; }
+#camera {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  gap: 3px;
+}
+#camera button {
+  width: 34px;
+  padding: 0;
+  font-size: 18px;
+  background: #fcf7e9;
+  color: #384138;
+  border-color: #82765d;
+  box-shadow: 0 2px 5px #29231944;
+}
+:focus-visible {
+  outline: 3px solid #2268b4;
+  outline-offset: -2px;
+}
+[hidden] {
+  display: none !important;
+}
+body.dark #controls,
+body.dark button,
+body.dark select {
+  background: #273b33;
+  color: #eef5ef;
+  border-color: #657b6f;
+}
+body.dark {
+  color: #eef5ef;
+}
+body.dark #act { background: var(--accent); color: #fff; }

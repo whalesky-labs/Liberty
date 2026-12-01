@@ -110,7 +110,7 @@ binary='./Liberty Native Candidate.app/Contents/MacOS/liberty-native'
 
 唯一清单是共享的 [runtime-manifest.json](../../packages/desktop-resources/runtime/runtime-manifest.json)，四个固定模型角色及其 pinned revision 和缓存发布脚本也从同一资源目录嵌入。默认生产配置已固定 Python 3.11.18、三平台依赖锁、builder、recipe 和五件 vendor 产物摘要。安装器下载固定原包，以托管 Python 的标准库模式构建 FunASR local2 修正版；逐件校验后，pip 从私有输入快照安装哈希锁依赖。普通安装无需调用者提供 sidecar，仍需联网下载其余依赖和模型。`security-candidate` 保持独立显式配置。托管安装先检查解释器完整版本，再校验依赖和模型；正常启动会对托管解释器做内容摘要缓存校验，文件变化时重新执行完整版本探针；显式 system Python 仍按系统解释器策略处理。
 
-当前默认支持范围限四个固定 FunASR 模型；Transformers 5.x 的 Torch 后端在保留 Torch 2.2.2 时停用。Torch 的已知漏洞按有期限的例外管理，必须按本次交付输入重新扫描；当前策略及期限见[发布要求](../../docs/architecture/release-readiness.md#runtime-and-supply-chain)，不能沿用历史通过记录。
+当前默认支持范围限四个固定 FunASR 模型，Torch 已升级到 2.14.1，生产漏洞例外清单为空。Intel 的 CPU 原生组件由应用固定下载、校验和安装；无需用户配置 Conda。依赖扫描、原生库清单与目标执行分别验收，当前要求见[发布要求](../../docs/architecture/release-readiness.md#runtime-and-supply-chain)，不能沿用历史通过记录。
 
 原生候选输入的显式交付流程：
 

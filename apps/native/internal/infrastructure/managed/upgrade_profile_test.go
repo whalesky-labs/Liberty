@@ -15,7 +15,7 @@ func TestFunASRUpgradeProfileKeepsProductionAndRejectsMixedInputs(t *testing.T) 
 	if err != nil || candidate == nil || selected.RuntimeVersion != "2026.11.25-funasr-1.4.29-candidate.1" {
 		t.Fatal("upgrade not selectable", err)
 	}
-	if selected.ModelSetVersion != m.ModelSetVersion || !reflect.DeepEqual(selected.LiveASR, m.LiveASR) || m.RuntimeVersion != "2026.11.22-python311-security.1" {
+	if selected.ModelSetVersion != m.ModelSetVersion || !reflect.DeepEqual(selected.LiveASR, m.LiveASR) || m.RuntimeVersion != "2026.12.01-torch214-cpu.1" {
 		t.Fatal("candidate modified production models or runtime")
 	}
 	wheel := false

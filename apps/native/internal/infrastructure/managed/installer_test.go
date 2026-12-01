@@ -36,6 +36,7 @@ func testInstaller(t *testing.T, platform, component, archive string) (*Installe
 	// runner. Production vendoring and isolated pip are covered separately by
 	// TestProductionVendorInstallation* using the actual pinned-input boundary.
 	i.Manifest.ProductionInputs = nil
+	i.Manifest.NativeInference = nil // Native package integrity has separate focused and acceptance tests.
 	i.inputs, i.InputDigest = nil, ""
 	i.Download = &Downloader{client: server.Client()}
 	a := &Asset{Name: filepath.Base(archive), SHA256: digest(string(data)), URLs: map[string]string{"official": server.URL + "/pinned/asset"}}

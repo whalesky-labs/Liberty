@@ -43,7 +43,8 @@ test("application inventory and build dependencies match the current supported i
   assert.deepEqual((await readdir(path.join(root, 'apps'))).filter(name => !name.startsWith('.')).sort(), ['native']);
   const workspace = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'));
   assert.deepEqual(Object.keys(workspace.devDependencies).sort(), ['@iconify-json/f7', '@iconify/utils', 'typescript']);
-  for (const field of ['dependencies', 'optionalDependencies']) assert.equal(workspace[field], undefined);
+  assert.deepEqual(workspace.dependencies, { phaser: '3.90.0' });
+  assert.equal(workspace.optionalDependencies, undefined);
   const lock = await readFile(path.join(root, 'pnpm-lock.yaml'), 'utf8');
   const importers = lock.match(/^importers:\n([\s\S]*?)(?=^\S)/m)?.[1];
   assert.ok(importers, 'Missing package manager input inventory');

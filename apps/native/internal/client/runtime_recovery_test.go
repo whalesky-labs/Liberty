@@ -47,6 +47,12 @@ func (service *runtimeRecoveryService) Install(_ context.Context, component stri
 func (service *runtimeRecoveryService) InstallAll(context.Context) error {
 	return service.action("install-all")
 }
+func (service *runtimeRecoveryService) PrepareSetup(_ context.Context, source string) error {
+	return service.action("setup:" + source)
+}
+func (service *runtimeRecoveryService) DismissSetup(context.Context) error {
+	return service.action("dismiss")
+}
 func (service *runtimeRecoveryService) Detect(_ context.Context, component string) error {
 	return service.action("detect:" + component)
 }

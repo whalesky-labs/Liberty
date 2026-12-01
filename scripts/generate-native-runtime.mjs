@@ -8,6 +8,7 @@ const runtime = 'packages/desktop-resources/runtime';
 const inputs = new Map([
  ['runtime-manifest.json', `${runtime}/runtime-manifest.json`],
  ['live-overlap-NOTICES.txt', `${runtime}/live-overlap-NOTICES.txt`],
+ ['native-inference-NOTICES.txt', `${runtime}/native-inference-NOTICES.txt`],
  ['live-translation-NOTICES.txt', `${runtime}/live-translation-NOTICES.txt`],
  ...['runner.py', 'live_runner.py', 'live_overlap.py', 'translation_runner.py', 'runtime_validate.py', 'runtime_warmup.py', 'requirements-lock-darwin-aarch64.txt', 'requirements-lock-darwin-x64.txt', 'requirements-lock-windows-x64.txt'].map(name => [name, `python/funasr-runner/${name}`]),
  ['build_vendor_wheel.py', 'python/funasr-runner/tools/build_vendor_wheel.py'],

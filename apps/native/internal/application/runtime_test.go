@@ -20,6 +20,9 @@ type runtimeMemory struct {
 	writes   int
 }
 
+func (m *runtimeMemory) RuntimeSetupRequired(context.Context) (bool, error) { return false, nil }
+func (m *runtimeMemory) DismissRuntimeSetup(context.Context) error          { return nil }
+
 func newRuntimeMemory() *runtimeMemory {
 	s := domain.DefaultRuntimeSettings()
 	s.DownloadSource = "official"

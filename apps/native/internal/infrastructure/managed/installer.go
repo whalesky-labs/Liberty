@@ -266,7 +266,7 @@ func (i *Installer) InstallTool(ctx context.Context, component string, generatio
 			executable = ""
 		}
 	}
-	if executable != "" {
+	if executable != "" && (component != "python" || i.nativeInferenceReady(directory)) {
 		if i.validate(ctx, component, executable, true, log) == nil {
 			return i.publish(root, component, generation, executable, i.Manifest.RuntimeVersion)
 		}
@@ -358,6 +358,9 @@ func (i *Installer) InstallTool(ctx context.Context, component string, generatio
 		}
 	}
 	if component == "python" {
+		if err := i.installNativeInference(ctx, root, directory, executable, log); err != nil {
+			return domain.RuntimeArtifact{}, err
+		}
 		if err := i.ensureProductionVendor(ctx, executable, log); err != nil {
 			return domain.RuntimeArtifact{}, err
 		}
@@ -483,6 +486,11 @@ func (i *Installer) validate(ctx context.Context, component, executable string, 
 	args := []string{"-hide_banner", "-version"}
 	if component == "python" {
 		timeout = 90 * time.Second
+		if i.nativeInference() != nil {
+			// First Intel extension loads may include Rosetta translation. Keep a
+			// finite budget while allowing the measured cold-start validation.
+			timeout = 4 * time.Minute
+		}
 		args = []string{filepath.Join(i.Resources, "runtime_validate.py")}
 		if managed {
 			args = append([]string{"-I"}, args...)

@@ -33,6 +33,21 @@ export function assertPrereleaseVersion(version, otherVersions = []) {
   return `v${version}`;
 }
 
+export function assertReleaseVersion(version, otherVersions = []) {
+  assertNativeVersion(version, otherVersions);
+  assert.match(version, /^2\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?$/, 'Native publication accepts only 2.x releases without build metadata');
+  return `v${version}`;
+}
+
+export function publicationChannel(context) {
+  const channel = context.releaseChannel ?? 'prerelease';
+  assert.ok(['prerelease', 'stable'].includes(channel), 'Explicit publication channel is invalid');
+  assertReleaseVersion(context.version);
+  assert.equal(context.version.includes('-'), channel === 'prerelease', 'Version and publication channel differ');
+  if (channel === 'stable') assert.ok(!context.replaceReleaseId && !context.recoveryRunId, 'Stable publication cannot replace another Release');
+  return channel;
+}
+
 export function assertCandidateRun(run, jobs, repository, runId) {
   assert.equal(run.id, positiveId(runId));
   assert.equal(run.repository?.full_name, repository, 'Candidate repository differs');
@@ -141,7 +156,7 @@ export function restoreReleaseBackup(bundle, currentFiles, context, workflowSour
 }
 
 export function verifyReleasePayload(files, { version, sourceCommit, license }) {
-  assertPrereleaseVersion(version);
+  assertReleaseVersion(version);
   sha(sourceCommit);
   sameNames(files.keys(), releaseAssetNames(version).filter(name => !['release-manifest.json', 'SHA256SUMS'].includes(name)));
   const notices = files.get('native-go-NOTICES.txt');
@@ -176,10 +191,11 @@ export function verifyReleasePayload(files, { version, sourceCommit, license }) 
 }
 
 export function assembleRelease(payload, context) {
+  const stable = publicationChannel(context) === 'stable';
   verifyReleasePayload(payload, context);
   const manifest = {
-    format: 2, repository: context.repository, version: context.version, tag: assertPrereleaseVersion(context.version), sourceCommit: context.sourceCommit,
-    channel: 'candidate', prerelease: true, makeLatest: false, productionReady: false, signed: false, notarized: false, productionSecurityClearance: false,
+    format: 2, repository: context.repository, version: context.version, tag: assertReleaseVersion(context.version), sourceCommit: context.sourceCommit,
+    channel: 'candidate', prerelease: !stable, makeLatest: stable, productionReady: false, signed: false, notarized: false, productionSecurityClearance: false,
     validation: { workflowRunId: context.candidateRunId, headSha: context.sourceCommit, conclusion: 'success', fullGate: 'success', securityPolicyScan: 'success', targetsExecutedByCI: releaseTargets },
     originalWorkflowArtifacts: context.artifacts.map(({ id, name, size_in_bytes, digest }) => ({ id, name, bytes: size_in_bytes, digest })).sort((a, b) => a.name.localeCompare(b.name)),
     assets: [...payload].sort(([a], [b]) => a.localeCompare(b)).map(([name, bytes]) => describe(name, bytes)),
@@ -257,7 +273,7 @@ export function releaseMarkers(context, files) {
 }
 
 export function releaseNotes(changelog, context, files) {
-  assertPrereleaseVersion(context.version);
+  publicationChannel(context);
   const version = context.version.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const heading = new RegExp(`^##[ \\t]+(?:\\[v?${version}\\]|v?${version})(?:[ \\t]+-[ \\t]+[^\\r\\n]*)?[ \\t]*\\r?$`, 'm');
   const match = changelog.match(heading);
@@ -274,7 +290,7 @@ function assertBotRelease(release, context, files) {
   assert.equal(release.tag_name, context.tag);
   assert.ok([context.sourceCommit, 'main'].includes(release.target_commitish), 'Release creation target differs');
   assert.equal(release.name, `Liberty ${context.tag}`);
-  assert.equal(release.prerelease, true);
+  assert.equal(release.prerelease, publicationChannel(context) !== 'stable');
   assert.equal(release.author?.login, 'github-actions[bot]', 'Publication must use the GitHub Actions bot token');
   assert.equal(release.author?.type, 'Bot');
   assert.ok(releaseMarkers(context, files).every(marker => release.body?.includes(marker)), 'Existing bot draft belongs to different inputs');
@@ -309,12 +325,22 @@ export async function findRelease(api, tag) {
 }
 
 export async function publishRelease({ api, context, files, previousRelease = null, previousFiles = null, notes, record = async () => {} }) {
+  const stable = publicationChannel(context) === 'stable';
   const assets = verifyReleaseBundle(files, context);
   assert.ok(releaseMarkers(context, files).every(marker => notes.includes(marker)), 'Release notes do not bind the verified bundle');
-  assert.deepEqual(stableIdentity(await api.json('releases/latest')), context.stableLatest, 'Stable latest changed before publication');
   const tagCommit = await resolveTag(api, context.tag);
   if (tagCommit) assert.equal(tagCommit, context.sourceCommit, 'Refusing to move the immutable tag');
   let release = await findRelease(api, context.tag);
+  if (stable && !release && context.stableLatest) {
+    const current = /^v(\d+)\.(\d+)\.(\d+)$/.exec(context.stableLatest.tag);
+    assert.ok(current, 'Existing stable latest has an unsupported version');
+    const before = current.slice(1).map(BigInt);
+    const after = context.version.split('.').map(BigInt);
+    const difference = after.map((n, index) => n - before[index]).find(n => n !== 0n);
+    assert.ok(difference !== undefined && difference > 0n, 'Stable publication cannot downgrade latest');
+  }
+  const expectedLatest = stable && release && !release.draft ? { id: release.id, tag: context.tag } : context.stableLatest;
+  assert.deepEqual(stableIdentity(await api.json('releases/latest')), expectedLatest, 'Stable latest changed before publication');
   if (release?.author?.type === 'User') {
     release = await api.json(`releases/${positiveId(release.id)}`);
     assert.ok(release, 'Original Release disappeared before replacement');
@@ -339,7 +365,7 @@ export async function publishRelease({ api, context, files, previousRelease = nu
   if (!release) {
     // Existing tags define the immutable source. Their creation target is unused;
     // main avoids GitHub's workflow-write check on historical target commits.
-    release = await api.json('releases', { method: 'POST', body: { tag_name: context.tag, target_commitish: tagCommit ? 'main' : context.sourceCommit, name: `Liberty ${context.tag}`, body: notes, draft: true, prerelease: true, make_latest: 'false' } });
+    release = await api.json('releases', { method: 'POST', body: { tag_name: context.tag, target_commitish: tagCommit ? 'main' : context.sourceCommit, name: `Liberty ${context.tag}`, body: notes, draft: true, prerelease: !stable, make_latest: 'false' } });
     assertBotRelease(release, context, files);
     assert.equal(release.draft, true);
     await record({ status: 'draft', releaseId: release.id, previousReleaseId: context.replaceReleaseId ?? null });
@@ -382,17 +408,18 @@ export async function publishRelease({ api, context, files, previousRelease = nu
     assert.deepEqual(stableIdentity(await api.json('releases/latest')), context.stableLatest);
     // Include all identity fields on every PATCH: an omitted tag_name can cause
     // GitHub to assign a temporary untagged identity to a draft.
-    await api.json(`releases/${releaseId}`, { method: 'PATCH', body: { tag_name: context.tag, target_commitish: beforePublishTag ? 'main' : context.sourceCommit, name: `Liberty ${context.tag}`, body: `${notes}\n\nRelease ID: \`${releaseId}\` · Source commit: \`${context.sourceCommit}\` · Assets: **${assets.length}**.\n`, draft: false, prerelease: true, make_latest: 'false' } });
+    await api.json(`releases/${releaseId}`, { method: 'PATCH', body: { tag_name: context.tag, target_commitish: beforePublishTag ? 'main' : context.sourceCommit, name: `Liberty ${context.tag}`, body: `${notes}\n\nRelease ID: \`${releaseId}\` · Source commit: \`${context.sourceCommit}\` · Assets: **${assets.length}**.\n`, draft: false, prerelease: !stable, make_latest: stable ? 'true' : 'false' } });
     release = await inspect(true, false);
     assert.ok(release.published_at);
   }
   assert.equal(await resolveTag(api, context.tag), context.sourceCommit, 'Published tag does not bind the source commit');
-  assert.deepEqual(stableIdentity(await api.json('releases/latest')), context.stableLatest, 'Prerelease changed stable latest');
+  const latest = stable ? { id: releaseId, tag: context.tag } : context.stableLatest;
+  assert.deepEqual(stableIdentity(await api.json('releases/latest')), latest, 'Published latest differs from the selected channel');
   for (const asset of release.assets) {
     const bytes = await api.asset(asset, false);
     assert.ok(bytes.equals(files.get(asset.name)), `Public download differs: ${asset.name}`);
   }
-  const result = { status: 'published', repository: context.repository, tag: context.tag, sourceCommit: context.sourceCommit, workflowSourceCommit: context.workflowSourceCommit, recoveryRunId: context.recoveryRunId ?? null, releaseId, previousReleaseId: context.replaceReleaseId ?? null, publisher: release.author.login, draft: false, prerelease: true, stableLatest: context.stableLatest, candidateRunId: context.candidateRunId, assetCount: assets.length, publicDownloadsVerified: true, assets: release.assets.map(({ id, name, size, digest }) => ({ id, name, size, digest })) };
+  const result = { status: 'published', repository: context.repository, tag: context.tag, sourceCommit: context.sourceCommit, workflowSourceCommit: context.workflowSourceCommit, recoveryRunId: context.recoveryRunId ?? null, releaseId, previousReleaseId: context.replaceReleaseId ?? null, publisher: release.author.login, draft: false, prerelease: !stable, stableLatest: latest, candidateRunId: context.candidateRunId, assetCount: assets.length, publicDownloadsVerified: true, assets: release.assets.map(({ id, name, size, digest }) => ({ id, name, size, digest })) };
   await record(result);
   return result;
 }

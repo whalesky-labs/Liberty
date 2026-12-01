@@ -88,6 +88,7 @@ type Workspace struct {
 	resources                 *ResourcesView
 	resourceService           *application.Resources
 	workClient                *client.WorkController
+	workScenes                *workGameHost
 	workMarket                *WorkMarketView
 	farm                      *FarmView
 	workGame                  *WorkGameView
@@ -143,10 +144,14 @@ func (w *Workspace) AttachPet(service *application.Pet, record ...func(diagnosti
 func (w *Workspace) AttachWork(service *application.Work) {
 	changed := func() {
 		if !w.closed {
+			if w.workScenes != nil {
+				w.workScenes.publish()
+			}
 			w.main.Invalidate()
 		}
 	}
 	w.workClient = client.NewWorkController(service, mygo.RunOnMain, changed)
+	w.workScenes = attachWorkGame(w)
 	w.workMarket = &WorkMarketView{Client: w.workClient, Locale: w.view.Locale, Open: w.navigate}
 	w.farm = &FarmView{Client: w.workClient, Locale: w.view.Locale, Back: func() { w.navigate("/work-market") }, Choose: w.chooseCrop}
 	w.workGame = &WorkGameView{Client: w.workClient, Locale: w.view.Locale, Back: func() { w.navigate("/work-market") }, OpenAssembly: func() { w.openAssemblyPractice() }, OpenAssemblyCare: w.openAssemblyCare}
@@ -724,7 +729,11 @@ func (w *Workspace) navigateTo(path string) {
 			w.runtime.search = ""
 		}
 	}
-	w.tab = strings.Split(path, "?")[0]
+	previousTab := w.tab
+	w.tab = pathname
+	if w.workScenes != nil && previousTab != pathname {
+		w.workScenes.switchRoute(pathname)
+	}
 	if w.runtime != nil {
 		w.runtime.Client.SetVisible(w.tab == "/settings" || w.tab == "/jobs/new")
 	}
@@ -841,6 +850,9 @@ func (w *Workspace) View(c *ui.Context) {
 	statusMessage, statusTone := w.shellStatus()
 	shell := Shell{Locale: w.view.Locale, Route: w.tab, Source: w.view.Source, Version: presentation.Version, Preferences: w.preferences, ActiveJobs: w.controller.Page.Counts.Processing, StatusMessage: statusMessage, StatusTone: statusTone, ModeReadFailed: w.processingModeError, ModeReadBusy: w.processingModeBusy, RetryMode: w.retryProcessingMode,
 		TitlebarActions: func(c *ui.Context) {
+			if w.workScenes != nil && workSceneKey(w.tab) != "" {
+				w.workScenes.toggle(c)
+			}
 			if w.tab == "/live" && w.live != nil {
 				w.live.titlebarActions(c)
 			}
@@ -849,6 +861,8 @@ func (w *Workspace) View(c *ui.Context) {
 		CanBack: w.navigation.CanTravel(-1, w.canRevisit), CanForward: w.navigation.CanTravel(1, w.canRevisit),
 		Navigate: w.navigate, Available: w.canNavigate, Content: func(c *ui.Context) {
 			switch {
+			case w.workScenes != nil && w.workScenes.view != nil && workSceneKey(w.tab) != "":
+				w.workScenes.show(c)
 			case w.tab == "/live" && w.live != nil:
 				w.live.Locale = w.view.Locale
 				w.live.View(c)
@@ -921,7 +935,20 @@ func (w *Workspace) View(c *ui.Context) {
 	if w.metrics != nil {
 		shell.Metrics = w.metrics.Value
 	}
+	if w.runtime != nil {
+		w.runtime.openGuide = nil
+		if shell.Source == "local" {
+			w.runtime.openGuide = w.runtime.Client.OpenSetup
+		}
+	}
 	shell.View(c)
+	if w.runtime != nil && shell.Source == "local" {
+		w.runtime.Locale = w.view.Locale
+		colors := presentation.PreferenceColors(c.Theme().Dark, shell.Preferences)
+		ui.Themed(c, &colors.Theme).Children(func() {
+			w.runtime.Setup(c, w.openRuntimeSettings)
+		})
+	}
 }
 
 func (w *Workspace) openResult(id, locale string) {

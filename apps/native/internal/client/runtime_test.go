@@ -26,6 +26,8 @@ func (s runtimeService) Install(_ context.Context, c string) error {
 	return nil
 }
 func (s runtimeService) InstallAll(context.Context) error                   { return nil }
+func (s runtimeService) PrepareSetup(context.Context, string) error         { s.actions <- "setup"; return nil }
+func (s runtimeService) DismissSetup(context.Context) error                 { s.actions <- "dismiss"; return nil }
 func (s runtimeService) Detect(context.Context, string) error               { return nil }
 func (s runtimeService) SwitchSource(context.Context, string, string) error { return nil }
 func (s runtimeService) SelectDownloadSource(_ context.Context, source string) error {

@@ -44,6 +44,7 @@ async function check() {
   await run(process.execPath, [path.join(root, "scripts/generate-native-export.mjs"), "--check"], { cwd: root });
   await run(process.execPath, [path.join(root, "scripts/generate-native-presentation.mjs"), "--check"], { cwd: root });
   await run(process.execPath, [path.join(root, "scripts/generate-native-work-art.mjs"), "--check"], { cwd: root });
+  await run(process.execPath, [path.join(root, "scripts/generate-native-work-game.mjs"), "--check"], { cwd: root });
   await run(process.execPath, [path.join(root, "scripts/generate-native-pet-art.mjs"), "--check"], { cwd: root });
   await run(process.execPath, [path.join(root, "scripts/generate-native-pet.mjs"), "--check"], { cwd: root });
   await run(process.execPath, [path.join(root, "scripts/generate-native-redemption.mjs"), "--check"], { cwd: root });

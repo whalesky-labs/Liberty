@@ -1,8 +1,16 @@
 # Generated from scripts/ci/workflows.mjs; run pnpm ci:generate.
-name: "Publish Native Prerelease"
+name: "Publish Native Release"
 on:
   workflow_dispatch:
     inputs:
+      release_channel:
+        description: "Explicit publication channel; version must match"
+        type: "choice"
+        options:
+          - "prerelease"
+          - "stable"
+        required: true
+        default: "prerelease"
       candidate_run_id:
         description: "Successful three-platform Build Native Candidates run ID"
         type: "string"
@@ -50,6 +58,7 @@ jobs:
         env:
           GH_TOKEN: "${{ github.token }}"
           NATIVE_CANDIDATE_RUN_ID: "${{ inputs.candidate_run_id }}"
+          NATIVE_RELEASE_CHANNEL: "${{ inputs.release_channel }}"
           NATIVE_REPLACE_RELEASE_ID: "${{ inputs.replace_release_id }}"
           NATIVE_RECOVERY_RUN_ID: "${{ inputs.recovery_run_id }}"
         run: "node scripts/publish-native-release.mjs prepare"
@@ -89,6 +98,7 @@ jobs:
         env:
           GH_TOKEN: "${{ github.token }}"
           NATIVE_CANDIDATE_RUN_ID: "${{ inputs.candidate_run_id }}"
+          NATIVE_RELEASE_CHANNEL: "${{ inputs.release_channel }}"
           NATIVE_REPLACE_RELEASE_ID: "${{ inputs.replace_release_id }}"
           NATIVE_RECOVERY_RUN_ID: "${{ inputs.recovery_run_id }}"
           NATIVE_EXPECTED_SOURCE_COMMIT: "${{ needs.prepare.outputs.source_commit }}"
@@ -101,7 +111,7 @@ jobs:
           if-no-files-found: "error"
           retention-days: 14
   publish:
-    name: "Publish verified prerelease as bot"
+    name: "Publish verified release as bot"
     needs:
       - "prepare"
       - "quality"
@@ -131,6 +141,7 @@ jobs:
         env:
           GH_TOKEN: "${{ github.token }}"
           NATIVE_CANDIDATE_RUN_ID: "${{ inputs.candidate_run_id }}"
+          NATIVE_RELEASE_CHANNEL: "${{ inputs.release_channel }}"
           NATIVE_REPLACE_RELEASE_ID: "${{ inputs.replace_release_id }}"
           NATIVE_RECOVERY_RUN_ID: "${{ inputs.recovery_run_id }}"
           NATIVE_EXPECTED_SOURCE_COMMIT: "${{ needs.prepare.outputs.source_commit }}"

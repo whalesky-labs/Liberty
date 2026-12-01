@@ -289,3 +289,18 @@ def test_phrase_tail_reaches_asr_frontend(live, monkeypatch, start_ms, duration_
     assert len(finals) == 1
     assert (finals[0]["startMs"], finals[0]["endMs"]) == (start_ms, end_ms)
     assert finals[0]["text"].endswith("tail")
+
+
+def test_generated_silence_skips_idle_lane_but_keeps_delayed_speech(live, monkeypatch):
+    decoder, _, vad, _ = decoder_fixture(live, monkeypatch, lambda *_: [])
+    assert decoder.skip_generated_silence(100, 0)
+    assert decoder.end_ms == decoder.vad_base == decoder.cursor_ms == 100
+    assert vad.calls == 0
+    decoder.history.extend(b"\x01\x00" * 1600)
+    assert not decoder.skip_generated_silence(100, 100)
+    assert decoder.end_ms == 100
+    decoder.history.clear()
+    decoder.active = True
+    assert not decoder.skip_generated_silence(100, 100)
+    decoder.active = False
+    assert not decoder.skip_generated_silence(100, 200)

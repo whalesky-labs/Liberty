@@ -108,6 +108,7 @@ type RuntimeOverview struct {
 type RuntimeSourceOption struct{ ID, Name string }
 type RuntimePanel struct {
 	Overview       RuntimeOverview
+	SetupRequired  bool
 	DownloadSource string
 	Sources        []RuntimeSourceOption
 	Logs           map[string]string

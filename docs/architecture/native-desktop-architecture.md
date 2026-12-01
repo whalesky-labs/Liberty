@@ -91,6 +91,7 @@ API Key 与 Token 只保存在 Keychain / Windows Credential Manager，数据库
 | `packages/desktop-resources/templates/meeting-minutes.docx` | `pnpm native:export:generate` |
 | `packages/desktop-resources/i18n/` 与 `presentation/` | `pnpm native:presentation:generate` |
 | `packages/desktop-resources/images/` 农场与工作素材 | `pnpm native:work-art:generate` |
+| `packages/desktop-resources/work-game/` 和根锁文件中的 Phaser | `pnpm native:work-game:generate` 生成原生随包场景、引擎和 NOTICE |
 | `packages/desktop-resources/` 的 `pet/`、`images/pet/` 和 `redemption/` | `pnpm native:pet:generate`、`pnpm native:pet-art:generate`、`pnpm native:redemption:generate` |
 
 上述生成器从共享源、Runner 和平台锁读取输入。`native:compat` 使用独立、脱敏且逐文件验证摘要的历史黄金样本；Native 的恢复 journal、跨进程锁和文件写入使用自己的回归测试。资源清单及维护方法见[桌面共享资源](../../packages/desktop-resources/README.md)。

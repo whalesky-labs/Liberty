@@ -1,4 +1,5 @@
 import { overlapComponents } from "./lib/live-overlap-inputs.mjs";
+import { nativeInferenceComponents } from "./lib/native-inference-inputs.mjs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
@@ -46,7 +47,10 @@ for (const { name, version } of parseGoModules(goModule)) add("golang", name, ve
 
 const pnpmLock = await readFile(path.join(repositoryRoot, "pnpm-lock.yaml"), "utf8");
 assertNodeLockHasIntegrity(pnpmLock);
-for (const { name, version } of nativeNodeDependencies(pnpmLock, rootPackage)) add("npm", name, version, "pnpm-lock.yaml", "root-build-tools");
+for (const { name, version } of nativeNodeDependencies(pnpmLock, rootPackage)) {
+  const role = name === "phaser" || name === "eventemitter3" ? "embedded-work-game" : "root-build-tools";
+  add("npm", name, version, "pnpm-lock.yaml", role);
+}
 
 const pythonLocks = PYTHON_LOCK_FILES;
 for (const lock of pythonLocks) {
@@ -66,6 +70,7 @@ const vendorRecipe = JSON.parse(productionSources.get("recipe.json").toString("u
 const localPurl = `pkg:pypi/funasr@${encodeURIComponent(vendorRecipe.output.version)}`;
 components.get(`pypi:funasr@${vendorRecipe.output.version}`).hashes = [{ alg: "SHA-256", content: vendorRecipe.output.sha256 }];
 for (const component of [...translationComponents(await loadRuntimeInputManifest(repositoryRoot)), ...overlapComponents(await loadRuntimeInputManifest(repositoryRoot))]) components.set(`pypi:${component.name}@${component.version}`, component);
+for (const component of nativeInferenceComponents(await loadRuntimeInputManifest(repositoryRoot))) components.set(component.purl, component);
 const bloubSourcePath = "packages/desktop-resources/presentation/bloub/source.json";
 const bloub = JSON.parse(await readFile(path.join(repositoryRoot, bloubSourcePath), "utf8"));
 components.set(`generic:bloub@${bloub.commit}`, {
@@ -94,7 +99,7 @@ const document = {
     properties: [
       { name: "liberty:sbom:node-version", value: process.version },
       { name: "liberty:sbom:source-locks", value: ["pnpm-lock.yaml", "apps/native/go.mod", "apps/native/go.sum", ...pythonLocks, sourceSBOMPath].join(",") },
-      { name: "liberty:sbom:scope", value: "Lock inventory: Native Go modules, production Python dependencies across three runtime targets including the local FunASR wheel and its authenticated upstream identity, optional CTranslate2 wheels, Python development tools, and transitive root pnpm build tools. Excludes other pnpm importers, candidate runtime inputs, interpreter/toolchain binaries, FFmpeg, native libraries embedded in Python wheels and model assets. Not an installed or packaged inventory." },
+      { name: "liberty:sbom:scope", value: "Lock inventory: Native Go modules, production Python dependencies across three runtime targets including the local FunASR wheel and its authenticated upstream identity, optional CTranslate2 wheels, the pinned Intel native inference package inventory, Python development tools, and transitive root pnpm build tools. Excludes other pnpm importers, candidate runtime inputs, interpreter/toolchain binaries, FFmpeg, unlisted native libraries embedded in Python wheels and model assets. Not an installed or packaged inventory." },
     ],
   },
   components: [...components.values()].sort((left, right) => left.purl.localeCompare(right.purl)),

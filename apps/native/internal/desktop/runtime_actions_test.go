@@ -30,6 +30,14 @@ func (service *runtimeInteractionService) InstallAll(context.Context) error {
 	service.calls <- runtimeInteractionCall{operation: "install-all"}
 	return service.nextError
 }
+func (service *runtimeInteractionService) PrepareSetup(_ context.Context, source string) error {
+	service.calls <- runtimeInteractionCall{operation: "setup", source: source}
+	return service.nextError
+}
+func (service *runtimeInteractionService) DismissSetup(context.Context) error {
+	service.calls <- runtimeInteractionCall{operation: "dismiss"}
+	return service.nextError
+}
 func (service *runtimeInteractionService) Detect(_ context.Context, component string) error {
 	service.calls <- runtimeInteractionCall{operation: "detect", component: component}
 	return service.nextError

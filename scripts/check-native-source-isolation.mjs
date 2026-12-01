@@ -32,6 +32,7 @@ export const nativeGeneration = Object.freeze([
   { script: 'generate-native-export.mjs', outputs: ['apps/native/internal/infrastructure/minutesdocx/meeting-minutes.docx'] },
   { script: 'generate-native-presentation.mjs', outputs: ['resources_generated.go', 'sidebar-mascot.webp', 'application-icon.png', 'bloub_frames_generated.json.gz'].map(name => `${presentation}/${name}`) },
   { script: 'generate-native-work-art.mjs', outputs: [`${presentation}/work_art_generated.go`, `${presentation}/work-art`] },
+  { script: 'generate-native-work-game.mjs', outputs: ['apps/native/internal/desktop/game-bundle'] },
   { script: 'generate-native-pet-art.mjs', outputs: [`${presentation}/pet_art_generated.go`, `${presentation}/pet-art`] },
   { script: 'generate-native-pet.mjs', outputs: ['apps/native/internal/domain/pet_generated.go'] },
   { script: 'generate-native-redemption.mjs', outputs: ['apps/native/internal/domain/pet_redemption_key_generated.go'] },

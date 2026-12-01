@@ -312,6 +312,9 @@ func TestSettingsTrailingControlsAlignAcrossEverySection(t *testing.T) {
 					t.Fatal("appearance language selector missing")
 				}
 				appearanceEdge := localeField.Bounds.X + localeField.Bounds.W
+				languageGroup, _ := appearanceTester.AccessByRole(ui.RoleHeading, view.msg("languageGroup"))
+				languageSubtitle, _ := appearanceTester.AccessByRole(ui.RoleText, view.msg("languageDisplayHint"))
+				headerGap := languageGroup.Bounds.Y - languageSubtitle.Bounds.Y - languageSubtitle.Bounds.H
 
 				for _, section := range []string{"appearance", "languageDisplay", "performance", "runtimeOverview", "processingDefaults", "localRuntime", "speechModels", "runtimeDownloads", "accessPermissions", "remoteCompatibility", "diagnostics", "experiments", "about", "voice"} {
 					t.Run(section, func(t *testing.T) {
@@ -326,6 +329,31 @@ func TestSettingsTrailingControlsAlignAcrossEverySection(t *testing.T) {
 								t.Fatalf("settings control missing for trailing-edge check: %s (%v)", target.name, control)
 							}
 							controls = append(controls, control)
+						}
+						if runtimeSettingsSection(section) {
+							firstGroup := map[string]string{"localRuntime": "runtimeSetupGroup", "speechModels": "runtimeModelsGroup", "runtimeDownloads": "downloadsGroup"}[section]
+							group, _ := tester.AccessByRole(ui.RoleHeading, view.msg(firstGroup))
+							subtitle, _ := tester.AccessByRole(ui.RoleText, view.msg(settingsHintKey(section)))
+							gap := group.Bounds.Y - subtitle.Bounds.Y - subtitle.Bounds.H
+							if group.Bounds.X != languageGroup.Bounds.X || math.Abs(float64(gap-headerGap)) > 1 {
+								t.Errorf("%s starts at x=%v with header gap %v; Language & Display uses x=%v, gap %v", section, group.Bounds.X, gap, languageGroup.Bounds.X, headerGap)
+							}
+							for _, control := range controls {
+								if math.Abs(float64(control.Bounds.X+control.Bounds.W-appearanceEdge)) > 1 {
+									t.Errorf("%s does not share the settings control edge %v: %+v", section, appearanceEdge, control.Bounds)
+								}
+							}
+							labels := map[string][]string{
+								"localRuntime":     {"managedRuntime", "runtimeResourcePython", "runtimeResourceFfmpeg", "speechModels"},
+								"speechModels":     {"runtimeResourceFunasr", "liveASRModel", "liveTranslationModels", "localRuntime"},
+								"runtimeDownloads": {"runtimeDownloadSource", "runtimeInstallLog", "localRuntime"},
+							}
+							for _, key := range labels[section] {
+								label, ok := tester.AccessByRole(ui.RoleText, view.msg(key))
+								if !ok || label.Bounds.X != languageGroup.Bounds.X {
+									t.Errorf("%s label %s must align with the settings group heading at x=%v: %+v", section, key, languageGroup.Bounds.X, label.Bounds)
+								}
+							}
 						}
 						for index := 1; index < len(controls); index++ {
 							first, control := controls[0], controls[index]

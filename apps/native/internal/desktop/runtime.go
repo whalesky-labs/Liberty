@@ -21,6 +21,10 @@ type RuntimeView struct {
 	logComponent      string
 	expandedComponent string
 	logsExpanded      bool
+	setupSource       string
+	setupShowing      bool
+	carousel          setupCarousel
+	openGuide         func()
 }
 
 func (v *RuntimeView) msg(key string) string { return presentation.Message(v.Locale, "settings."+key) }
@@ -40,10 +44,12 @@ func (v *RuntimeView) View(c *ui.Context) {
 		v.Live.EnsureModelStatus()
 	}
 	settingsPageWithHeader(c, v.Locale, section, func() {
-		if v.Client.PanelAvailable() {
+		if section == "localRuntime" && v.Client.PanelAvailable() {
 			status := v.Client.Panel.Overview
-			busy := v.Client.Busy || v.Client.Refreshing() || status.Python.Operation.Active() || status.FFmpeg.Operation.Active() || status.Models.Operation.Active() || v.Live != nil && (v.Live.Busy || v.Live.Preparing)
-			ui.Text(c, v.msg(runtimeOverviewKey(status.Status))).FontSize(12).Padding(4, 10).Radius(14).Background(palette(c).Selected).Role(ui.RoleStatus).Busy(busy).SingleLine()
+			if v.openGuide != nil && ui.Button(c, localized(v.Locale, "打开配置引导", "Open setup guide")).Disabled(v.Client.SetupSaving).Clicked() {
+				v.openGuide()
+			}
+			ui.Text(c, v.msg(runtimeOverviewKey(status.Status))).FontSize(12).Padding(4, 10).Radius(6).Background(palette(c).Subpanel).Role(ui.RoleStatus).Busy(v.installBusy()).SingleLine()
 		}
 	}, func() {
 		if v.Client.Error != nil {
@@ -51,10 +57,12 @@ func (v *RuntimeView) View(c *ui.Context) {
 			if v.Client.ReadError != nil {
 				message = localized(v.Locale, "运行环境状态读取失败，请重试。", "Could not read runtime status. Please retry.")
 			}
-			ui.Text(c, message).TextColor(c.Theme().Danger).Role(ui.RoleAlert).Selectable()
-			if ui.Button(c, presentation.Message(v.Locale, "common.retry")).Disabled(v.Client.Busy || v.Client.Refreshing()).Clicked() {
-				v.Client.Refresh()
-			}
+			ui.Row(c).FillWidth().Padding(0, 14).Gap(12).AlignItems(ui.Center).Children(func() {
+				ui.Text(c, message).Grow(1).TextColor(c.Theme().Danger).Role(ui.RoleAlert).Selectable()
+				if ui.Button(c, presentation.Message(v.Locale, "common.retry")).Disabled(v.Client.Busy || v.Client.Refreshing()).Clicked() {
+					v.Client.Refresh()
+				}
+			})
 		}
 		panel := v.Client.Panel
 		if !v.Client.PanelAvailable() {
@@ -66,11 +74,10 @@ func (v *RuntimeView) View(c *ui.Context) {
 		}
 		status := panel.Overview
 		unsupported := status.Status == "unsupported"
-		busy := v.Client.Busy || v.Client.Refreshing() || status.Python.Operation.Active() || status.FFmpeg.Operation.Active() || status.Models.Operation.Active() || v.Live != nil && (v.Live.Busy || v.Live.Preparing)
 		switch section {
 		case "runtimeDownloads":
 			settingsGroup(c, v.msg("downloadsGroup"), func() {
-				v.row(c, "runtimeDownloadSource", "runtimeDownloadSourceHint", func() {
+				settingsRow(c, v.msg("runtimeDownloadSource"), v.msg("runtimeDownloadSourceHint"), func() {
 					labels := []string{v.msg("runtimeDownloadSourcePlaceholder")}
 					ids := []string{""}
 					selected := labels[0]
@@ -100,96 +107,108 @@ func (v *RuntimeView) View(c *ui.Context) {
 			})
 			settingsGroup(c, v.msg("installHistoryGroup"), func() { v.installLogs(c, *panel) })
 		case "speechModels":
-			settingsGroup(c, v.msg("runtimeModelsGroup"), func() { v.component(c, status.Models, panel.DownloadSource, unsupported) })
+			settingsGroup(c, v.msg("runtimeModelsGroup"), func() {
+				v.component(c, status.Models, panel.DownloadSource, unsupported)
+				v.sourceNotice(c, panel.DownloadSource)
+			})
 			if v.Live != nil {
 				v.liveModels(c, status.ShellReady, v.Client.Busy || v.Client.Refreshing())
 			}
 		default:
 			settingsGroup(c, v.msg("runtimeSetupGroup"), func() {
 				settingsRow(c, v.msg("managedRuntime"), v.msg("runtimeSetupHint"), func() {
+					disabled := v.installBusy() || unsupported || panel.DownloadSource == ""
 					label := "runtimeInstallAction"
 					if status.ShellReady {
 						label = "runtimeReinstallAction"
 					}
-					if ui.Button(c, v.msg(label)).Disabled(busy || unsupported || panel.DownloadSource == "").Clicked() {
+					if ui.Button(c, v.msg(label)).Disabled(disabled).Clicked() {
 						v.Client.InstallAll()
 					}
 				})
+				v.sourceNotice(c, panel.DownloadSource)
 			})
 			settingsGroup(c, v.msg("runtimeEnvironmentGroup"), func() {
 				v.component(c, status.Python, panel.DownloadSource, unsupported)
 				v.component(c, status.FFmpeg, panel.DownloadSource, unsupported)
 			})
 		}
-		if section != "runtimeDownloads" && panel.DownloadSource == "" {
-			ui.Text(c, v.msg("runtimeDownloadSourceMissingHint")).FillWidth().Padding(0, 14).FontSize(12).TextColor(c.Theme().Warning).Role(ui.RoleStatus)
-		}
 		settingsGroup(c, v.msg("relatedSettingsGroup"), func() {
 			for _, destination := range []string{"localRuntime", "speechModels", "runtimeDownloads"} {
 				if destination != section {
-					settingsSectionLink(c, v.Locale, destination, true, func() {
-						if v.NavigateSection != nil {
-							v.NavigateSection(destination)
-						} else {
-							v.section = destination
-						}
-					})
+					settingsSectionLink(c, v.Locale, destination, true, func() { v.openSection(destination) })
 				}
 			}
 		})
 	})
 }
 
+func (v *RuntimeView) openSection(section string) {
+	if v.NavigateSection != nil {
+		v.NavigateSection(section)
+	} else {
+		v.section = section
+	}
+}
+
+func (v *RuntimeView) sourceNotice(c *ui.Context, source string) {
+	if source == "" {
+		hint := v.msg("runtimeDownloadSourceMissingHint")
+		ui.Row(c).FillWidth().Padding(8, 0).Gap(12).AlignItems(ui.Center).Children(func() {
+			ui.Text(c, hint).Grow(1).FontSize(12).TextColor(c.Theme().TextMuted).Role(ui.RoleStatus)
+			if ui.Button(c, v.msg("runtimeDownloadSourceRequired")).Description(hint).Clicked() {
+				v.openSection("runtimeDownloads")
+			}
+		})
+	}
+}
+
+func (v *RuntimeView) installBusy() bool {
+	overview := v.Client.Panel.Overview
+	return v.Client.Busy || v.Client.Refreshing() || overview.Python.Operation.Active() || overview.FFmpeg.Operation.Active() || overview.Models.Operation.Active() || v.Live != nil && (v.Live.Busy || v.Live.Preparing)
+}
+
 func (v *RuntimeView) liveModels(c *ui.Context, runtimeReady, runtimeBusy bool) {
 	live := v.Live
-	ui.Column(c).FillWidth().Gap(8).Children(func() {
-		settingsGroupHeading(c, v.msg("liveModelsGroup"), nil)
-		ui.Text(c, v.msg("liveModelsHint")).Padding(0, 14).FontSize(12).TextColor(c.Theme().TextMuted)
+	settingsGroup(c, v.msg("liveModelsGroup"), func() {
+		hint := v.msg("liveModelsHint")
 		if !runtimeReady {
-			ui.Text(c, v.msg("liveModelsNeedsRuntime")).FillWidth().Padding(0, 14).FontSize(12).TextColor(c.Theme().Warning).Role(ui.RoleStatus)
+			hint = v.msg("liveModelsNeedsRuntime")
 		}
-		settingsPanel(c, func() {
-			settingsRow(c, v.msg("liveASRModel"), "", func() {
-				status, busy := v.msg("runtimeResourcePending"), false
-				if live.Preparing {
-					status, busy = v.msg("runtimeResourceDownloading"), true
-				} else if live.ModelStatusBusy || live.Busy {
-					status, busy = v.msg("runtimeResourceValidating"), true
-				} else if live.Options.ModelReady {
-					status = v.msg("runtimeResourceReady")
+		settingsRow(c, v.msg("voiceModelsGroup"), hint, func() {
+			if live.Preparing {
+				if ui.Button(c, presentation.Message(v.Locale, "common.cancel")).Clicked() {
+					live.CancelPrepare()
 				}
-				ui.Text(c, status).FontSize(12).TextColor(runtimeLiveModelStatusColor(c, busy, live.Options.ModelReady)).Role(ui.RoleStatus).Busy(busy)
-			})
-			settingsRow(c, v.msg("liveTranslationModels"), "", func() {
-				status, busy := v.msg("runtimeResourcePending"), false
-				if live.Preparing {
-					status, busy = v.msg("runtimeResourceDownloading"), true
-				} else if live.ModelStatusBusy || live.Busy {
-					status, busy = v.msg("runtimeResourceValidating"), true
-				} else if live.Options.TranslationReady {
-					status = v.msg("runtimeResourceReady")
-				}
-				ui.Text(c, status).FontSize(12).TextColor(runtimeLiveModelStatusColor(c, busy, live.Options.TranslationReady)).Role(ui.RoleStatus).Busy(busy)
-			})
-			if live.Error != nil && !live.Busy && !live.Preparing {
-				ui.Text(c, v.msg("liveModelsFailed")).FillWidth().FontSize(12).TextColor(c.Theme().Danger).Role(ui.RoleAlert)
+				return
 			}
-			ui.Row(c).FillWidth().MinHeight(52).AlignItems(ui.Center).Justify(ui.End).Children(func() {
-				if live.Preparing {
-					if ui.Button(c, presentation.Message(v.Locale, "common.cancel")).MinHeight(36).Clicked() {
-						live.CancelPrepare()
-					}
-					return
-				}
-				label := "liveModelsDownload"
-				if live.Options.ModelReady && live.Options.TranslationReady {
-					label = "liveModelsRedownload"
-				}
-				if ui.Button(c, v.msg(label)).MinHeight(36).Disabled(!runtimeReady || live.Busy || live.ModelStatusBusy || runtimeBusy || domain.LiveActive(live.Snapshot.Session.State)).Clicked() {
-					live.Prepare()
-				}
-			})
+			label := "liveModelsDownload"
+			if live.Options.ModelReady && live.Options.TranslationReady {
+				label = "liveModelsRedownload"
+			}
+			if ui.Button(c, v.msg(label)).Disabled(!runtimeReady || live.Busy || live.ModelStatusBusy || runtimeBusy || domain.LiveActive(live.Snapshot.Session.State)).Clicked() {
+				live.Prepare()
+			}
 		})
+		for _, model := range []struct {
+			key   string
+			ready bool
+		}{{"liveASRModel", live.Options.ModelReady}, {"liveTranslationModels", live.Options.TranslationReady}} {
+			settingsRow(c, v.msg(model.key), "", func() {
+				status, busy := v.msg("runtimeResourcePending"), false
+				if live.Preparing {
+					status, busy = v.msg("runtimeResourceDownloading"), true
+				} else if live.ModelStatusBusy || live.Busy {
+					status, busy = v.msg("runtimeResourceValidating"), true
+				} else if model.ready {
+					status = v.msg("runtimeResourceReady")
+				}
+				ui.Text(c, status).FontSize(12).TextColor(runtimeLiveModelStatusColor(c, busy, model.ready)).Role(ui.RoleStatus).Busy(busy)
+			})
+		}
+		if live.Error != nil && !live.Busy && !live.Preparing {
+			ui.Text(c, v.msg("liveModelsFailed")).FillWidth().FontSize(12).TextColor(c.Theme().Danger).Role(ui.RoleAlert)
+		}
 	})
 }
 
@@ -201,12 +220,6 @@ func runtimeLiveModelStatusColor(c *ui.Context, busy, ready bool) ui.Color {
 		return c.Theme().Success
 	}
 	return c.Theme().TextMuted
-}
-func (v *RuntimeView) row(c *ui.Context, label, hint string, control func()) {
-	if hint != "" {
-		hint = v.msg(hint)
-	}
-	settingsRow(c, v.msg(label), hint, control)
 }
 func (v *RuntimeView) component(c *ui.Context, s domain.RuntimeComponent, source string, unsupported bool) {
 	busy := v.Client.Busy || v.Client.Refreshing() || s.Operation.Active()
@@ -221,58 +234,50 @@ func (v *RuntimeView) component(c *ui.Context, s domain.RuntimeComponent, source
 	} else if s.Ready() {
 		statusColor = c.Theme().Success
 	}
-	ui.Column(c.Key(s.Component)).FillWidth().Padding(14, 0).Gap(12).Children(func() {
-		ui.Row(c).FillWidth().MinHeight(44).Gap(16).AlignItems(ui.Center).Children(func() {
-			ui.Column(c).Grow(1).Basis(0).MinWidth(0).Gap(5).Children(func() {
-				ui.Text(c, name).FillWidth().FontSize(14)
-				metadata := v.msg(runtimeNameKey(s.Component) + "Hint")
-				if s.Component != "model" {
-					sourceKey := "runtimeResourceManaged"
-					if s.SourceName() == "system" {
-						sourceKey = "runtimeResourceSystem"
-					}
-					metadata = v.msg(sourceKey) + " · " + metadata
-				}
-				ui.Text(c, metadata).FillWidth().FontSize(12).TextColor(c.Theme().TextMuted)
-			})
-			ui.Text(c, status).MaxWidth(200).FontSize(12).TextColor(statusColor).SingleLine().Tooltip(status).Role(ui.RoleStatus).Busy(s.Operation.Active())
-			ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-				if s.Component != "model" {
-					label := name + " · " + v.msg("runtimeResourceConfigure")
-					if iconButton(c, "accent", label, busy || unsupported).Expanded(v.expandedComponent == s.Component).Clicked() {
-						if v.expandedComponent == s.Component {
-							v.expandedComponent = ""
-						} else {
-							v.expandedComponent = s.Component
-						}
-					}
-				} else {
-					ui.Box(c).Size(36, 36)
-				}
-				label := "runtimeResourceDownload"
-				icon := "download"
-				if s.Ready() {
-					label = "runtimeResourceRedownload"
-				}
-				if s.SourceName() == "system" {
-					label = "runtimeResourceDetect"
-					icon = "refresh"
-					if s.Ready() {
-						label = "runtimeResourceDetectAgain"
-					}
-				}
-				if iconButton(c, icon, name+" · "+v.msg(label), busy || unsupported || (s.SourceName() == "managed" && source == "")).Clicked() {
-					if s.SourceName() == "system" {
-						v.Client.Detect(s.Component)
+	metadata := v.msg(runtimeNameKey(s.Component) + "Hint")
+	if s.Component != "model" {
+		sourceKey := "runtimeResourceManaged"
+		if s.SourceName() == "system" {
+			sourceKey = "runtimeResourceSystem"
+		}
+		metadata = v.msg(sourceKey) + " · " + metadata
+	}
+	ui.Column(c.Key(s.Component)).FillWidth().Children(func() {
+		settingsRow(c, name, metadata, func() {
+			ui.Text(c, status).MaxWidth(210).FontSize(12).TextColor(statusColor).Role(ui.RoleStatus).Busy(s.Operation.Active())
+			if s.Component != "model" {
+				label := name + " · " + v.msg("runtimeResourceConfigure")
+				if iconButton(c, "accent", label, busy || unsupported).Expanded(v.expandedComponent == s.Component).Clicked() {
+					if v.expandedComponent == s.Component {
+						v.expandedComponent = ""
 					} else {
-						v.Client.Install(s.Component)
+						v.expandedComponent = s.Component
 					}
 				}
-			})
+			}
+			label := "runtimeResourceDownload"
+			icon := "download"
+			if s.Ready() {
+				label = "runtimeResourceRedownload"
+			}
+			if s.SourceName() == "system" {
+				label = "runtimeResourceDetect"
+				icon = "refresh"
+				if s.Ready() {
+					label = "runtimeResourceDetectAgain"
+				}
+			}
+			if iconButton(c, icon, name+" · "+v.msg(label), busy || unsupported || (s.SourceName() == "managed" && source == "")).Clicked() {
+				if s.SourceName() == "system" {
+					v.Client.Detect(s.Component)
+				} else {
+					v.Client.Install(s.Component)
+				}
+			}
 		})
 		if s.Operation.Active() {
 			percent, indeterminate := runtimeProgress(s)
-			ui.Row(c).FillWidth().Gap(12).AlignItems(ui.Center).Children(func() {
+			ui.Row(c).FillWidth().Padding(0, 0, 10).Gap(12).AlignItems(ui.Center).Children(func() {
 				ui.Column(c).Grow(1).Basis(0).Children(func() { runtimeProgressBar(c, percent, status, indeterminate) })
 				if !indeterminate {
 					ui.Text(c, fmt.Sprintf("%.0f%%", percent)).FontSize(11).TextColor(c.Theme().TextMuted)
@@ -280,8 +285,7 @@ func (v *RuntimeView) component(c *ui.Context, s domain.RuntimeComponent, source
 			})
 		}
 		if s.Component != "model" && v.expandedComponent == s.Component {
-			ui.Row(c).FillWidth().Padding(12).Gap(16).AlignItems(ui.Center).Children(func() {
-				ui.Text(c, v.msg("runtimeResourceSource")).Grow(1).FontSize(12)
+			settingsRow(c, v.msg("runtimeResourceSource"), "", func() {
 				labels := []string{v.msg("runtimeResourceManaged"), v.msg("runtimeResourceSystem")}
 				selected := labels[0]
 				if s.SourceName() == "system" {
@@ -300,19 +304,20 @@ func (v *RuntimeView) component(c *ui.Context, s domain.RuntimeComponent, source
 }
 
 func (v *RuntimeView) installLogs(c *ui.Context, panel domain.RuntimePanel) {
-	ui.Column(c).FillWidth().Padding(10, 0).Gap(10).Children(func() {
-		button := ui.Button(c, "").FillWidth().MinHeight(36).Gap(12).Radius(6).Label(v.msg("runtimeInstallLog")).Expanded(v.logsExpanded)
-		button.Children(func() {
-			ui.Text(c, v.msg("runtimeInstallLog")).Grow(1).FontSize(13)
-			icon := "chevronDown"
-			if v.logsExpanded {
-				icon = "chevronUp"
-			}
-			ui.Icon(c, presentation.Icon(icon)).Size(14, 14).TextColor(c.Theme().TextMuted)
-		})
-		if button.Clicked() {
-			v.logsExpanded = !v.logsExpanded
+	ui.Column(c).FillWidth().Gap(8).Children(func() {
+		emptySummary := ""
+		if !v.logsExpanded && strings.TrimSpace(panel.Logs["python"]) == "" && strings.TrimSpace(panel.Logs["ffmpeg"]) == "" && strings.TrimSpace(panel.Logs["model"]) == "" {
+			emptySummary = v.msg("runtimeInstallLogEmpty")
 		}
+		settingsRow(c, v.msg("runtimeInstallLog"), emptySummary, func() {
+			label := localized(v.Locale, "展开", "Expand")
+			if v.logsExpanded {
+				label = localized(v.Locale, "收起", "Collapse")
+			}
+			if ui.Button(c, label).Label(v.msg("runtimeInstallLog")).Description(emptySummary).Expanded(v.logsExpanded).Clicked() {
+				v.logsExpanded = !v.logsExpanded
+			}
+		})
 		if !v.logsExpanded {
 			return
 		}
@@ -326,18 +331,19 @@ func (v *RuntimeView) installLogs(c *ui.Context, panel domain.RuntimePanel) {
 			text = strings.TrimSpace(panel.InstallLog())
 		}
 		if text == "" {
-			text = v.msg("runtimeInstallLogEmpty")
-		} else {
-			lines := strings.Split(text, "\n")
-			if len(lines) > 200 {
-				lines = lines[len(lines)-200:]
-			}
-			for a, b := 0, len(lines)-1; a < b; a, b = a+1, b-1 {
-				lines[a], lines[b] = lines[b], lines[a]
-			}
-			text = strings.Join(lines, "\n")
+			ui.Text(c, v.msg("runtimeInstallLogEmpty")).FillWidth().Padding(12).Background(palette(c).Panel).Radius(6).FontSize(12).TextColor(c.Theme().TextMuted).Role(ui.RoleStatus)
+			return
 		}
-		contentScroll(c).FillWidth().Height(220).Padding(12).Label(v.msg("runtimeInstallLog")).Children(func() { ui.Text(c, text).FontSize(11).FillWidth().Selectable() })
+		lines := strings.Split(text, "\n")
+		if len(lines) > 200 {
+			lines = lines[len(lines)-200:]
+		}
+		for a, b := 0, len(lines)-1; a < b; a, b = a+1, b-1 {
+			lines[a], lines[b] = lines[b], lines[a]
+		}
+		contentScroll(c).FillWidth().MaxHeight(220).Padding(12).Background(palette(c).Panel).Radius(6).Label(v.msg("runtimeInstallLog")).Children(func() {
+			ui.Text(c, strings.Join(lines, "\n")).FontSize(12).FillWidth().Selectable()
+		})
 	})
 }
 

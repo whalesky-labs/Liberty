@@ -4,7 +4,12 @@
 
 ## Unreleased
 
-暂无新增条目。 / No additional entries.
+- 修复增强过载暂停期间仍保留分离窗口而产生额外延迟的问题：冷却期原音频立即进入 ASR，增强使用单线程降低调度开销。 / Fixed extra latency while overlap enhancement was paused: raw PCM now reaches ASR immediately during cooldown, with single-thread inference for enhancement.
+
+- 升级生产 CPU 推理依赖至 Torch 2.14.1，移除已到期漏洞例外；Intel 使用应用托管的固定原生组件，新增下载、文件完整性与许可清单。 / Upgraded production CPU inference to Torch 2.14.1, removed expired vulnerability exceptions, and added managed pinned Intel native assets with integrity checks and notices.
+- 发布入口新增显式稳定通道，保留完整质量门禁、草稿事务、资产核验和断点恢复，核验 stable latest。 / Added an explicit stable publication channel with complete gates, verified draft transactions, recovery and latest verification.
+
+- 新增首次启动模型准备引导：选择下载源、一键准备基础运行环境与模型、查看进度与重试、稍后配置及持久化关闭状态；重试保留已就绪组件，点击遮罩不会关闭引导。 / Added first-launch setup with download-source selection, basic runtime/model preparation, progress, retry and persistent dismissal; retries preserve ready components, and backdrop clicks keep the guide open.
 
 ## 2.0.0 - 待发布 / Unreleased
 

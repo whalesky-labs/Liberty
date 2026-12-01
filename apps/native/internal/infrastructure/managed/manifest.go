@@ -34,6 +34,7 @@ type Manifest struct {
 	LiveASR           *LiveModel                  `json:"liveASR,omitempty"`
 	LiveTranslation   *LocalTranslation           `json:"liveTranslation,omitempty"`
 	LiveOverlap       *LiveOverlap                `json:"liveOverlap,omitempty"`
+	NativeInference   *NativeInference            `json:"nativeInference,omitempty"`
 }
 type ProductionInputs struct {
 	Builder RuntimeInputFile   `json:"builder"`
@@ -138,6 +139,9 @@ func parseManifest(data []byte) (Manifest, error) {
 		return m, ErrManifest
 	}
 	if m.LiveOverlap != nil && !validLiveOverlap(*m.LiveOverlap) {
+		return m, ErrManifest
+	}
+	if m.NativeInference != nil && !validNativeInference(*m.NativeInference) {
 		return m, ErrManifest
 	}
 	seen := map[string]bool{}

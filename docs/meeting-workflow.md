@@ -6,6 +6,20 @@
 
 本地导入、转写、说话人处理、回听校对、人工纪要与非 AI 导出不要求 API Key。AI 整理由用户主动发起，所选服务可能收费；开始转写、批量创建与人工保存不会自动请求 AI。
 
+## 首次启动与模型准备
+
+引导上方每 6 秒轮播一页会议功能介绍，可暂停或点击分页切换。开启系统减弱动态效果时可手动翻页。下方固定显示下载配置与操作。关闭后，可从「系统设置 → 运行环境 → 打开配置引导」再次查看。
+
+The guide cycles through meeting features every six seconds above the download controls. Pause it or select a page to read at your own pace. With reduced motion enabled, pages change manually. Reopen it from Settings → Runtime Environment → Open setup guide.
+
+新建的可写资料首次打开时，主窗口显示配置引导：选择下载源后点击“开始下载”，应用安装并验证转写运行环境、音视频工具及基础语音/说话人模型。弹窗跟随主窗口的深浅外观和强调色，以统一清单显示各组件状态与下载进度；失败提示位于清单上方，重试会保留已经就绪的组件。下载源选择在点击准备时保存，清单状态与当前选择保持一致；尚未点击下载时不会自动安装。
+
+点击弹窗外部的遮罩不会关闭引导，也不会触发后台页面操作。“稍后配置”或 Esc 会保存关闭状态，下次启动不再弹出。下载已开始时关闭弹窗会在后台继续，退出整个客户端则中断安装，之后可从设置重试。选择“模型设置”可进入现有配置页面。已有会议、运行时安装记录、下载源或系统运行时配置的资料，以及只读/远端模式，不弹首次引导。关闭引导不代表模型已经就绪。
+
+基础模型准备好之后可以离线转写，不需要 API Key。实时翻译和双人重叠增强仍在设置中单独按需下载。
+
+New writable profiles show a first-launch setup dialog. Choose a download source and explicitly start preparation; Liberty downloads and verifies the runtime, media tools and basic speech/speaker models. Progress and failures use the same installation state as Settings. Retries preserve ready components. Clicking the backdrop neither dismisses the guide nor activates the page behind it. Set up later or Escape dismisses the guide and persists that decision without cancelling background installation; exiting the application interrupts installation, which can be retried from Settings. Configured profiles and read-only/remote sessions are not interrupted. Live translation and overlap enhancement remain separate optional downloads.
+
 ## 批量导入
 
 新建任务支持一次选择最多 32 个音视频文件。每个文件使用独立标题，共享本次语言、讲话人、热词与模板配置，逐个持久化后交给现有队列。队列并发继续受 CPU 与内存预算控制。

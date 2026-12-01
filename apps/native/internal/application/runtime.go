@@ -13,6 +13,8 @@ import (
 
 type RuntimeDefinition struct{ Platform, Version, PythonVersion, ModelVersion, InstallRoot, UnsupportedReason string }
 type RuntimeStore interface {
+	RuntimeSetupRequired(context.Context) (bool, error)
+	DismissRuntimeSetup(context.Context) error
 	RuntimeSettings(context.Context) (domain.RuntimeSettings, error)
 	RuntimeSource(context.Context, string, string) error
 	RuntimeDownloadSource(context.Context, string) error
@@ -76,6 +78,10 @@ func (r *RuntimeManager) Panel(ctx context.Context) (domain.RuntimePanel, error)
 		return panel, err
 	}
 	panel.DownloadSource = settings.DownloadSource
+	panel.SetupRequired, err = r.store.RuntimeSetupRequired(ctx)
+	if err != nil {
+		return panel, err
+	}
 	for _, component := range []string{"python", "ffmpeg", "model"} {
 		text, err := r.backend.Log(component)
 		if err != nil {
@@ -213,6 +219,42 @@ func (r *RuntimeManager) InstallAll(ctx context.Context) error {
 		}
 	}
 	return nil
+}
+
+// PrepareSetup is the first-use action. Retrying must preserve components that
+// already validated successfully instead of reinstalling the entire runtime.
+func (r *RuntimeManager) PrepareSetup(ctx context.Context, source string) error {
+	if err := r.backend.CheckSource(source); err != nil {
+		return err
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.closed {
+		return ErrSchedulerClosed
+	}
+	if r.backend.Definition().UnsupportedReason != "" {
+		return domain.ErrRuntimeUnsupported
+	}
+	status, err := r.statusLocked(ctx)
+	if err != nil {
+		return err
+	}
+	if err := r.store.RuntimeDownloadSource(ctx, source); err != nil {
+		return err
+	}
+	for _, component := range []domain.RuntimeComponent{status.Python, status.Models, status.FFmpeg} {
+		if component.Ready() || component.Operation.Active() {
+			continue
+		}
+		if err := r.beginLocked(ctx, component.Component, component.SourceName() == "system"); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (r *RuntimeManager) DismissSetup(ctx context.Context) error {
+	return r.store.DismissRuntimeSetup(ctx)
 }
 func (r *RuntimeManager) beginLocked(ctx context.Context, component string, detect bool) error {
 	if r.closed {

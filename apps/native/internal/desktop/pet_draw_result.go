@@ -36,7 +36,7 @@ func (v *PetView) blindBoxResultDialog(c *ui.Context) {
 		amount = fmt.Sprintf("+%d LP", result.Draw.DuplicateCompensationLP)
 		message = v.text("已拥有这件收藏品，重复奖励已转换为 LP。", "You already own this collectible. The duplicate was converted to LP.")
 	}
-	ui.Modal(c.Key("blind-box-result"), &v.drawResultOpen, func() {
+	windowModal(c.Key("blind-box-result"), &v.drawResultOpen, func() {
 		ui.Column(c).Width(min(float32(400), max(float32(0), width-80))).Gap(18).Children(func() {
 			ui.Text(c, title).FontSize(18).Role(ui.RoleHeading).Level(2)
 			contentScroll(c).FillWidth().MaxHeight(max(float32(120), height-200)).Children(func() {

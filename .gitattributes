@@ -1,6 +1,8 @@
 # Generated Native sources and hash-pinned runtime inputs must have identical
 # bytes in Windows and Unix checkouts, including embedded generated inputs.
 apps/native/**/*.go text eol=lf
+apps/native/internal/desktop/game-bundle/* -text
+packages/desktop-resources/work-game/* text eol=lf
 apps/native/go.mod text eol=lf
 apps/native/go.sum text eol=lf
 packages/desktop-resources/**/*.json text eol=lf

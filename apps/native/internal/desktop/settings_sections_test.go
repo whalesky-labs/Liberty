@@ -4,7 +4,42 @@ import (
 	"testing"
 
 	"github.com/egoist/mygo/ui"
+	"liberty.local/liberty/internal/desktop/presentation"
+	"liberty.local/liberty/internal/domain"
 )
+
+func TestRuntimeSettingsNavigationAndEmptyLogAtMinimumSize(t *testing.T) {
+	for _, locale := range []string{"zh-CN", "en-US"} {
+		t.Run(locale, func(t *testing.T) {
+			view := settingsParityView(locale, "localRuntime")
+			fixture := newSettingsCloseFixture(t)
+			fixture.load(t)
+			view.Client = fixture.controller
+			shell := Shell{Locale: locale, Route: "/settings", Preferences: domain.DefaultUIPreferences(), Sidebar: view.Sidebar, Content: view.View}
+			tester := ui.NewTesterWith(shell.View, presentation.WindowMinWidth, presentation.WindowMinHeight, ui.TesterOptions{Dark: locale == "zh-CN"})
+			captureParity(t, tester, "runtime-settings-environment-"+locale)
+			runtimeClickControl(t, tester, ui.RoleButton, view.msg("runtimeDownloadSourceRequired"))
+			log := view.msg("runtimeInstallLog")
+			empty := view.msg("runtimeInstallLogEmpty")
+			disclosure, ok := tester.AccessByRole(ui.RoleButton, log)
+			if view.section != "runtimeDownloads" || !ok || disclosure.Offscreen || disclosure.Expanded || disclosure.Description != empty || !tester.HasText(empty) {
+				t.Fatal("missing-source shortcut did not expose the collapsed log and its empty state", disclosure)
+			}
+			captureParity(t, tester, "runtime-settings-downloads-"+locale)
+			runtimeClickControl(t, tester, ui.RoleButton, log)
+			tester.Key(0, ui.KeySpace)
+			if node, ok := tester.AccessByRole(ui.RoleButton, log); !ok || node.Expanded || node.Description != empty {
+				t.Fatal("keyboard collapse lost the empty log summary", node)
+			}
+			runtimeClickControl(t, tester, ui.RoleButton, localized(locale, "打开", "Open")+" "+view.msg("speechModels"))
+			liveDownload, ok := tester.AccessByRole(ui.RoleButton, view.msg("liveModelsDownload"))
+			if view.section != "speechModels" || !ok || liveDownload.Offscreen {
+				t.Fatal("model settings shortcut did not expose the live model action", liveDownload)
+			}
+			captureParity(t, tester, "runtime-settings-models-"+locale)
+		})
+	}
+}
 
 func TestSettingsControlsHaveOnePrimaryHome(t *testing.T) {
 	controls := map[string]struct {

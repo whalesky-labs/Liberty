@@ -6,10 +6,51 @@ import (
 	"bytes"
 	"compress/gzip"
 	"context"
+	"encoding/base64"
 	"os"
 	"path/filepath"
 	"testing"
 )
+
+func TestBzipArchiveSharesTraversalAndIntegrityChecks(t *testing.T) {
+	for _, tc := range []struct {
+		encoded string
+		valid   bool
+	}{
+		{"QlpoOTFBWSZTWfRiB3QAAG97gMmAAAFAAP6AEAB6I54ACAggAFRGqP1Q0DRtQ0zSZBJRqAGgGmIH2149CDypCEZd12mmDWIEOBxSDJNu8RwwRT12pxEWW7xicKeyyiWpWqWtyAET8XckU4UJD0Ygd0A=", true},
+		{"QlpoOTFBWSZTWTzGM3MAAFt7gMmAAAFAAd2AAIBqAF4ACAggAFQ0o9EYmRmjU9ARUTQNGgAN/zMiiHskRNfLbzadlyCQCBlQpJZbxEQyHKOqj38Basymw/GehrUiIgNi7kinChIHmMZuYA==", false},
+	} {
+		data, err := base64.StdEncoding.DecodeString(tc.encoded)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, truncated := range []bool{false, true} {
+			dir := t.TempDir()
+			archive := filepath.Join(t.TempDir(), "synthetic.tar.bz2")
+			payload := data
+			if truncated {
+				payload = data[:len(data)-8]
+			}
+			if os.WriteFile(archive, payload, 0600) != nil {
+				t.Fatal("fixture")
+			}
+			root, err := os.OpenRoot(dir)
+			if err != nil {
+				t.Fatal(err)
+			}
+			err = Extract(context.Background(), archive, root, "stage")
+			root.Close()
+			if tc.valid && !truncated {
+				b, e := os.ReadFile(filepath.Join(dir, "stage/bin/micromamba"))
+				if err != nil || e != nil || string(b) != "test" {
+					t.Fatal("valid bzip archive failed", err, e)
+				}
+			} else if err == nil {
+				t.Fatal("invalid bzip archive accepted")
+			}
+		}
+	}
+}
 
 func zipFixture(t *testing.T, entries map[string]string) string {
 	t.Helper()

@@ -98,7 +98,7 @@ func (v *SettingsView) accentSelector(c *ui.Context) {
 		}
 	})
 	wasOpen := editor.open
-	ui.Modal(c.Key("custom-accent-dialog"), &editor.open, func() {
+	windowModal(c.Key("custom-accent-dialog"), &editor.open, func() {
 		ui.Column(c).Width(280).Gap(16).Children(func() {
 			ui.Text(c, v.msg("customAccentColor")).FontSize(20).Role(ui.RoleHeading).Level(2)
 			ui.Text(c, v.msg("customAccentColorHint")).FillWidth().FontSize(12).TextColor(c.Theme().TextMuted)

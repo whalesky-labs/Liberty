@@ -7,6 +7,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"html"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -193,6 +194,28 @@ func TestRealLiveASROfflineTranslationPersistenceAndSubtitleExport(t *testing.T)
 	if err != nil {
 		t.Fatal(err)
 	}
+	if productionRoot := os.Getenv("LIBERTY_NATIVE_LIVE_PRODUCTION_ROOT"); productionRoot != "" {
+		if !filepath.IsAbs(productionRoot) {
+			t.Fatal("absolute production acceptance root required")
+		}
+		marker, err := os.ReadFile(filepath.Join(productionRoot, ".native-inference-acceptance"))
+		if err != nil || string(marker) != "isolated-native-inference-v1\n" {
+			t.Fatal("isolated production marker required")
+		}
+		var ready struct {
+			Path    string `json:"resolvedPath"`
+			Profile string `json:"runtimeProfile"`
+			Version string `json:"artifactVersion"`
+		}
+		data, err := os.ReadFile(filepath.Join(productionRoot, "runtime", managed.CurrentPlatform(), "components", "python", "generations", "1", "ready.json"))
+		if err != nil || json.Unmarshal(data, &ready) != nil || ready.Profile != "production" || ready.Version != m.RuntimeVersion || !filepath.IsAbs(ready.Path) {
+			t.Fatal("current production runtime is not verified")
+		}
+		if err := exec.CommandContext(ctx, ready.Path, "-I", filepath.Join(resources, "runtime_validate.py"), "--python-version", m.PythonVersion, "--lock", filepath.Join(resources, "requirements-lock-"+managed.CurrentPlatform()+".txt")).Run(); err != nil {
+			t.Fatal("production dependency validation", err)
+		}
+		paths["python"] = ready.Path
+	}
 	database := filepath.Join(directory, "live.sqlite3")
 	store, _, err := jobdb.OpenPrepared(ctx, database, nil, true)
 	if err != nil {
@@ -367,13 +390,22 @@ func TestRealLiveASROfflineTranslationPersistenceAndSubtitleExport(t *testing.T)
 	if err != nil {
 		t.Fatal("stop metrics failed", err)
 	}
-	rows, err := store.LiveSegments(ctx, run.ID, 0, 10)
+	rows, err := store.LiveSegments(ctx, run.ID, 0, 100)
 	var original, translated string
 	for _, row := range rows {
 		original += row.Text
 		translated += row.Translation + " "
 	}
-	if err != nil || len(rows) == 0 || (soak == 0 && autoFixture == "" && len(rows) != 1) || !strings.Contains(original, "语音识别") || !strings.Contains(strings.ToLower(translated), "recognition") {
+	sourceTerm, targetTerm := "语音识别", "recognition"
+	if overlapFixture != "" {
+		// This paced overload test explicitly permits reported raw-ASR fallback.
+		// Its dominant synthetic voice says "会议 / meeting". Requiring the
+		// quieter simultaneous voice would conflate persistence with separation
+		// quality, which the independent two-reference CER corpus measures.
+		sourceTerm, targetTerm = "会议", "meeting"
+	}
+	if err != nil || len(rows) == 0 || (soak == 0 && autoFixture == "" && len(rows) != 1) || !strings.Contains(original, sourceTerm) || !strings.Contains(strings.ToLower(translated), targetTerm) {
+		t.Logf("public fixture evidence: captions=%d, sourceTerm=%t, translatedTerm=%t, accepted=%d processed=%d", len(rows), strings.Contains(original, sourceTerm), strings.Contains(strings.ToLower(translated), targetTerm), acceptedMS.Load(), processedMS)
 		t.Fatal("ASR/offline translation result was not persisted", err)
 	}
 	if autoFixture != "" {
@@ -391,7 +423,7 @@ func TestRealLiveASROfflineTranslationPersistenceAndSubtitleExport(t *testing.T)
 	// Use a separate service after closing capture to exercise export policy.
 	exporter := application.NewLiveService(store, nil, nil, nil, nil)
 	var subtitle string
-	if err := exporter.Export(ctx, run.ID, "vtt", func(data []byte) error { subtitle = string(data); return nil }); err != nil || !strings.HasPrefix(subtitle, "WEBVTT\n") || !strings.Contains(subtitle, rows[0].Text) || !strings.Contains(subtitle, rows[0].Translation) {
+	if err := exporter.Export(ctx, run.ID, "vtt", func(data []byte) error { subtitle = string(data); return nil }); err != nil || !strings.HasPrefix(subtitle, "WEBVTT\n") || !strings.Contains(html.UnescapeString(subtitle), strings.Join(strings.Fields(rows[0].Text), " ")) || !strings.Contains(html.UnescapeString(subtitle), strings.Join(strings.Fields(rows[0].Translation), " ")) {
 		t.Fatal("bilingual export failed", err)
 	}
 	exporter.Close()

@@ -295,7 +295,7 @@ func petAccent(kind string) ui.Color {
 	return ui.Hex("#8f96a3")
 }
 func (v *PetView) confirmation(c *ui.Context) {
-	ui.Modal(c, &v.dialogOpen, func() {
+	windowModal(c, &v.dialogOpen, func() {
 		ui.Column(c).Width(360).MaxWidth(520).Gap(14).Children(func() {
 			switch v.dialogKind {
 			case "name":

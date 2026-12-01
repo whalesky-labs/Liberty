@@ -9,6 +9,8 @@ import (
 )
 
 type Runtime interface {
+	PrepareSetup(context.Context, string) error
+	DismissSetup(context.Context) error
 	Panel(context.Context) (domain.RuntimePanel, error)
 	Install(context.Context, string) error
 	InstallAll(context.Context) error
@@ -20,6 +22,12 @@ type Runtime interface {
 // RuntimeController keeps polling and command fencing out of the view. All
 // exposed state and calls are owned by the supplied UI dispatcher.
 type RuntimeController struct {
+	SetupOpen                bool
+	SetupSaving              bool
+	SetupError               error
+	setupDecided             bool
+	setupDismissed           bool
+	setupOpenedManually      bool
 	Panel                    *domain.RuntimePanel
 	Error                    error
 	Busy                     bool
@@ -133,6 +141,10 @@ func (c *RuntimeController) query(action func(context.Context) error, clearActio
 			c.loading, c.Busy = false, false
 			previousPanel, previousError := c.Panel, c.Error
 			if err == nil {
+				if !c.setupDecided {
+					c.setupDecided = true
+					c.SetupOpen = panel.SetupRequired && !panel.Overview.ShellReady && panel.Overview.Status != "unsupported"
+				}
 				if !reflect.DeepEqual(c.Panel, &panel) {
 					c.Panel = &panel
 				}
@@ -169,6 +181,47 @@ func (c *RuntimeController) Install(component string) {
 	c.act(func(ctx context.Context) error { return c.service.Install(ctx, component) })
 }
 func (c *RuntimeController) InstallAll() { c.act(c.service.InstallAll) }
+
+func (c *RuntimeController) PrepareSetup(source string) {
+	c.act(func(ctx context.Context) error { return c.service.PrepareSetup(ctx, source) })
+}
+
+func (c *RuntimeController) OpenSetup() {
+	if c.closed || c.SetupOpen || c.SetupSaving {
+		return
+	}
+	c.setupDecided, c.setupOpenedManually, c.SetupOpen = true, true, true
+	c.changed()
+}
+
+// Dismissing the guide never cancels installation. The application service owns
+// that work, so downloads may continue while the main window is used.
+func (c *RuntimeController) DismissSetup() {
+	if c.setupOpenedManually && !c.closed {
+		c.setupOpenedManually, c.SetupOpen = false, false
+		c.changed()
+		return
+	}
+	if c.closed || c.SetupSaving || c.setupDismissed {
+		return
+	}
+	c.SetupOpen, c.SetupSaving, c.SetupError = false, true, nil
+	c.changed()
+	go func() {
+		err := c.service.DismissSetup(c.ctx)
+		c.dispatch(func() {
+			if c.closed {
+				return
+			}
+			c.SetupSaving, c.SetupError = false, err
+			c.setupDismissed = err == nil
+			if err != nil {
+				c.SetupOpen = true
+			}
+			c.changed()
+		})
+	}()
+}
 func (c *RuntimeController) Detect(component string) {
 	c.act(func(ctx context.Context) error { return c.service.Detect(ctx, component) })
 }

@@ -3,6 +3,7 @@ package managed
 import (
 	"archive/tar"
 	"archive/zip"
+	"compress/bzip2"
 	"compress/gzip"
 	"context"
 	"errors"
@@ -113,11 +114,17 @@ func walkTar(ctx context.Context, file *os.File, visit func(*tar.Header, io.Read
 	if _, err := file.Seek(0, io.SeekStart); err != nil {
 		return ErrArchive
 	}
-	compressed, err := gzip.NewReader(contextReader{ctx, file})
-	if err != nil {
-		return ErrArchive
+	var compressed io.Reader
+	if strings.HasSuffix(strings.ToLower(file.Name()), ".tar.bz2") {
+		compressed = bzip2.NewReader(contextReader{ctx, file})
+	} else {
+		stream, err := gzip.NewReader(contextReader{ctx, file})
+		if err != nil {
+			return ErrArchive
+		}
+		defer stream.Close()
+		compressed = stream
 	}
-	defer compressed.Close()
 	// Bound expanded headers, payloads and padding, including metadata extensions.
 	limited := &io.LimitedReader{R: compressed, N: maxAssetBytes + 64*1024*1024}
 	reader := tar.NewReader(limited)
@@ -211,7 +218,7 @@ func Extract(ctx context.Context, archive string, parent *os.Root, destination s
 				return err
 			}
 		}
-	} else if strings.HasSuffix(strings.ToLower(archive), ".tar.gz") {
+	} else if strings.HasSuffix(strings.ToLower(archive), ".tar.gz") || strings.HasSuffix(strings.ToLower(archive), ".tar.bz2") {
 		if err := walkTar(ctx, file, func(h *tar.Header, _ io.Reader) error {
 			kind, err := tarKind(h)
 			if err != nil {

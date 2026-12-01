@@ -51,11 +51,11 @@ function runFixture() {
   return { run, jobs, artifacts };
 }
 
-function fixture(releaseVersion = version) {
+function fixture(releaseVersion = version, releaseChannel = 'prerelease') {
   const version = releaseVersion;
   const tag = `v${version}`;
   const { artifacts } = runFixture();
-  const context = { repository, sourceCommit, version, tag, license, candidateRunId: 123, candidateRunAttempt: 1, workflowSourceCommit: environment.GITHUB_SHA, publicationRunId: 456, artifacts, replaceReleaseId: null, stableLatest: { id: 9, tag: 'v1.2.3' } };
+  const context = { repository, sourceCommit, version, tag, releaseChannel, license, candidateRunId: 123, candidateRunAttempt: 1, workflowSourceCommit: environment.GITHUB_SHA, publicationRunId: 456, artifacts, replaceReleaseId: null, stableLatest: { id: 9, tag: 'v1.2.3' } };
   const payload = new Map();
   for (const target of releaseTargets) {
     const mac = target.startsWith('darwin-');
@@ -116,6 +116,7 @@ class FakeGitHub {
       assert.ok(release);
       Object.assign(release, options.body, { published_at: '2026-11-24T01:00:00Z' });
       this.tagCommit ??= options.body.target_commitish;
+      if (options.body.make_latest === 'true' && !release.prerelease) this.stable = release;
     }
     return structuredClone(release ?? null);
   }
@@ -326,13 +327,52 @@ test('real repository prerelease changelog generates bilingual notes and publish
   assert.ok(api.releases[0].body.includes(f.notes));
 });
 
-test('stable 2.0.0 cannot pass the prerelease publisher during build preparation', async () => {
+test('stable 2.0.0 requires an explicitly selected stable channel', async () => {
   const f = fixture();
   const stable = { ...f.context, version: '2.0.0', tag: 'v2.0.0' };
-  assert.throws(() => assembleRelease(f.payload, stable), /only 2.x prereleases/);
-  assert.throws(() => releaseNotes('## 2.0.0\n### 中文\n准备。\n### English\nPreparation.\n', stable, f.files), /only 2.x prereleases/);
+  assert.throws(() => assembleRelease(f.payload, stable), /Version and publication channel differ/);
+  assert.throws(() => releaseNotes('## 2.0.0\n### 中文\n准备。\n### English\nPreparation.\n', stable, f.files), /Version and publication channel differ/);
   const packageSource = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
   if (!packageSource.version.includes('-')) assert.throws(() => assertPrereleaseVersion(packageSource.version), /only 2.x prereleases/);
+});
+
+test('explicit stable publication verifies latest, preserves ID and resumes without duplicate assets', async () => {
+  const f = fixture('2.0.0', 'stable');
+  const api = new FakeGitHub(f);
+  const first = await publishRelease({api, ...f});
+  assert.equal(first.prerelease, false);
+  assert.deepEqual(first.stableLatest, {id:first.releaseId, tag:'v2.0.0'});
+  assert.equal(first.assetCount, 19);
+  assert.equal(api.releases[0].prerelease, false);
+  const mutations = api.mutations.length;
+  const second = await publishRelease({api, ...f});
+  assert.equal(second.releaseId, first.releaseId);
+  assert.equal(api.mutations.length, mutations);
+  assert.throws(() => assembleRelease(f.payload, {...f.context,replaceReleaseId:9}), /cannot replace/);
+  assert.throws(() => fixture('2.0.0-alpha.1','stable'), /channel differ/);
+});
+
+test('stable publication resumes an interrupted upload and refuses changed latest', async () => {
+  const f = fixture('2.0.0','stable');
+  const api = new FakeGitHub(f);
+  api.failUploadAt = 2;
+  await assert.rejects(publishRelease({api,...f}), /interruption/);
+  const id = api.releases[0].id;
+  assert.equal(api.stable.id,9);
+  const result = await publishRelease({api,...f});
+  assert.equal(result.releaseId,id);
+  assert.equal(api.releases.length,1);
+  api.stable = {id:999,tag_name:'v2.1.0',prerelease:false,draft:false};
+  await assert.rejects(publishRelease({api,...f}), /latest changed/);
+});
+
+test('stable publication refuses downgrading latest before any mutation', async () => {
+  const f = fixture('2.0.0','stable');
+  f.context.stableLatest = {id:9,tag:'v2.1.0'};
+  const api = new FakeGitHub(f);
+  api.stable.tag_name = 'v2.1.0';
+  await assert.rejects(publishRelease({api,...f}), /cannot downgrade/);
+  assert.equal(api.mutations.length,0);
 });
 
 test('release notes accept plain and bracketed exact version headings and stop at the next release', () => {
