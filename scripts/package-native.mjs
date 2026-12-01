@@ -42,8 +42,9 @@ async function packageNative() {
   await run(process.execPath, [path.join(root, "scripts/check-version-consistency.mjs"), "--native"]);
   const workspace = JSON.parse(await readFile(path.join(root, "package.json"), "utf8"));
   const host = await readFile(path.join(native, "internal/host/profile.go"), "utf8");
+  const presentation = await readFile(path.join(native, "internal/desktop/presentation/resources_generated.go"), "utf8");
   const version = workspace.version;
-  assertNativeVersion(version, [host.match(/^const Version = "([^"]+)"$/m)?.[1]]);
+  assertNativeVersion(version, [host.match(/^const Version = "([^"]+)"$/m)?.[1], presentation.match(/^const Version = "([^"]+)"$/m)?.[1]]);
   const location = await readFile(path.join(native, "internal/infrastructure/profile/location.go"), "utf8");
   const candidateProfile = location.match(/^\s*CandidateID\s*=\s*"([^"]+)"/m)?.[1];
   const productionProfile = location.match(/^\s*ProductionID\s*=\s*"([^"]+)"/m)?.[1];

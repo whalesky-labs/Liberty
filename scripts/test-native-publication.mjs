@@ -298,12 +298,16 @@ test('publication refuses archive-only payloads and modified installer claims or
   }
 });
 
-test('real repository changelog generates complete bilingual notes and publishes the bound release', async () => {
+test('real repository prerelease changelog generates bilingual notes and publishes the bound release', async () => {
   const [packageSource, changelog] = await Promise.all([
     readFile(new URL('../package.json', import.meta.url), 'utf8'),
     readFile(new URL('../CHANGELOG.md', import.meta.url), 'utf8'),
   ]);
-  const currentVersion = JSON.parse(packageSource).version;
+  const sourceVersion = JSON.parse(packageSource).version;
+  // Stable-version preparation does not authorize the prerelease publisher.
+  // Retain the full publication regression using the last published Native
+  // prerelease; the current stable source is explicitly rejected below.
+  const currentVersion = sourceVersion.includes('-') ? sourceVersion : '2.0.0-alpha.4';
   const f = fixture(currentVersion);
   const heading = changelog.split(/\r?\n/).find(line => line.startsWith(`## ${currentVersion} - `));
   assert.ok(heading, 'Current source version must have a dated changelog section');
@@ -320,6 +324,15 @@ test('real repository changelog generates complete bilingual notes and publishes
   assert.equal(result.publisher, 'github-actions[bot]');
   assert.equal(api.releases[0].tag_name, `v${currentVersion}`);
   assert.ok(api.releases[0].body.includes(f.notes));
+});
+
+test('stable 2.0.0 cannot pass the prerelease publisher during build preparation', async () => {
+  const f = fixture();
+  const stable = { ...f.context, version: '2.0.0', tag: 'v2.0.0' };
+  assert.throws(() => assembleRelease(f.payload, stable), /only 2.x prereleases/);
+  assert.throws(() => releaseNotes('## 2.0.0\n### 中文\n准备。\n### English\nPreparation.\n', stable, f.files), /only 2.x prereleases/);
+  const packageSource = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
+  if (!packageSource.version.includes('-')) assert.throws(() => assertPrereleaseVersion(packageSource.version), /only 2.x prereleases/);
 });
 
 test('release notes accept plain and bracketed exact version headings and stop at the next release', () => {

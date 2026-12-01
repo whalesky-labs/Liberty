@@ -1,12 +1,12 @@
 # Release Readiness
 
-Maintained against repository policy and source on 2026-11-29. This page defines the current delivery requirements and unresolved acceptance boundaries; it is not a log of historical test runs or evidence that the working tree has passed them.
+Maintained against repository policy and source on 2026-12-01. This page defines the current delivery requirements and unresolved acceptance boundaries; it is not a log of historical test runs or evidence that the working tree has passed them.
 
 Use the [development guide](../development.md) for commands, [CI/CD rules](ci-cd.md) for workflow execution and publication recovery, and [Native guide](../../apps/native/README.md) for profiles and backups.
 
 ## Native Candidate and Delivery
 
-[`2.0.0-alpha.4`](https://github.com/whalesky-labs/Liberty/releases/tag/v2.0.0-alpha.4) is published as a Native prerelease with 19 verified assets. Its source, publication identity, schema v13 migration and installer bundle are documented in the [alpha.4 release notes](../releases/2.0.0-alpha.4.md). Subsequent work belongs to [Unreleased](../../CHANGELOG.md#unreleased).
+[`2.0.0-alpha.4`](https://github.com/whalesky-labs/Liberty/releases/tag/v2.0.0-alpha.4) is published as a Native prerelease with 19 verified assets. Its source, publication identity, schema v13 migration and installer bundle are documented in the [alpha.4 release notes](../releases/2.0.0-alpha.4.md). The source version is now being prepared for **2.0.0**, which is not yet published or cleared for stable delivery. See the [2.0.0 preparation and blockers](../releases/2.0.0.md); the existing prerelease-only publisher and all security/acceptance gates remain enforced.
 
 `apps/native` is the only client, development, launch and release entry. Candidate packages retain `Liberty Native Candidate`, the separate `com.westng.liberty.native-candidate` profile and `productionReady:false`.
 
@@ -95,7 +95,7 @@ Production installation verifies the fixed upstream wheel and reproduces the fiv
 
 `security-candidate` and `funasr-upgrade` remain explicit isolated profiles. Their locks, sidecar inputs and private runtime roots are validated independently; missing or changed inputs fail instead of falling back. Bundled input files do not make installation fully offline. See [Native runtime preparation](../../apps/native/README.md#运行时与安全候选) and [FunASR upgrade](../live-translation.md#funasr-升级候选).
 
-As recorded in the current [Python exception policy](../../python/funasr-runner/osv-scanner.toml), 20 Torch-related exceptions expire on **2026-11-30**. This is a policy-file observation, not a new scan result. Each release must rerun the pinned scanners, retain filtered and unfiltered findings, and reject expired exceptions. A policy-filtered pass does not mean no vulnerabilities; overlapping platform inventories must not be summed as distinct findings.
+As recorded in the current [Python exception policy](../../python/funasr-runner/osv-scanner.toml), 20 Torch-related exceptions expired on **2026-11-30** and currently block the full gate. The [2.0.0 pre-publication verification](../releases/2.0.0.md#发布前复核--pre-publication-verification) separately records a fresh unfiltered scan of the three production Python locks: 20 Torch 2.2.2 advisory groups after alias deduplication. Each release must rerun the pinned scanners, retain filtered and unfiltered findings, and reject expired exceptions. A policy-filtered pass does not mean no vulnerabilities; overlapping platform inventories must not be summed as distinct findings.
 
 The scanner versions come from [dependency governance](../../config/dependency-governance.json). Native SBOM generation includes locked Go, production/development Python and root Node tooling, with FunASR upstream provenance. It covers the sole root pnpm importer and is not the installed inventory of interpreters, ffmpeg, models or all native libraries.
 

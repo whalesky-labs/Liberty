@@ -14,7 +14,7 @@ Liberty 将本地转写、说话人分离、逐字稿校对、会议纪要和结
 
 ## 当前状态
 
-第四个 Native 预发行版 **[2.0.0-alpha.4](https://github.com/whalesky-labs/Liberty/releases/tag/v2.0.0-alpha.4)** 已公开，提供 macOS Apple Silicon、Intel 和 Windows x64 的安装器与便携归档。本版范围及核验见[发行说明](docs/releases/2.0.0-alpha.4.md)，后续改动记录在 [Unreleased](CHANGELOG.md#unreleased)。
+第四个 Native 预发行版 **[2.0.0-alpha.4](https://github.com/whalesky-labs/Liberty/releases/tag/v2.0.0-alpha.4)** 已公开，提供 macOS Apple Silicon、Intel 和 Windows x64 的安装器与便携归档。本版范围及核验见[发行说明](docs/releases/2.0.0-alpha.4.md)，未发布的 2.0.0 目标版本正在[准备构建](docs/releases/2.0.0.md)。
 
 | 实现 | 当前职责 |
 | --- | --- |

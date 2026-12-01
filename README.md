@@ -14,7 +14,7 @@ The product is free. Basic meeting workflows require no API key or paid API; AI 
 
 ## Current Status
 
-**[2.0.0-alpha.4](https://github.com/whalesky-labs/Liberty/releases/tag/v2.0.0-alpha.4)** is published as the fourth Native prerelease, with installers and portable archives for Apple Silicon Macs, Intel Macs and Windows x64. See the [release scope and verification](docs/releases/2.0.0-alpha.4.md); subsequent work belongs to [Unreleased](CHANGELOG.md#unreleased).
+**[2.0.0-alpha.4](https://github.com/whalesky-labs/Liberty/releases/tag/v2.0.0-alpha.4)** is published as the fourth Native prerelease, with installers and portable archives for Apple Silicon Macs, Intel Macs and Windows x64. See the [release scope and verification](docs/releases/2.0.0-alpha.4.md); the unpublished 2.0.0 target is in [build preparation](docs/releases/2.0.0.md).
 
 | Implementation | Current role |
 | --- | --- |

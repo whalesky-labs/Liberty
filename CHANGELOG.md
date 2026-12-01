@@ -4,10 +4,18 @@
 
 ## Unreleased
 
+暂无新增条目。 / No additional entries.
+
+## 2.0.0 - 待发布 / Unreleased
+
+目标版本已进入构建准备，尚未发布或通过稳定版验收；构建与剩余门槛见[2.0.0 发行准备](docs/releases/2.0.0.md)。 / The target version is in build preparation, not yet published or cleared for stable delivery; see the [2.0.0 release preparation](docs/releases/2.0.0.md).
+
 ### 中文
 
+- macOS 麦克风改用 AVAudioEngine，校验连续采样时间并排空结束尾块；修复采集进程退出后 PCM 尚未读完、流式识别不足 60 ms 尾音遗漏和动态静音阈值导致的切段延迟。
+- 增加可选双人重叠增强：应用管理固定模型与引擎、按需检测分离、连续声道对齐、定稿合并及中英提示。负载过高时明确暂停增强、继续转写原音频并自动重试，不将回退视为分离成功。
+- 为增强模型加入三平台资源哈希、目录清单、许可证和安全扫描覆盖；新增音频连续性、尾块、负载恢复及安装完整性回归。正常音量最终麦克风复验和全程双人增强性能仍待完成。
 - 使用、架构、交付与模块文档统一以当前 Native 契约说明资料、协议和验证；精简过程记录，启动恢复提示同步中英文，源码清单检查直接校验允许的输入。
-
 
 - 本地会议统一进入主窗口工作区，默认显示逐字稿，同页完成纪要整理、处理信息查看与集中导出；窄窗口切换内容，保留草稿和来源定位。讲话人支持选择人员管理记录或自定义姓名，可选同步建档，区分单句与整组修改；schema v14 持久化身份快照并检查人员变化冲突。
 
@@ -16,8 +24,10 @@
 
 ### English
 
+- macOS microphone capture now uses AVAudioEngine with continuous sample-time checks and final-buffer draining. Fixed PCM truncation after capture-process exit, missing streaming-ASR tails shorter than 60 ms and delayed segmentation caused by dynamic silence thresholds.
+- Added optional two-speaker overlap enhancement with managed pinned models/engines, selective separation, continuous channel alignment, merged final captions and bilingual controls. Under load, enhancement explicitly pauses while original audio continues through ASR, then retries; fallback is not counted as successful separation.
+- Added three-platform resource hashes, exact inventories, notices and scanner coverage for optional enhancement, plus continuity, tail, load-recovery and installation regressions. Final normal-volume microphone verification and sustained full enhancement remain pending.
 - Updated usage, architecture, delivery and module documentation around current Native data, protocol and validation contracts. Simplified process records, aligned bilingual recovery guidance, and checked source inventories against their supported inputs.
-
 
 - Local meetings now open a transcript-first workspace in the main window, with notes, processing details and export in the same context. Narrow windows switch views while retaining drafts and source navigation. Speakers can use directory records or custom names with optional directory creation, scoped to a segment or voice group; schema v14 persists identity snapshots and detects identity changes.
 

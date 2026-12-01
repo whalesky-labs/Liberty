@@ -35,3 +35,11 @@ test('unknown publication flags are rejected and Native metadata is consistent',
   assert.equal(run('--print-version').stdout, '2.0.0-alpha.4');
   assert.notEqual(run('--unknown-publication').status, 0);
 });
+
+test('2.0.0 preparation preserves the stable version and its unreleased changelog', async context => {
+  const { run, directory } = await fixture(context, '2.0.0');
+  await writeFile(path.join(directory, 'CHANGELOG.md'), '## Unreleased\n\nNo additional work.\n\n## 2.0.0 - 待发布 / Unreleased\n\n### 中文\n准备构建，未发布。\n\n### English\nBuild preparation, not published.\n');
+  assert.equal(run('--tag', 'v2.0.0', '--changelog-output', 'notes.md').status, 0);
+  assert.equal(run('--native', '--print-version').stdout, '2.0.0');
+  for (const tag of ['2.0.0', 'v2.0.0-alpha.4', 'v2.0.0+build']) assert.notEqual(run('--tag', tag).status, 0);
+});
