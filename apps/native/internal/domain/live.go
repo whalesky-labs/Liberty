@@ -16,6 +16,7 @@ var (
 	ErrLiveCapture          = errors.New("live_audio_capture_failed")
 	ErrLiveSystemPermission = errors.New("live_system_audio_permission_denied")
 	ErrLiveModel            = errors.New("live_model_not_ready")
+	ErrLiveOverlapModel     = errors.New("live_overlap_model_not_ready")
 	ErrLiveTranslation      = errors.New("live_translation_failed")
 )
 
@@ -33,6 +34,7 @@ type LiveRequest struct {
 	TargetLanguage string
 	Translate      bool
 	AutoDetect     bool
+	EnhanceOverlap bool
 }
 
 func (r LiveRequest) Validate() error {
@@ -86,21 +88,23 @@ type LiveAudio struct {
 }
 
 type LiveRecognitionEvent struct {
-	Protocol     string  `json:"protocol"`
-	Version      int     `json:"version"`
-	Sequence     uint64  `json:"sequence"`
-	Type         string  `json:"type"`
-	SegmentID    int64   `json:"segmentId,omitempty"`
-	Revision     uint64  `json:"revision,omitempty"`
-	StartMS      int64   `json:"startMs,omitempty"`
-	EndMS        int64   `json:"endMs,omitempty"`
-	Text         string  `json:"text,omitempty"`
-	Level        float64 `json:"level,omitempty"`
-	ProcessingMS int64   `json:"processingMs,omitempty"`
-	Code         string  `json:"code,omitempty"`
+	EnhancementPaused bool    `json:"enhancementPaused,omitempty"`
+	Protocol          string  `json:"protocol"`
+	Version           int     `json:"version"`
+	Sequence          uint64  `json:"sequence"`
+	Type              string  `json:"type"`
+	SegmentID         int64   `json:"segmentId,omitempty"`
+	Revision          uint64  `json:"revision,omitempty"`
+	StartMS           int64   `json:"startMs,omitempty"`
+	EndMS             int64   `json:"endMs,omitempty"`
+	Text              string  `json:"text,omitempty"`
+	Level             float64 `json:"level,omitempty"`
+	ProcessingMS      int64   `json:"processingMs,omitempty"`
+	Code              string  `json:"code,omitempty"`
 }
 
 type LiveSnapshot struct {
+	EnhancementPaused  bool
 	Session            LiveSession
 	Segments           []LiveSegment
 	Partial            *LiveSegment

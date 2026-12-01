@@ -313,6 +313,7 @@ func rebaseSettings(base, draft, remote domain.Settings) domain.Settings {
 	mergeSetting(base.HidePerformanceIndicators, draft.HidePerformanceIndicators, &remote.HidePerformanceIndicators)
 	mergeSetting(base.LiveDeviceID, draft.LiveDeviceID, &remote.LiveDeviceID)
 	mergeSetting(base.LiveTranslate, draft.LiveTranslate, &remote.LiveTranslate)
+	mergeSetting(base.LiveOverlap, draft.LiveOverlap, &remote.LiveOverlap)
 	mergeSetting(base.Locale, draft.Locale, &remote.Locale)
 	mergeSetting(base.BackendURL, draft.BackendURL, &remote.BackendURL)
 	mergeSetting(base.ProcessingMode, draft.ProcessingMode, &remote.ProcessingMode)

@@ -1,3 +1,4 @@
+import { overlapComponents } from "./lib/live-overlap-inputs.mjs";
 import { spawn } from "node:child_process";
 import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -47,7 +48,7 @@ const emptyConfig = path.join(output, "no-exceptions.toml");
 await writeFile(emptyConfig, "");
 const runs = [];
 const inventories = profile.platforms.map((platform) => ({ name: platform.platformId, sbom: runtimeInventorySBOM(files.get(`requirements-lock-${platform.platformId}.txt`).toString("utf8"), profileID, platform.platformId) }));
-for (const inventory of inventories) inventory.sbom.components.push(...translationComponents(manifest, inventory.name));
+for (const inventory of inventories) inventory.sbom.components.push(...translationComponents(manifest, inventory.name), ...overlapComponents(manifest, inventory.name));
 if (installedSBOM) inventories.push({ name: "installed", sbom: installedSBOM });
 for (const { name, sbom } of inventories) {
   const sbomFile = path.join(output, `${name}.cdx.json`);

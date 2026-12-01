@@ -38,6 +38,7 @@ func TestVoiceSettingsSaveMicrophoneAndTranslationForFutureSessions(t *testing.T
 	settings.OnSaved(func(value domain.Settings) {
 		live.Request.DeviceID = value.LiveDeviceID
 		live.Request.Translate = value.LiveTranslate
+		live.Request.EnhanceOverlap = value.LiveOverlap
 		applied <- value
 	})
 
@@ -71,6 +72,16 @@ func TestVoiceSettingsSaveMicrophoneAndTranslationForFutureSessions(t *testing.T
 	waitSavedSettingsVoice(t, settingsService.saved, applied)
 	if settings.Draft.LiveTranslate || live.Request.Translate {
 		t.Fatal("translation preference was not saved and applied to future sessions", settings.Draft.LiveTranslate, live.Request.Translate)
+	}
+	overlapToggle, ok := tester.AccessByRole(ui.RoleCheckBox, "Enhance two overlapping voices")
+	if !ok || overlapToggle.Checked {
+		t.Fatal("optional overlap setting missing or enabled by default")
+	}
+	tester.ClickAt(overlapToggle.Bounds.X+overlapToggle.Bounds.W/2, overlapToggle.Bounds.Y+overlapToggle.Bounds.H/2)
+	flushView(t, settingsCallbacks, tester)
+	waitSavedSettingsVoice(t, settingsService.saved, applied)
+	if !settings.Draft.LiveOverlap || !live.Request.EnhanceOverlap {
+		t.Fatal("overlap preference not saved and applied")
 	}
 }
 

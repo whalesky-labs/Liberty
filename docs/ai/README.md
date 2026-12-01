@@ -11,6 +11,7 @@
 | [会议工作流实施与验收](plans/2026-11-28-meeting-workflow-improvements.md) | 保留当前执行进度、失败记录和未完成项；行为见[会议工作流](../meeting-workflow.md)与[实时翻译](../live-translation.md) |
 | [会议工作区与流程重设计](designs/2026-11-28-meeting-workspace-ux.md) | 会议工作区与讲话人人员关联已实现；记录剩余跨平台实机、无障碍与用户任务验收 |
 | [会议产品对比](research/2026-11-27-github-meeting-products-comparison.md) | 上述计划的调研依据，限 2026-11-27 的资料与源码快照；不作为当前功能清单或竞品质量排名 |
+| [双人重叠增强候选筛选](research/2026-11-29-live-overlap-separation.md) | 初始失败、采集修复、可选增强接入与分项复验；自然会议及其他设备边界仍独立维护 |
 | [桌宠互动与 3D 接入](designs/2026-11-25-native-companion-interaction-3d.md) | 保留已确认方向和剩余验收；模型、预览和正式客户端的边界分别维护 |
 
 ## 分类与必填信息

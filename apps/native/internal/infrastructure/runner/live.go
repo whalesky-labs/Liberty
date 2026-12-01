@@ -22,6 +22,7 @@ const liveProtocol = "liberty-live-asr"
 type LiveCommand struct {
 	Python, Script, Model, VAD, Directory string
 	Threads                               uint32
+	OverlapModel, OverlapEngine           string
 }
 
 func liveInferenceThreads(requested uint32, platform, architecture string) uint32 {
@@ -85,7 +86,20 @@ func (s LiveCommand) Run(ctx context.Context, frames <-chan domain.LiveAudio, em
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	threads := liveInferenceThreads(s.Threads, runtime.GOOS, runtime.GOARCH)
-	cmd := exec.CommandContext(ctx, s.Python, "-I", s.Script, "--model", s.Model, "--vad", s.VAD, "--threads", strconv.Itoa(int(threads)))
+	args := []string{"-I", "-B", s.Script, "--model", s.Model, "--vad", s.VAD, "--threads", strconv.Itoa(int(threads))}
+	if (s.OverlapModel == "") != (s.OverlapEngine == "") {
+		return ErrStart
+	}
+	if s.OverlapModel != "" {
+		for _, name := range []string{s.OverlapModel, s.OverlapEngine} {
+			info, err := os.Lstat(name)
+			if !filepath.IsAbs(name) || err != nil || !info.IsDir() || info.Mode()&os.ModeSymlink != 0 {
+				return ErrStart
+			}
+		}
+		args = append(args, "--overlap-model", s.OverlapModel, "--overlap-engine", s.OverlapEngine)
+	}
+	cmd := exec.CommandContext(ctx, s.Python, args...)
 	cmd.Dir = s.Directory
 	control, err := prepareProcess(cmd)
 	if err != nil {
@@ -285,8 +299,17 @@ func CapturePCM(ctx context.Context, executable string, args []string, directory
 	}
 	defer control.close()
 	out := &pcmWriter{consume: consume, cancel: cancel}
-	cmd.Stdout = out
-	cmd.Stderr = io.Discard
+	// Own the pipe instead of os/exec's writer-copy goroutine: WaitDelay must
+	// not close PCM that a paced consumer is still draining after process exit.
+	stdout, childStdout, err := os.Pipe()
+	if err != nil {
+		return ErrStart
+	}
+	defer stdout.Close()
+	defer childStdout.Close()
+	cmd.Stdout = childStdout
+	// A nil Stderr connects directly to os.DevNull; no copy goroutine waits on
+	// diagnostics inherited by descendants after the capture process exits.
 	cmd.Cancel = control.stop
 	cmd.WaitDelay = time.Second
 	if cmd.Start() != nil {
@@ -297,8 +320,23 @@ func CapturePCM(ctx context.Context, executable string, args []string, directory
 		_ = cmd.Wait()
 		return ErrStart
 	}
+	_ = childStdout.Close()
+	stopRead := context.AfterFunc(ctx, func() { _ = stdout.Close() })
+	defer stopRead()
+	readDone := make(chan error, 1)
+	go func() {
+		_, err := io.Copy(out, stdout)
+		readDone <- err
+	}()
 	err = cmd.Wait()
-	if control.stop() != nil {
+	// Terminate descendants before joining the reader so an inherited stdout
+	// cannot keep EOF open. Bytes already in the pipe remain available to drain.
+	stopErr := control.stop()
+	if stopErr != nil {
+		_ = stdout.Close()
+	}
+	readErr := <-readDone
+	if stopErr != nil {
 		return domain.ErrTerminationUnverified
 	}
 	if out.err != nil {
@@ -307,7 +345,7 @@ func CapturePCM(ctx context.Context, executable string, args []string, directory
 	if ctx.Err() != nil {
 		return ctx.Err()
 	}
-	if err != nil {
+	if err != nil || readErr != nil {
 		return domain.ErrLiveCapture
 	}
 	if n := len(out.buffer) / 32 * 32; n > 0 {

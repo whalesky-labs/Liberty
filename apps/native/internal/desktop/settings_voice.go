@@ -76,6 +76,23 @@ func (v *SettingsView) voice(c *ui.Context) {
 	})
 
 	v.relatedSettings(c, "speechModels", "accessPermissions")
+	settingsGroup(c, localized(v.Locale, "重叠说话增强", "Overlapping speech"), func() {
+		if ui.Checkbox(c, &v.Client.Draft.LiveOverlap, localized(v.Locale, "增强两人同时讲话", "Enhance two overlapping voices")).Changed() {
+			v.Client.Save()
+		}
+		ui.Text(c, localized(v.Locale, "可选本地处理，额外下载约 50 MiB；字幕会延后数秒。适用于两人重叠讲话。", "Optional local processing; about 50 MiB extra download and several seconds of caption delay. Intended for two overlapping voices.")).FillWidth().FontSize(12).TextColor(c.Theme().TextMuted)
+		if live.Preparing {
+			ui.Text(c, localized(v.Locale, "正在下载并校验模型…", "Downloading and verifying models…")).FontSize(12).Role(ui.RoleStatus).Busy(true)
+			if ui.Button(c, localized(v.Locale, "取消下载", "Cancel download")).Clicked() {
+				live.CancelPrepare()
+			}
+		} else if live.Options.OverlapReady {
+			ui.Text(c, localized(v.Locale, "重叠增强模型已就绪", "Overlap models ready")).FontSize(12).Role(ui.RoleStatus)
+		}
+		if !live.Options.OverlapReady && ui.Button(c, localized(v.Locale, "下载重叠增强模型", "Download overlap models")).Disabled(live.Busy || live.Preparing || domain.LiveActive(live.Snapshot.Session.State)).Clicked() {
+			live.PrepareOverlap()
+		}
+	})
 
 	if !v.Client.Draft.LiveTranslate {
 		ui.Text(c, v.msg("voiceTranslationOffHint")).FillWidth().Padding(0, 14).FontSize(12).TextColor(c.Theme().TextMuted).Role(ui.RoleStatus)

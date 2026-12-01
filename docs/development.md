@@ -121,6 +121,17 @@ Windows 社区及证书安装器共用有序产品版本编码：`major.minor.(p
 
 ## 本地实时翻译验收
 
+macOS 原生麦克风连续性验收会真实打开明确选定的设备，必须在获授权采音后显式执行；只记录帧数量和时间，不保存音频或设备身份。默认选择唯一内置 MacBook 麦克风，也可用 `LIBERTY_NATIVE_MICROPHONE_DEVICE` 指定已枚举的设备 ID。未显式 opt-in 的测试跳过，不算实机通过：
+
+```sh
+GOTOOLCHAIN=go1.27.4 GOFLAGS=-mod=readonly \
+LIBERTY_NATIVE_MICROPHONE_ACCEPTANCE=1 LIBERTY_NATIVE_MICROPHONE_SECONDS=30 \
+go -C apps/native test -tags=audio_acceptance ./internal/infrastructure/liveaudio \
+  -run '^TestNativeMicrophoneContinuityAndRestartAcceptance$' -count=1 -v
+```
+
+首轮可设置 8–300 秒，随后停止并重开 2 秒；实现逐块检查 sampleTime，验收另外核对 PCM 时长、墙钟及退出。它不证明实际应用 bundle 的权限、热插拔、转写准确率或其他设备通过。
+
 用户流程、离线模型与候选构建见[实时翻译](live-translation.md)。真实链路回放使用已准备的隔离 `funasr-upgrade` 目录及固定公开音频，不能指向生产资料。隔离目录必须带有 `.native-funasr-upgrade-acceptance` 标记，内容为 `isolated-funasr-upgrade-v1` 加换行；该标记只用于专门准备的测试目录。基础运行时与流式模型先由 `managed/upgrade_acceptance_test.go` 验证并安装。
 
 ```sh
@@ -134,3 +145,11 @@ go -C apps/native test -tags=runtime_acceptance ./internal/application \
 另设 `LIBERTY_NATIVE_LIVE_SOAK_SECONDS=7200` 并添加 `-timeout=130m` 可执行两小时按墙钟回放；在 macOS 可用 `caffeinate -i` 包裹测试进程防止空闲休眠。该测试生成的临时音频来自固定公开样例，不涉及用户录音；结果写入隔离缓存的 `live-soak-result.json`，包含测试进程及子进程的 CPU、物理内存/working set 和字幕延迟，不是完整 GUI 或通用质量基准。退出码、持续时间、定稿持久化与停止释放均需通过，不能只检查结果文件存在。
 
 持续讲话的性能回归同时设置 `LIBERTY_NATIVE_LIVE_CONTINUOUS=1` 和 `LIBERTY_NATIVE_LIVE_SOAK_SECONDS`（60–7200 秒）。该模式去掉固定样例首尾停顿并循环回放，保持本地翻译开启，使用与应用相同的实时线程策略。检查接受音频与识别时间轴完整对应、处理耗时小于音频时长、音频处理延迟 P95 不超过 2 秒且最大不超过 5 秒，并验证译文全部持久化和进程释放。结果额外记录 `recognitionRTF`、音频延迟及接受／处理时长。耗时对比应避免并行构建、扫描或其他推理任务；这些阈值是测试门槛，不是所有设备的最低配置或延迟承诺。
+
+### 可选重叠增强验证
+
+数值测试需要已有受控 Python（numpy/torch），轻量 `.venv-dev` 会明确跳过该组；使用受控解释器执行 `-I -B python/funasr-runner/tests/test_live_overlap.py`，覆盖逐通道卷积等价性、短重叠判定、纯净音频旁路、跨块声道对齐、静音水位和暂停尾块。
+
+真实链路测试 `TestRealLiveASROfflineTranslationPersistenceAndSubtitleExport` 可设置 `LIBERTY_NATIVE_LIVE_OVERLAP=1`：通过产品 Installer 下载/校验可选资产，在真实 Runner 中启用增强，再验证本地翻译、SQLite、VTT 和重开。与 `LIBERTY_NATIVE_LIVE_SOAK_SECONDS=60 LIBERTY_NATIVE_LIVE_CONTINUOUS=1` 组合检查持续输入。该单人公开样本验证链路和持续性能，不替代双人识别质量评测。
+
+`LIBERTY_NATIVE_LIVE_OVERLAP_FIXTURE` 可在上述 enhanced soak 中选择固定的公开/合成双人混音；测试核对 SHA-256，拒绝其他媒体。生成方法为公开 `asr_example.wav` 截取 0.8–5 秒，与独立合成中文句“今天的会议大约持续半小时”（Eddy、210 wpm、16 kHz 单声道）等增益混合；当前固定样本哈希见验收测试源码。系统语音合成版本不同可能产生不同字节，不能为绕过检查修改预期哈希。

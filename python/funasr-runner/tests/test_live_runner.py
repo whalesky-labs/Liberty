@@ -153,6 +153,27 @@ def test_two_vad_phrases_in_one_response_preserve_both(live, monkeypatch):
     assert [(event["startMs"], event["endMs"]) for event in finals] == [(0, 100), (100, 200)]
 
 
+def test_vad_uses_fixed_endpoint_policy_for_every_call(live, monkeypatch):
+    decoder, _, vad, events = decoder_fixture(live, monkeypatch, lambda call, final: [])
+    calls = []
+
+    def generate(**kwargs):
+        # Upstream's default dynamic schedule overwrites max_end_silence_time.
+        # Check the explicit opt-out on normal blocks, cache renewal and stop.
+        calls.append(kwargs)
+        assert kwargs.get("dynamic_silence") is False
+        assert kwargs["max_end_silence_time"] == 600
+        return [{"value": [[0, -1]] if len(calls) == 1 else []}]
+
+    vad.generate = generate
+    for offset in range(0, 12500, 100):
+        decoder.feed(b"\x01\x00" * 1600, offset)
+    decoder.finish()
+    assert calls[-1]["is_final"]
+    assert any(call["cache"] is not calls[0]["cache"] for call in calls)
+    assert events[-1]["endMs"] == 12500
+
+
 def test_silence_is_not_sent_to_asr_and_pause_preserves_gap(live, monkeypatch):
     decoder, asr, _, events = decoder_fixture(live, monkeypatch, lambda call, final: [])
     for offset in range(0, 30100, 100):
@@ -217,3 +238,54 @@ def test_stop_at_caption_boundary_preserves_cached_tail(live, monkeypatch, durat
     assert finals[-1]["text"].endswith("tail")
     assert finals[-1]["endMs"] == duration_ms
     assert all(event["startMs"] < event["endMs"] for event in finals)
+
+
+@pytest.mark.parametrize("start_ms", [0, 30, 170])
+@pytest.mark.parametrize("duration_ms", [30, 50, 60, 100, 610, 630, 650, 1200, 1210, 1250, 1260])
+@pytest.mark.parametrize("finish_at_vad_end", [False, True])
+def test_phrase_tail_reaches_asr_frontend(live, monkeypatch, start_ms, duration_ms, finish_at_vad_end):
+    end_ms = start_ms + duration_ms
+
+    def boundaries(call, final):
+        if call == 1:
+            return [[start_ms, end_ms if finish_at_vad_end and end_ms <= 200 else -1]]
+        if finish_at_vad_end and call * 200 >= end_ms:
+            return [[-1, end_ms]]
+        return []
+
+    decoder, asr, _, events = decoder_fixture(live, monkeypatch, boundaries)
+    frontend = bytearray()
+    chunks = []
+
+    def generate(*, input, cache, is_final, **kwargs):
+        # Match the pinned Paraformer boundary contract: nonfinal leftovers
+        # remain in prev_samples; a final remainder below 960 samples (60 ms)
+        # flushes cached features WITHOUT extracting features from that audio.
+        audio = cache.get("prev_samples", b"") + input
+        complete = len(audio) // 19200 * 19200
+        frontend.extend(audio[:complete])
+        remainder = audio[complete:]
+        cache["prev_samples"] = remainder
+        if is_final:
+            if len(remainder) >= 1920:
+                frontend.extend(remainder)
+            cache.clear()
+        chunks.append((len(input), is_final))
+        return [{"text": "tail" if is_final else "word"}]
+
+    asr.generate = generate
+    audio = b"\x01\x00" * (end_ms * 16)
+    if finish_at_vad_end:
+        audio += bytes((-end_ms % 200) * 32)
+    for offset in range(0, len(audio), 3200):
+        decoder.feed(audio[offset:offset + 3200], offset // 32)
+    decoder.finish()
+    expected = audio[start_ms * 32:end_ms * 32]
+    assert frontend[:len(expected)] == expected
+    padding = frontend[len(expected):]
+    assert len(padding) < 1920 and not any(padding)
+    assert all(size == 19200 for size, final in chunks if not final)
+    finals = [event for event in events if event["type"] == "final"]
+    assert len(finals) == 1
+    assert (finals[0]["startMs"], finals[0]["endMs"]) == (start_ms, end_ms)
+    assert finals[0]["text"].endswith("tail")

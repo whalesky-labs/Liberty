@@ -23,6 +23,7 @@ func TestLiveSettingsPersistAcrossReopenAndFenceStaleWrite(t *testing.T) {
 
 	updated := initial
 	updated.Snapshot.LiveTranslate = false
+	updated.Snapshot.LiveOverlap = true
 	updated.Snapshot.LiveDeviceID = "2:synthetic-device"
 	if err := store.PublishSettings(ctx, updated, updated.Reference, nil); err != nil {
 		t.Fatal(err)
@@ -40,7 +41,7 @@ func TestLiveSettingsPersistAcrossReopenAndFenceStaleWrite(t *testing.T) {
 	}
 	defer reopened.Close()
 	saved, err := reopened.Settings(ctx)
-	if err != nil || saved.Snapshot.LiveTranslate || saved.Snapshot.LiveDeviceID != "2:synthetic-device" {
+	if err != nil || saved.Snapshot.LiveTranslate || !saved.Snapshot.LiveOverlap || saved.Snapshot.LiveDeviceID != "2:synthetic-device" {
 		t.Fatal("live settings did not survive reopening", saved.Snapshot.LiveTranslate, saved.Snapshot.LiveDeviceID, err)
 	}
 }

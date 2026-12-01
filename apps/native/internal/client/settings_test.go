@@ -148,13 +148,14 @@ func TestSettingsRebaseDoesNotOverwriteUneditedFields(t *testing.T) {
 	draft := base
 	draft.DefaultHotwords = "edited"
 	draft.LiveTranslate = false
+	draft.LiveOverlap = true
 	draft.LiveDeviceID = "3:synthetic-device"
 	remote := base
 	remote.BackendURL = "https://example.test"
 	remote.Threads = 4
 	remote.Revision = 9
 	got := rebaseSettings(base, draft, remote)
-	if got.DefaultHotwords != "edited" || got.LiveTranslate || got.LiveDeviceID != "3:synthetic-device" || got.BackendURL != remote.BackendURL || got.Threads != 4 || got.Revision != 9 {
+	if got.DefaultHotwords != "edited" || got.LiveTranslate || !got.LiveOverlap || got.LiveDeviceID != "3:synthetic-device" || got.BackendURL != remote.BackendURL || got.Threads != 4 || got.Revision != 9 {
 		t.Fatal("merge lost newer values")
 	}
 }

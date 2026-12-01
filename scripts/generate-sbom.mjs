@@ -1,3 +1,4 @@
+import { overlapComponents } from "./lib/live-overlap-inputs.mjs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
@@ -64,7 +65,7 @@ for (const upstream of upstreamSBOM.components) {
 const vendorRecipe = JSON.parse(productionSources.get("recipe.json").toString("utf8"));
 const localPurl = `pkg:pypi/funasr@${encodeURIComponent(vendorRecipe.output.version)}`;
 components.get(`pypi:funasr@${vendorRecipe.output.version}`).hashes = [{ alg: "SHA-256", content: vendorRecipe.output.sha256 }];
-for (const component of translationComponents(await loadRuntimeInputManifest(repositoryRoot))) components.set(`pypi:${component.name}@${component.version}`, component);
+for (const component of [...translationComponents(await loadRuntimeInputManifest(repositoryRoot)), ...overlapComponents(await loadRuntimeInputManifest(repositoryRoot))]) components.set(`pypi:${component.name}@${component.version}`, component);
 const bloubSourcePath = "packages/desktop-resources/presentation/bloub/source.json";
 const bloub = JSON.parse(await readFile(path.join(repositoryRoot, bloubSourcePath), "utf8"));
 components.set(`generic:bloub@${bloub.commit}`, {

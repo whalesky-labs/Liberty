@@ -33,6 +33,7 @@ type Manifest struct {
 	ProductionInputs  *ProductionInputs           `json:"productionInputs,omitempty"`
 	LiveASR           *LiveModel                  `json:"liveASR,omitempty"`
 	LiveTranslation   *LocalTranslation           `json:"liveTranslation,omitempty"`
+	LiveOverlap       *LiveOverlap                `json:"liveOverlap,omitempty"`
 }
 type ProductionInputs struct {
 	Builder RuntimeInputFile   `json:"builder"`
@@ -134,6 +135,9 @@ func parseManifest(data []byte) (Manifest, error) {
 		return m, ErrManifest
 	}
 	if m.LiveTranslation != nil && !validLocalTranslation(*m.LiveTranslation) {
+		return m, ErrManifest
+	}
+	if m.LiveOverlap != nil && !validLiveOverlap(*m.LiveOverlap) {
 		return m, ErrManifest
 	}
 	seen := map[string]bool{}

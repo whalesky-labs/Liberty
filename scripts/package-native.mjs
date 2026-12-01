@@ -86,7 +86,7 @@ async function packageNative() {
     await copyFile(path.join(root, "packages/desktop-resources/presentation", iconName), path.join(resources, iconName));
     await copyFile(path.join(root, "LICENSE"), path.join(resources, "LICENSE"));
     await copyFile(path.join(root, "artifacts/sbom/native-go-NOTICES.txt"), path.join(resources, "THIRD_PARTY_NOTICES.txt"));
-    await copyFile(path.join(root, "packages/desktop-resources/runtime/live-translation-NOTICES.txt"), path.join(resources, "LOCAL_TRANSLATION_NOTICES.txt"));
+    await writeFile(path.join(resources, "LOCAL_TRANSLATION_NOTICES.txt"), (await readFile(path.join(root, "packages/desktop-resources/runtime/live-translation-NOTICES.txt"), "utf8")) + "\n\n" + (await readFile(path.join(root, "packages/desktop-resources/runtime/live-overlap-NOTICES.txt"), "utf8")));
     if (runtimeFiles) await publishRuntimeInputs(path.join(resources, "runtime-inputs"), runtimeFiles, runtimePins);
     await writeFile(path.join(content, "README.txt"), `Liberty Native Candidate ${version} — ${targetID}
 

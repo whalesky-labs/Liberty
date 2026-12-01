@@ -386,6 +386,7 @@ func (w *Workspace) applyLiveSettings(settings domain.Settings) {
 		return
 	}
 	w.live.Client.Request.Translate = settings.LiveTranslate
+	w.live.Client.Request.EnhanceOverlap = settings.LiveOverlap
 	w.live.Client.Request.DeviceID = settings.LiveDeviceID
 }
 

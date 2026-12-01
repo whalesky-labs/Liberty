@@ -1034,5 +1034,4388 @@
         ]
       }
     }
+  },
+  "liveOverlap": {
+    "version": "tdanet4-pyannote3-cpu1",
+    "separatorLicense": "Apache-2.0",
+    "detectorLicense": "MIT",
+    "engineVersion": "1.18.1",
+    "engineLicense": "MIT",
+    "files": [
+      {
+        "path": "tdanet_best.py",
+        "url": "https://raw.githubusercontent.com/JusperLee/TDANet/565af18692e18bf695e5bb0ca54ba466c4a86a2a/look2hear/models/TDANet_best.py",
+        "size": 16794,
+        "sha256": "6e2b09f89d3776d5a111b033bdb44ac43883427e496ef803f88495523c728569"
+      },
+      {
+        "path": "TDANet-LICENSE",
+        "url": "https://raw.githubusercontent.com/JusperLee/TDANet/565af18692e18bf695e5bb0ca54ba466c4a86a2a/LICENSE",
+        "size": 11357,
+        "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+      },
+      {
+        "path": "TDANetBest-4ms-LRS2-pytorch_model.bin",
+        "url": "https://huggingface.co/JusperLee/TDANetBest-4ms-LRS2/resolve/d10e423ef25bc6f09f907455feb3f1030e9e3add/pytorch_model.bin",
+        "size": 29945872,
+        "sha256": "0048bdb31c71e8ec9c694e828ef268e7483051358bb1d309c8959bafb9a4b958"
+      },
+      {
+        "path": "segmentation.onnx",
+        "url": "https://huggingface.co/csukuangfj/sherpa-onnx-pyannote-segmentation-3-0/resolve/9403a6902bb58e3d5ae8c7e77c3422de279db2e0/model.onnx",
+        "size": 5992913,
+        "sha256": "220ad67ca923bef2fa91f2390c786097bf305bceb5e261d4af67b38e938e1079"
+      },
+      {
+        "path": "segmentation-LICENSE",
+        "url": "https://huggingface.co/csukuangfj/sherpa-onnx-pyannote-segmentation-3-0/resolve/9403a6902bb58e3d5ae8c7e77c3422de279db2e0/LICENSE",
+        "size": 1061,
+        "sha256": "14d7016ad68e7394d6e6b78d96cc2ae431c905287b89674cfdf021e79e62b8ba"
+      }
+    ],
+    "engines": [
+      {
+        "platformId": "darwin-aarch64",
+        "fileName": "onnxruntime-1.18.1-cp311-cp311-macosx_11_0_universal2.whl",
+        "url": "https://files.pythonhosted.org/packages/d7/ae/e257a5ffa4ef84e51255a38b62b4fdb538d92455e1f0f0ad056074f89c94/onnxruntime-1.18.1-cp311-cp311-macosx_11_0_universal2.whl",
+        "size": 15892594,
+        "sha256": "f26582882f2dc581b809cfa41a125ba71ad9e715738ec6402418df356969774a",
+        "files": [
+          {
+            "path": "onnxruntime/ThirdPartyNotices.txt",
+            "size": 338538,
+            "sha256": "10fc98a2f4d478e981813d594e23d7e31b0430e66501a658c1ecab2a226a4b52"
+          },
+          {
+            "path": "onnxruntime/LICENSE",
+            "size": 1073,
+            "sha256": "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c"
+          },
+          {
+            "path": "onnxruntime/Privacy.md",
+            "size": 2469,
+            "sha256": "9a15f9fd9d4c7b6dfc35f237f461863f84f8f73cf6189e330818a674d3828871"
+          },
+          {
+            "path": "onnxruntime/__init__.py",
+            "size": 4291,
+            "sha256": "0b5b3c78ff27b88db8456ad81a9f2f0f1ae85a14246246769cf0972c52bc0340"
+          },
+          {
+            "path": "onnxruntime/tools/offline_tuning.py",
+            "size": 6211,
+            "sha256": "c8aabdf672a357c4b5276678ecd40f47fc613776b1d4a95e3c6e04afe2be71cb"
+          },
+          {
+            "path": "onnxruntime/tools/make_dynamic_shape_fixed.py",
+            "size": 2536,
+            "sha256": "6bce583bb790b41eca30c81592a30600630e0d22a86a062f0f1a710c0c623fe7"
+          },
+          {
+            "path": "onnxruntime/tools/optimize_onnx_model.py",
+            "size": 1914,
+            "sha256": "21de449ec0477f8a70979e201df355d52d70b30a4ef52885623b8889af6dc8e3"
+          },
+          {
+            "path": "onnxruntime/tools/onnx_model_utils.py",
+            "size": 16279,
+            "sha256": "5f0b0ed33dfc692eb973261341f113edd649399ef3e875d7919f290924ef5645"
+          },
+          {
+            "path": "onnxruntime/tools/update_onnx_opset.py",
+            "size": 1151,
+            "sha256": "9df145f2cae3a53c8ef120a71d932ddf374c581d10e4707506071d6409dced42"
+          },
+          {
+            "path": "onnxruntime/tools/symbolic_shape_infer.py",
+            "size": 138292,
+            "sha256": "44c4f34d9825e7112011db0c3f4996676597ef5fb62d2b8142e25a85bcd0ede6"
+          },
+          {
+            "path": "onnxruntime/tools/onnx_randomizer.py",
+            "size": 3276,
+            "sha256": "4eb705a57590426a13551884c325b4e1e37d126d879500997dd3af656f71e78a"
+          },
+          {
+            "path": "onnxruntime/tools/__init__.py",
+            "size": 518,
+            "sha256": "8b1e1ecad6d6555f1029e66ef8d54f8dbf2820c5ab484d262b37d5867edc8419"
+          },
+          {
+            "path": "onnxruntime/tools/logger.py",
+            "size": 322,
+            "sha256": "e9d41a866f29808aab807d679569c2546048846e898ed95d2aff5f7676892a67"
+          },
+          {
+            "path": "onnxruntime/tools/reduced_build_config_parser.py",
+            "size": 9935,
+            "sha256": "f7832cd77a66a2cfa9f4a6d70f6daa31495d5e851eda63cd146978781a37e7e7"
+          },
+          {
+            "path": "onnxruntime/tools/convert_onnx_models_to_ort.py",
+            "size": 16433,
+            "sha256": "0bcc1854bc16e799bb2ff226ff348874504f38065abe4da64b5b2747890c40cc"
+          },
+          {
+            "path": "onnxruntime/tools/file_utils.py",
+            "size": 1523,
+            "sha256": "3b4d58f23cca9efdeeff2d7dddbd9ef4bff5db8f122f00f2a8a6bdbd8b80ab10"
+          },
+          {
+            "path": "onnxruntime/tools/pytorch_export_helpers.py",
+            "size": 5840,
+            "sha256": "2dce1575bb257eb43a52d9c6ed4e99261c4dff4206fe81cc8167e3e052143f75"
+          },
+          {
+            "path": "onnxruntime/tools/pytorch_export_contrib_ops.py",
+            "size": 3983,
+            "sha256": "eecaa28926fcc57d88eff324e7781fbd3fc672e5299f968549d8292327c76d7b"
+          },
+          {
+            "path": "onnxruntime/tools/onnxruntime_test.py",
+            "size": 5606,
+            "sha256": "34a6cc232ea2a1ff5516194e75888eccd31a8df700ab4a9707259728238fb9cb"
+          },
+          {
+            "path": "onnxruntime/tools/check_onnx_model_mobile_usability.py",
+            "size": 2804,
+            "sha256": "2a4e05c9d7f90ab8cab14e03e4ff73ef2c32e8215077b2df7053dadebe1ec933"
+          },
+          {
+            "path": "onnxruntime/tools/qdq_helpers/optimize_qdq_model.py",
+            "size": 1242,
+            "sha256": "58bb1989f54d570c245fc5229784de03c99fb2ab69c5432d6f47e544dda08f30"
+          },
+          {
+            "path": "onnxruntime/tools/qdq_helpers/__init__.py",
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "onnxruntime/tools/mobile_helpers/usability_checker.py",
+            "size": 25386,
+            "sha256": "4e88ce258df787920cf31063d5924635a8819b5c0ac6e8e02c37968adb7217ae"
+          },
+          {
+            "path": "onnxruntime/tools/mobile_helpers/mobile_package.required_operators.config",
+            "size": 3023,
+            "sha256": "c9c0fa90d57876aa858bd418ea1e3c98ae0e2c06e3d4bfa8428fc3be476e5567"
+          },
+          {
+            "path": "onnxruntime/tools/mobile_helpers/check_model_can_use_ort_mobile_pkg.py",
+            "size": 12342,
+            "sha256": "cd2383180f5fdec7460ef193b430f917f23fd9a23e475272ae5bb95619889364"
+          },
+          {
+            "path": "onnxruntime/tools/mobile_helpers/__init__.py",
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "onnxruntime/tools/mobile_helpers/coreml_supported_ops.md",
+            "size": 1753,
+            "sha256": "fd0df10ffda08f7221933f9320a95538f911b67b94102ea68fec3c28ad7317e1"
+          },
+          {
+            "path": "onnxruntime/tools/mobile_helpers/nnapi_supported_ops.md",
+            "size": 2327,
+            "sha256": "e4ca3f87eb530f357ccb5cced6a39b8816e7e00ba40bff4bd181260a11543825"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/operator_type_usage_processors.py",
+            "size": 26548,
+            "sha256": "f388bb94765a3060f04a64c857ac78f6e03743a193b0a1bb18b8d91cb1f969ab"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/__init__.py",
+            "size": 1353,
+            "sha256": "d8fbe6ef76525256325f913830ef04bd994652a90654c3b8fa266aaaa1e4c610"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/types.py",
+            "size": 4382,
+            "sha256": "424982d56173b45ca41bfc29f022410218234d2daeb36b8a33ca85e59332ce77"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/utils.py",
+            "size": 2542,
+            "sha256": "72b4121d9bf772edf181755099f4f1d564bbc4778ed1003f1b11fcdb59b21b18"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_model_processor.py",
+            "size": 4386,
+            "sha256": "6c9212ac5055e382dbd602d3aacb6032e89420dc737dcf7cb3da3359c11028ff"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/__init__.py",
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/AttributeType.py",
+            "size": 328,
+            "sha256": "9df4a33bcd3e69b0659d03add0bfaf772b82a88494872ad6fd8eb0d6a71ecd16"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/RuntimeOptimizationRecord.py",
+            "size": 3962,
+            "sha256": "9383580a2fc1660fcab29d475909c867d14dda8cfc2a7c7c6111998773f79b41"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/DeprecatedKernelCreateInfos.py",
+            "size": 4528,
+            "sha256": "1152d036336b214a86996fde4aa8f26235d24cd41dd0c0d12d2f43c5b90b3351"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/NodesToOptimizeIndices.py",
+            "size": 5984,
+            "sha256": "912b540e3b76db7a7f6a40fa6ea436843d09138205247b720dbccc948764982b"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/ArgType.py",
+            "size": 140,
+            "sha256": "a88de1f4ce5b7b545d37dc63b4f65f3c0f1fd6760ff5f4e744e3411d565c9cb7"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/Attribute.py",
+            "size": 10850,
+            "sha256": "01152d7eb462c7a492727187602ae4846677db8f3495d3567f179004e17edf94"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/SequenceType.py",
+            "size": 1771,
+            "sha256": "e02c0cbaa5380d86c349186ba76effad2b964638c30738c3bf47b54bb7f77bb0"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/DeprecatedSessionState.py",
+            "size": 3582,
+            "sha256": "e799014012fbe7de1511f6ed99caf2f0c263f2950e8b8836026a8e9ea8366a49"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/InferenceSession.py",
+            "size": 3037,
+            "sha256": "eab477f6ef5dfe053845d94b7b7f4bd2ece5fb964099e0a1227f3565df864fe3"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/Checkpoint.py",
+            "size": 4217,
+            "sha256": "097abb2972ca172eda88de8cc9e42b91db4099ba4ec5fd6ed3c2d7c2f9ead0ec"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/OptimizerGroup.py",
+            "size": 4018,
+            "sha256": "f6711ed86d69b37e763041096ea27c543082608f2e0f20166c84192e7adf9c43"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/EdgeEnd.py",
+            "size": 1105,
+            "sha256": "716b8c340f58e956d5990864c88143f4decd34f3ac0db32b64fed5b8a819ecb4"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/OperatorSetId.py",
+            "size": 2032,
+            "sha256": "074775e23b00f821576ead93262c456ad34f61b68c7cc6bdacddfa73688ef125"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/TensorDataType.py",
+            "size": 474,
+            "sha256": "05236aba77882eb2fc32e328023c5c42b2fdbe0f562b8b4ee4dc6e8023863dbf"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/PropertyBag.py",
+            "size": 4947,
+            "sha256": "1b08c5faadfab986afd3d85641d261e6ea22edc5eb6e5bb82f549e6f1dcd1cef"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/ValueInfo.py",
+            "size": 2571,
+            "sha256": "efec99056d794421bfdaa80a4c67e6154c640d8431d77eb8182248670eb4af8a"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/RuntimeOptimizations.py",
+            "size": 2721,
+            "sha256": "18b9673fa41177169dfe3c8a6c4ff79b85157bd380c07dc6cf744ee36ef02858"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/OpIdKernelTypeStrArgsEntry.py",
+            "size": 3296,
+            "sha256": "44e854d35c62987fb0c30265e72e539058c06f94d1c8d29b5840e4038d663381"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/Graph.py",
+            "size": 10719,
+            "sha256": "c1305274847455693a90b9445688c403fd70768fe36e0ffac8277d1f2e8ebc74"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/MapType.py",
+            "size": 2123,
+            "sha256": "f919a9b99457326882d85a62576eb480bb506fa261f6a7015f22a5a776c46e88"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/TensorTypeAndShape.py",
+            "size": 2255,
+            "sha256": "94d423a69770d8b7f93b647789cd634b54ea2b5712342a682d37aaf55b992fd2"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/ParameterOptimizerState.py",
+            "size": 3127,
+            "sha256": "8dacfbd095bf019addbc9a3d83f4658b3865283d81c06190528ce596339872b2"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/__init__.py",
+            "size": 245,
+            "sha256": "ea499fd8cfe2c9e5dccd3d6855aa78e1d1ee3b7d6c5214bec13f719d02aa2992"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/SparseTensor.py",
+            "size": 3692,
+            "sha256": "78b5695691cfdac8d34497f4dcbe97d3994a273ef92c979d7822205aacf7ba91"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/TypeInfoValue.py",
+            "size": 189,
+            "sha256": "7749eeec4b0bd5db475c6556a2c40801da5463396204e90fd62cb3982766e2ad"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/RuntimeOptimizationRecordContainerEntry.py",
+            "size": 3741,
+            "sha256": "d2c0fe10456793f70a19c31c49415464fcd32793703ca08d60cbd02cc1e6d597"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/DimensionValue.py",
+            "size": 2494,
+            "sha256": "c89d085f6c9f37521af1dc9decde67ac21e568a7f56dcba284c0ea097ded6562"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/TypeInfo.py",
+            "size": 2516,
+            "sha256": "234ef8b3bf051579fdd8b7b44ba0e47d2ba54b2fc719fbc1bd4a25fd698e9444"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/KernelTypeStrResolver.py",
+            "size": 2789,
+            "sha256": "841d1183dd99668aef5287b6335b2d6a0bbdb4ab47be201458736c92faaa22d0"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/Model.py",
+            "size": 7440,
+            "sha256": "dc81559f18e8f3fd4c910e8f58eb305bcf1df8221036637ae8d7e40e4adaf8ec"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/Tensor.py",
+            "size": 6599,
+            "sha256": "1b3d0bf9ac30e0e2ad81a2bafadcf1705443ab9fa0cf035f0536036ccf20e5e2"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/DeprecatedSubGraphSessionState.py",
+            "size": 2610,
+            "sha256": "cf84d32a8e906d07ab9c125baf2d25ffd1bd2a8d458df677437255c2a672bb17"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/DeprecatedNodeIndexAndKernelDefHash.py",
+            "size": 2458,
+            "sha256": "f6f8422df0c69d56830ba601f9b20f6baa4b04cae4701ef172b322b047b3b12e"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/DimensionValueType.py",
+            "size": 166,
+            "sha256": "300163a0d73be3ad4f94209adddd4de8cc74fae9ec9bf973c64ddbad0970019f"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/StringStringEntry.py",
+            "size": 2080,
+            "sha256": "e48415976dcc158bfa4f8da7286bc92a54f1e72ef19b4f5a419d92e8b1e3d38c"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/NodeEdge.py",
+            "size": 4057,
+            "sha256": "d982bdedc50faf7172750d51ba50c0a38a893007a9640df341b5e50f9f64e253"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/Shape.py",
+            "size": 2274,
+            "sha256": "ea6e0838faf80ceececa1012d616cc570104ac7077442f7981334746174c6f72"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/StringProperty.py",
+            "size": 2043,
+            "sha256": "77d80a24826b57b412875dc2b376699b2e53fdd3ed9aaa6682e9654ff23d7ab7"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/ModuleState.py",
+            "size": 4853,
+            "sha256": "5e6eeb48c5be4893c71162e8601ee0fc59cff799e7d62d41eca4bd55d6c5eb4e"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/Node.py",
+            "size": 10401,
+            "sha256": "20a5ddb00fb84a51f23933837adbdef95fed61ed3d2d107a7176f82b5ffb3c48"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/FloatProperty.py",
+            "size": 2008,
+            "sha256": "3221abf8ef0bc744e840bfe498bbbc768eba6c1f8174d33c20abea77085d827b"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/KernelTypeStrArgsEntry.py",
+            "size": 3102,
+            "sha256": "91ecddf655af14f6d6323cbd2e3e0e316d6f72ba2d646a382c307ad3ef61180a"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/NodeType.py",
+            "size": 144,
+            "sha256": "f1e340673696bc427d7084bbd63a06f56a3ab9847e1935707d2c3b99f545d79d"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/ArgTypeAndIndex.py",
+            "size": 2026,
+            "sha256": "be7d76a9d9944741d4d071c4468e5fe542f81d691f5cf5baa317878dcb525319"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/IntProperty.py",
+            "size": 1970,
+            "sha256": "91f04d09c4fb1d410fb7d4d97c8711860777c9f47f1ab0e3b0597ae851d4f10a"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/Dimension.py",
+            "size": 2191,
+            "sha256": "7eb48109664528f7e2ac59450b32a71775ecd8c90eeadebfc9bd11e6afa3d9e3"
+          },
+          {
+            "path": "onnxruntime/capi/onnxruntime_inference_collection.py",
+            "size": 41424,
+            "sha256": "32d93a8d5e98366e449674f38f6e2819b47e985586b78101a91da0523a238d2b"
+          },
+          {
+            "path": "onnxruntime/capi/onnxruntime_validation.py",
+            "size": 6249,
+            "sha256": "741787e859f2df67f4bae8d12fadf61eccd07924d8a03bc5df1ab8a560df0ba9"
+          },
+          {
+            "path": "onnxruntime/capi/onnxruntime_collect_build_info.py",
+            "size": 3965,
+            "sha256": "f73dfee90d8b0b12f1eec73cc5d7e0029de284dcc3475ea557970ec113a58c0b"
+          },
+          {
+            "path": "onnxruntime/capi/__init__.py",
+            "size": 247,
+            "sha256": "592371b77978964580ff4be1c35103e08eca38ed269c0b87c1280562a6ead0b8"
+          },
+          {
+            "path": "onnxruntime/capi/_ld_preload.py",
+            "size": 406,
+            "sha256": "fcbae721c4dae4e8d3be93414636d282176c786965be9ef116d3c1053e2ad13a"
+          },
+          {
+            "path": "onnxruntime/capi/onnxruntime_pybind11_state.so",
+            "size": 55656234,
+            "sha256": "7e93cc9f63cfb6ce8bf255e7966d8b6098d02bb87261a6aea5582b9515ffb02e"
+          },
+          {
+            "path": "onnxruntime/capi/_pybind_state.py",
+            "size": 1500,
+            "sha256": "9f0392aee0402506fd8da1b58398aea6a77896743cce8abab0739b9aac9e3c00"
+          },
+          {
+            "path": "onnxruntime/datasets/logreg_iris.onnx",
+            "size": 670,
+            "sha256": "8224784c98d73412d9fd99abcd57a38568bd590980d0fbe5916464531c52e8fc"
+          },
+          {
+            "path": "onnxruntime/datasets/mul_1.onnx",
+            "size": 130,
+            "sha256": "71f431c4e9321ec6fbeb158d02ed240459a7dcc98673fa79a4f439ce42efaf10"
+          },
+          {
+            "path": "onnxruntime/datasets/__init__.py",
+            "size": 454,
+            "sha256": "7399bd51f45748965beed88bc641ec3c8d9c1723e300e5c0758102f6354c5e94"
+          },
+          {
+            "path": "onnxruntime/datasets/sigmoid.onnx",
+            "size": 103,
+            "sha256": "5340aba67a7e3475162ad794378af55f1718f55f9a5d74b4af60ecc7f7a624b6"
+          },
+          {
+            "path": "onnxruntime/backend/backend.py",
+            "size": 7947,
+            "sha256": "8f1fac8480bfd7e5664057156251e909efce939daabad545e1858f7ec9a7c535"
+          },
+          {
+            "path": "onnxruntime/backend/__init__.py",
+            "size": 328,
+            "sha256": "92ad7c59c0743a5dfc0921872fe38dc2991f504d0a726a233aaea4f951ada306"
+          },
+          {
+            "path": "onnxruntime/backend/backend_rep.py",
+            "size": 1768,
+            "sha256": "8031cbff6c49f5e481a55e3e34ddad467184df4ed4457245ddcb57b1ab8b3327"
+          },
+          {
+            "path": "onnxruntime/quantization/matmul_bnb4_quantizer.py",
+            "size": 9060,
+            "sha256": "18af6615e5669a0cd77528610c43c78d4b7d5932c2e00ab8e2c2af807232f43b"
+          },
+          {
+            "path": "onnxruntime/quantization/onnx_quantizer.py",
+            "size": 42934,
+            "sha256": "583178de2ee1735e31b41b2f66cef63b6be9e4b53ca926d953b736c76f0e4554"
+          },
+          {
+            "path": "onnxruntime/quantization/qdq_quantizer.py",
+            "size": 53515,
+            "sha256": "dcf7cbac02972b83ee330bf0a5103161d5ac49f202c23e844dccbf12e948164f"
+          },
+          {
+            "path": "onnxruntime/quantization/preprocess.py",
+            "size": 4904,
+            "sha256": "105d56a717cc3a81922596c1d3804bf4ae3e9801d8ef15a3e6d86fcf5b7ae1d7"
+          },
+          {
+            "path": "onnxruntime/quantization/quantize.py",
+            "size": 38345,
+            "sha256": "9d522eb04af3c5e392167b2daa8df31103be7c2f20f02b8fc44c4d7a6ce8df9b"
+          },
+          {
+            "path": "onnxruntime/quantization/registry.py",
+            "size": 3552,
+            "sha256": "6251af69793505cca4971a22a6c8b0a18a8166c48e0d34fb2bd13ca4937a215d"
+          },
+          {
+            "path": "onnxruntime/quantization/__init__.py",
+            "size": 670,
+            "sha256": "2c4457c1c949406ec661e39493a893bff20d84dd2190a5628832a42d4d6e5f33"
+          },
+          {
+            "path": "onnxruntime/quantization/matmul_4bits_quantizer.py",
+            "size": 27616,
+            "sha256": "5a83496b820dd20adf7a9fb943f4fb4b1bb7527e46e2befd4c748c8c196c6958"
+          },
+          {
+            "path": "onnxruntime/quantization/shape_inference.py",
+            "size": 8524,
+            "sha256": "df7d00104b8ba831461d1fafbc9c95f9be63a2d89ab49de53ab7d8fb4f56d376"
+          },
+          {
+            "path": "onnxruntime/quantization/base_quantizer.py",
+            "size": 23848,
+            "sha256": "6254c30a1ea1e63decd764579afebbf3d9431a81a3c0e102276ebacd48e00f50"
+          },
+          {
+            "path": "onnxruntime/quantization/quant_utils.py",
+            "size": 29451,
+            "sha256": "c69baaaf3da348d5cfdf84a601c8173c926d290283ce98ffc066fb4f622a4ff3"
+          },
+          {
+            "path": "onnxruntime/quantization/onnx_model.py",
+            "size": 23109,
+            "sha256": "b62c9131e95b61e2dcf3c4b68a64843891d3175b036c4fd1702955672a9f94ff"
+          },
+          {
+            "path": "onnxruntime/quantization/calibrate.py",
+            "size": 49114,
+            "sha256": "28f4f5d5c758f09fba1b4bd5a64ab2dc504c73e6e45e78c0b5f32df5a9eed7ca"
+          },
+          {
+            "path": "onnxruntime/quantization/tensor_quant_overrides.py",
+            "size": 20585,
+            "sha256": "e1280a1bb7a7043a358dd9513470838ff39437e8631d81bd7910601b5f80fbc3"
+          },
+          {
+            "path": "onnxruntime/quantization/qdq_loss_debug.py",
+            "size": 15498,
+            "sha256": "05850e1fa1cda668a4b87fd2e0a8bb219fc51a048855054ffec41290785d1f5a"
+          },
+          {
+            "path": "onnxruntime/quantization/fusions/fusion_gelu.py",
+            "size": 10375,
+            "sha256": "a2216ab4e51cba690f6601f96dd4aa9ad7a898ce9611a7b0c0cd7cc29bf79b2c"
+          },
+          {
+            "path": "onnxruntime/quantization/fusions/fusion_layernorm.py",
+            "size": 5171,
+            "sha256": "13819fca2fb530e741e40d7a256c504103589e495c90bda109174da743b27ae4"
+          },
+          {
+            "path": "onnxruntime/quantization/fusions/__init__.py",
+            "size": 160,
+            "sha256": "df306d1eb2e5bc51a9b752dd368a4306687016f5f9247d570ab967abdddccf1d"
+          },
+          {
+            "path": "onnxruntime/quantization/fusions/fusion.py",
+            "size": 11777,
+            "sha256": "f2f4cb00704942a8143f02b6539c9de94c14b64d4c1cfc8ace52e3fb89574112"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/embed_layernorm.py",
+            "size": 3937,
+            "sha256": "686ab6cb0e19b63be00b9fed78023f7c09f5f14120af54a126b5d3eedd7c2464"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/matmul.py",
+            "size": 8077,
+            "sha256": "d9239c437d459d024353f7ce1f2fb198ee9a8c358198e292a5877f2f8c49db9d"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/gather.py",
+            "size": 2130,
+            "sha256": "fda296ce47cfff7a7bd54bb889e1cb4f053ee334b7c703ee50c45cb777b9d5d4"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/attention.py",
+            "size": 2564,
+            "sha256": "45b7d496416d2cfd4ee702e5c2fe47f18a2535e8dfd17cae07845fa8629595e3"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/qdq_base_operator.py",
+            "size": 801,
+            "sha256": "833a553185bda598964606d9107a4a806b96a9c3a232cb18b61f93a7269ddac8"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/binary_op.py",
+            "size": 2472,
+            "sha256": "407cb36bfb9b087e8a2caa7b26d586a0d2d804e2d5c61b8287572b98860bf4ca"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/concat.py",
+            "size": 2081,
+            "sha256": "731ec69fc8e1e1fa016e8a516f824f02836c4b23f500a737fe01969d5c891344"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/base_operator.py",
+            "size": 1092,
+            "sha256": "74a29cf70d2a2e7afd1ceb4a4c6f222452993f037077956576efb544998fcaf9"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/gemm.py",
+            "size": 6086,
+            "sha256": "d9955c809f221ce192a5fab25f1dfb4603c2d6726e0330cf11694c528e6183f9"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/where.py",
+            "size": 3040,
+            "sha256": "b43afc5d219013a56e43653f9a244db0e8b0efee9766478ef7a74cd67697e1e8"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/norm.py",
+            "size": 1603,
+            "sha256": "fedf6024e2d0bc5c9330c2d2961fcfe7fc4a03fe976e856df181a6cc1a0f4099"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/pooling.py",
+            "size": 2218,
+            "sha256": "65323c1632f093e79aa3bfaa638e5c0ac52da1b95956f27b3c86745bd629404c"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/__init__.py",
+            "size": 83,
+            "sha256": "7b531614058e27f1678fbea573c2e71b6dafd8ac22ff236f2a1d1aaa489d10a5"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/argmax.py",
+            "size": 571,
+            "sha256": "86b3b40c8808df3c33956e8c7207d25b3f7b6d4bc7b96193b321f6ba11b540d1"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/pad.py",
+            "size": 4814,
+            "sha256": "d331268df3a973d22c62e79c6389a483f2580ef99c9c235b4f0792e91d695555"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/resize.py",
+            "size": 928,
+            "sha256": "5caa4667dafb624f433982c041173f98acbe8ef884f375a74f8155eb908b4cb4"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/activation.py",
+            "size": 4346,
+            "sha256": "112632f0fe1ff017f195ec80d30b039c9dcd0a2ad207839cfc4897eda75d0864"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/gavgpool.py",
+            "size": 2383,
+            "sha256": "cdb2d953162af78b71f8e553656bfae005becbc32f9a4fb671740d6ca3352896"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/split.py",
+            "size": 2195,
+            "sha256": "1d76742cae13f2fb116e1c8723c0e30710a62769c0df321258cf486bdca50212"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/maxpool.py",
+            "size": 927,
+            "sha256": "e85d83e3ac7eeec2f96d73ea4eae0e8de2bc1dca6ca20bdd5cd0883d302611e9"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/conv.py",
+            "size": 9910,
+            "sha256": "9bf51b3a082471b648bed9ffcc2fc9de509c8d522d7d31e4091c198730e9fa4c"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/direct_q8.py",
+            "size": 3310,
+            "sha256": "6a4e4027affaa6be99f402a9aa471d4b97c9723778d0198a93d4b99884508349"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/lstm.py",
+            "size": 5067,
+            "sha256": "d33e8d4023e351cd048eebc88e340fc9dbeb54e673d4bfa8b4f8327fdaf8926c"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/softmax.py",
+            "size": 2640,
+            "sha256": "377d90c9cf445eb62c4c84fd24e009804662f838740f81551c54ac98e226bd1d"
+          },
+          {
+            "path": "onnxruntime/quantization/CalTableFlatBuffers/TrtTable.py",
+            "size": 2575,
+            "sha256": "ce303e58577f203918948f8f98040099f44278de2dc5323137b01da2a2055ba2"
+          },
+          {
+            "path": "onnxruntime/quantization/CalTableFlatBuffers/KeyValue.py",
+            "size": 2172,
+            "sha256": "fecc58656ee31b11d336456ad3e6e5fce4e8ab60dd31718e9e968756180dd8cb"
+          },
+          {
+            "path": "onnxruntime/quantization/CalTableFlatBuffers/__init__.py",
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "onnxruntime/quantization/execution_providers/qnn/preprocess.py",
+            "size": 13885,
+            "sha256": "fa6218bb67dc9ccdcc14b8542a321ffbeca25a74d5d711bfb389c028b8b9b01f"
+          },
+          {
+            "path": "onnxruntime/quantization/execution_providers/qnn/__init__.py",
+            "size": 118,
+            "sha256": "99a13e72b8e602904cfac188b98fcfce386542eb10afc0fe140840f5eaa6f758"
+          },
+          {
+            "path": "onnxruntime/quantization/execution_providers/qnn/quant_config.py",
+            "size": 17453,
+            "sha256": "e50cbabb3e04c088b0daeaee298fea45e94f5e64354aac7b8c7c9a634c54dcca"
+          },
+          {
+            "path": "onnxruntime/quantization/execution_providers/qnn/mixed_precision_overrides_utils.py",
+            "size": 18587,
+            "sha256": "fecbef0fbda4e738cd0c50d1bff513764b6974c5dc8e0c300f0a7324b40969ef"
+          },
+          {
+            "path": "onnxruntime/quantization/execution_providers/qnn/fusion_lpnorm.py",
+            "size": 5195,
+            "sha256": "6767db32ff39da3cc2c9691f4d36acab90883d2bed0fe1161a6507d677c7cf5f"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_qordered_matmul.py",
+            "size": 8349,
+            "sha256": "433f2c64f3f1e65e8907fb5a5015e2a386852c80fc1c76055b2f9bce27ac6110"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_options.py",
+            "size": 12364,
+            "sha256": "b3cde1f0a913b7c578fe5010b7ce58a48967c78e3eea045cb95b746fcbee368e"
+          },
+          {
+            "path": "onnxruntime/transformers/onnx_model_conformer.py",
+            "size": 1411,
+            "sha256": "500295ec073f19a2b7a1a029f4a4f6aadfe4e21607ce24bba663e5f002c6dea2"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_gelu.py",
+            "size": 9930,
+            "sha256": "5f000a52609d2ad5e3cab02cc286f9e81bdc5e10a7024777c123cb493cc325d3"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_rotary_attention.py",
+            "size": 66669,
+            "sha256": "58328aee3a0b9d9333ef9ab823d827d424a119804630f54ba1721aa40d9b04b9"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_bart_attention.py",
+            "size": 28797,
+            "sha256": "6882ae770735a738ca4e43b94871bed82c27552c0d83d59e75da6eb672b5b9ae"
+          },
+          {
+            "path": "onnxruntime/transformers/compare_bert_results.py",
+            "size": 7662,
+            "sha256": "2d95a1e177d97bcbee27a6275f2c437990ca63584c2a88dcdac2fdf2b634a9e9"
+          },
+          {
+            "path": "onnxruntime/transformers/onnx_model_bert_tf.py",
+            "size": 24844,
+            "sha256": "40e1c0d73abaf57ed0dcfbf8ca08920731383ed7352bd87d4507b0cfdae770d6"
+          },
+          {
+            "path": "onnxruntime/transformers/machine_info.py",
+            "size": 7059,
+            "sha256": "ea51487ed9821fa5ceedfcdd130b82e17e82e1ed127bc4abb03af17964509cf8"
+          },
+          {
+            "path": "onnxruntime/transformers/metrics.py",
+            "size": 5163,
+            "sha256": "492fefcd3eda7d2e508bcd1a9ee4a6a6fd5e457215a915324e3a8878059a9980"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_gpt_attention.py",
+            "size": 21962,
+            "sha256": "9a4f942888e8bb3aed90c97703e2dd2ee2dceb094eab101d6c4da0462618c293"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_biasgelu.py",
+            "size": 2234,
+            "sha256": "f99fd3b1014efbd46c58b7b31977b85366898ee5f88558081b03847256e5240a"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_group_norm.py",
+            "size": 7425,
+            "sha256": "e1b04d725ecb19cb4fae7b18957becc35da470d3da82afdd3895f8f921909e74"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_gelu_approximation.py",
+            "size": 1004,
+            "sha256": "8b6c465bef7397a5dbbabaaad05f0323cec0caab209e18cb7855beac188df72b"
+          },
+          {
+            "path": "onnxruntime/transformers/io_binding_helper.py",
+            "size": 17103,
+            "sha256": "2c92f099884c79c831d1cfb4dcf34c54986d2cf8f4762f52341725ddec4ca315"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_qordered_gelu.py",
+            "size": 4316,
+            "sha256": "e92ff46ead1f2737da1943e984f95a98564c08c6ff45745d7bf5442e4d213843"
+          },
+          {
+            "path": "onnxruntime/transformers/onnx_model_unet.py",
+            "size": 9258,
+            "sha256": "42d2d47e3ac07ad4a7dfc800b1e2e6b63d7dcbe7bd83ddde1bf0a82ad32d620b"
+          },
+          {
+            "path": "onnxruntime/transformers/benchmark.py",
+            "size": 32797,
+            "sha256": "a9f1b3d284e690375565bce84ed23d050e34dec75fba773457fca4dadbce133e"
+          },
+          {
+            "path": "onnxruntime/transformers/onnx_model_bart.py",
+            "size": 5437,
+            "sha256": "3b6bfce8499b6f7ce0d560f551357143ad4e5069f4821d086fb5149d20d03586"
+          },
+          {
+            "path": "onnxruntime/transformers/bert_test_data.py",
+            "size": 22874,
+            "sha256": "76eeec477f9b1e82a0447524838e0beb0b9beef8f5cfe399ba0bb046f243b02d"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_skip_group_norm.py",
+            "size": 10625,
+            "sha256": "ab7f71224847c0456d8398b3a8cf8ef1fef34956fd597228e56fd436673c5b39"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_fastgelu.py",
+            "size": 12964,
+            "sha256": "be80acda8d4bf88d028bb51cdc781118651df0cf26899e3b82958f2fa494bbab"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_attention_unet.py",
+            "size": 55628,
+            "sha256": "62448fd692cb16a3f0913c6ddc4226c7a50f6c6cfaa910b626dd25fe44e6d0f1"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_layernorm.py",
+            "size": 11921,
+            "sha256": "65c4bc0534f05e098fddbfd963d340fb4a91c3d27329b6fd71479448cbd5ac79"
+          },
+          {
+            "path": "onnxruntime/transformers/quantize_helper.py",
+            "size": 2809,
+            "sha256": "f0fdb0b8e3b93fefe1ec2b562913501248a8fad0f2f27758762a823c2f8258ec"
+          },
+          {
+            "path": "onnxruntime/transformers/onnx_model_gpt2.py",
+            "size": 3812,
+            "sha256": "5c3187b27ebd767670bcfde48c6dea501e1028350b5867815e0fd8789dacb1a7"
+          },
+          {
+            "path": "onnxruntime/transformers/torch_onnx_export_helper.py",
+            "size": 2501,
+            "sha256": "5eb72d91edbd5a62007a4fbfae6e00e0bba0903b45682acbd8ff1e2bbd9b5b88"
+          },
+          {
+            "path": "onnxruntime/transformers/shape_infer_helper.py",
+            "size": 4469,
+            "sha256": "62fb3c2979b2f6a01b8d1298f657e4ff554aba8492d4179bea221266cf5e1a7b"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_gpt_attention_no_past.py",
+            "size": 10534,
+            "sha256": "0e4f25e9a4fbae5e2c83fe7cc8c3beb8536a39d0a703a6c195af1df2de2d48a7"
+          },
+          {
+            "path": "onnxruntime/transformers/constants.py",
+            "size": 1096,
+            "sha256": "b84a5b6da58ff29ae792ee51e8a1958cad80654ff873d31f8a6a474a1c05ad0c"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_reshape.py",
+            "size": 6230,
+            "sha256": "26bc95ae7564eb6dbe31693c11834b973cfc0230354821d6fd397d4ab7270e68"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_conformer_attention.py",
+            "size": 4878,
+            "sha256": "cf55c255150636e8b7cec9f44655c819efaad83b9171e6ee6385d38ff428a0fa"
+          },
+          {
+            "path": "onnxruntime/transformers/__init__.py",
+            "size": 313,
+            "sha256": "452e41e705a7c05287d0a5d9796c9d863b3d5a5f6c3d1aa053f941d7f75460de"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_gemmfastgelu.py",
+            "size": 4136,
+            "sha256": "b6fa286972383b857fc27e0a6540830bee5857b0d1131fcd622307530f9754e5"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_attention.py",
+            "size": 51327,
+            "sha256": "3632f470fb02e72c264deda279d6ef347c7a37b90cbb9737dbf336776c154d3b"
+          },
+          {
+            "path": "onnxruntime/transformers/benchmark_helper.py",
+            "size": 22599,
+            "sha256": "9509578b36938c93a4fc2b405c31150a51c7fef2011b9cc3fe4521fe05e9fa4f"
+          },
+          {
+            "path": "onnxruntime/transformers/onnx_model_tnlr.py",
+            "size": 8209,
+            "sha256": "d953acd1a24de6cc943fa232396cf11b3f244f2ba6c1fd7cb5227d2b7ac40a72"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_attention_vae.py",
+            "size": 12117,
+            "sha256": "b43f89a63ee5156aea52872c8e0e0eb1e42aa60e9f32359f9d16e3a1e2a46833"
+          },
+          {
+            "path": "onnxruntime/transformers/onnx_model_phi.py",
+            "size": 35447,
+            "sha256": "624bca6e3eda6b6cc6d1520e0179d8f999da9a778858386543a24197d0722453"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_qordered_attention.py",
+            "size": 16742,
+            "sha256": "19c0287649cff79b4a650243e9a421ecb581cb1860e747fbfbcc41464cf3be5f"
+          },
+          {
+            "path": "onnxruntime/transformers/shape_optimizer.py",
+            "size": 15104,
+            "sha256": "d8a177127833e3ae24461bc8344fecbfb302cef4764e8984f04e1f3027c07bb4"
+          },
+          {
+            "path": "onnxruntime/transformers/convert_generation.py",
+            "size": 124442,
+            "sha256": "cc169e7d2356f79ab84bbdc3dc4a74574015bebd07570488f3024d24c455a2b0"
+          },
+          {
+            "path": "onnxruntime/transformers/huggingface_models.py",
+            "size": 8963,
+            "sha256": "dd8ef0f35d7377cd75fb027dc90166d27f2fec6c56c8894f56667e0ec31cc8fb"
+          },
+          {
+            "path": "onnxruntime/transformers/float16.py",
+            "size": 24190,
+            "sha256": "ee93d0d434b4589249dd44a3ba9863e964a3c1c8f64575d713e5b8f1a5dd74f6"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_biassplitgelu.py",
+            "size": 4405,
+            "sha256": "204a991e5c52b06fc9af9676e3febabc066a75a2e05a4fa686493c2c4cee7b45"
+          },
+          {
+            "path": "onnxruntime/transformers/onnx_model_vae.py",
+            "size": 1502,
+            "sha256": "9513881ecfcb5c1ec73082c6f95ffe8d5ee775fe03d41a6464fd0f7f9387456d"
+          },
+          {
+            "path": "onnxruntime/transformers/onnx_model_bert_keras.py",
+            "size": 18465,
+            "sha256": "3373bbc8262c72ef14629782f9f0bbe66cbca4ff2ffea98917d2ff55be929559"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_nhwc_conv.py",
+            "size": 3873,
+            "sha256": "842bfc1d50435e8e49448d2f9cd968d7a4efd3f70b4dd46d4da0dbc8d198a71a"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_base.py",
+            "size": 5733,
+            "sha256": "ff556a3a6ae00484501ab90f25244ef25ef42472aa97261ce37372dcf5c058b4"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_embedlayer.py",
+            "size": 35939,
+            "sha256": "a1a5713db9316c6c643b78228f5c06141912385559ef372f5cbfdb347a7cf363"
+          },
+          {
+            "path": "onnxruntime/transformers/onnx_model_bert.py",
+            "size": 19496,
+            "sha256": "801d58f540a5cdf376c9be9ad2aff685c89862d197d3f8c417b0a94175305171"
+          },
+          {
+            "path": "onnxruntime/transformers/onnx_model_clip.py",
+            "size": 1259,
+            "sha256": "6ffe9b97a579daf2675de85f68db1a3693be18fc990fa27f034fecc527e05f4c"
+          },
+          {
+            "path": "onnxruntime/transformers/onnx_exporter.py",
+            "size": 24459,
+            "sha256": "ea6be22097b08d857ba490c2f8a6fee019e1d99f555179d88bafb471be75bc40"
+          },
+          {
+            "path": "onnxruntime/transformers/bert_perf_test.py",
+            "size": 20361,
+            "sha256": "c7214c7c7d04865068f9b254b5c1a14b60553f2015a01c10f597843938c6824a"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_bias_add.py",
+            "size": 2008,
+            "sha256": "319461e8c102d7e62247f6f12bfdb688e59dda89c9cc5509d01dc5a6c2e36e4c"
+          },
+          {
+            "path": "onnxruntime/transformers/optimizer.py",
+            "size": 24611,
+            "sha256": "4adc7499b7bccc6ecb510f3c00665690418bfca37748eb77baa0e94385a7c133"
+          },
+          {
+            "path": "onnxruntime/transformers/affinity_helper.py",
+            "size": 1402,
+            "sha256": "374411da3974cfabf800cd797322a7cd67fb4fc4b94f7641c1e390e56135971f"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_skiplayernorm.py",
+            "size": 8439,
+            "sha256": "3ee145cba85fc4114b5144994fbf5647ee1b04d3dd303fc3760c7ca587a78cb1"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_qordered_layernorm.py",
+            "size": 4834,
+            "sha256": "d1bbebdcd33ecd5e6627c1d8907abc3137c1a4daa98c9b7e175363d3b0908674"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_shape.py",
+            "size": 3703,
+            "sha256": "5d23b97a29e300a8f3c4f5ff47ca6a47df851cd686e6102fa22cca675c00b99f"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_attention_clip.py",
+            "size": 8504,
+            "sha256": "7b5111bd4b2c44d05d0cf15cd74b3a3c7d48bde32bd0787b7760f565f54f9a52"
+          },
+          {
+            "path": "onnxruntime/transformers/large_model_exporter.py",
+            "size": 14915,
+            "sha256": "80b34690f2e2fc90e250f2760ce3f9628a8e80d81f22942596c5e6be80fdc40f"
+          },
+          {
+            "path": "onnxruntime/transformers/onnx_model.py",
+            "size": 63462,
+            "sha256": "a6272306ec927da9a7da02355a75f7507169c9052997d0b2d2f5200dcdef5428"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_simplified_layernorm.py",
+            "size": 6413,
+            "sha256": "156a81a535a662f4354127344f6d5ce46640c163ff47fe6755bb0aee3fbc29df"
+          },
+          {
+            "path": "onnxruntime/transformers/onnx_utils.py",
+            "size": 2106,
+            "sha256": "375aa743f88287006cecb5afd3b8cae993c09deca19c1796ec2081ccaab2c711"
+          },
+          {
+            "path": "onnxruntime/transformers/dynamo_onnx_helper.py",
+            "size": 3693,
+            "sha256": "1d3656064cedd6e8d06d0ed7c90825a9fea12c8b1dcc9b8b8ba533961a6a0666"
+          },
+          {
+            "path": "onnxruntime/transformers/profiler.py",
+            "size": 24166,
+            "sha256": "ef9e7cd2342831c606462e5196f2f195221eb20c2d76057e4774cdf14e4549f2"
+          },
+          {
+            "path": "onnxruntime/transformers/import_utils.py",
+            "size": 631,
+            "sha256": "b08bcfa3c226d2a239dbb909157371a812b8fef8bd5e6a4c3ed2a77dd78f80ad"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_gpt_attention_megatron.py",
+            "size": 13284,
+            "sha256": "1db0e80d75d886acb8b0415426f69fe4bcb953abbaba90a0f09500d5defc0901"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_utils.py",
+            "size": 12468,
+            "sha256": "104dddc67e833a76a48878a30b8410753d9bc9c4840629004c6d8cfb7dc1dbbb"
+          },
+          {
+            "path": "onnxruntime/transformers/convert_to_packing_mode.py",
+            "size": 16522,
+            "sha256": "435bffde5120ca4c8920045f28371a5e3ff14e7166136bbbe77cb598867f4879"
+          },
+          {
+            "path": "onnxruntime/transformers/convert_tf_models_to_pytorch.py",
+            "size": 6500,
+            "sha256": "b5847fc2624005183d0501bd6a3de83b78f40014aee328b8fd2836cf1e95785e"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_transpose.py",
+            "size": 6867,
+            "sha256": "5cc0a443b34eda97d249cbdb651b734835d9e1f137c87f64856a038e6500d3e4"
+          },
+          {
+            "path": "onnxruntime/transformers/onnx_model_t5.py",
+            "size": 28140,
+            "sha256": "b2bde5d75ce92a21c454189ce08dcf4709190ea0592acfb61c7c9cabd117462e"
+          },
+          {
+            "path": "onnxruntime/transformers/models/phi2/convert_to_onnx.py",
+            "size": 19800,
+            "sha256": "5fcf2496811812dd2e316011a28d3be5e7abd1f3eaeabc316669dde59359c83a"
+          },
+          {
+            "path": "onnxruntime/transformers/models/phi2/__init__.py",
+            "size": 478,
+            "sha256": "c74bfebb1533dfd0926b02c6d5107e26c761f63e57db09614b7289bb0be4dcf8"
+          },
+          {
+            "path": "onnxruntime/transformers/models/phi2/inference_example.py",
+            "size": 17286,
+            "sha256": "644567d29fe57b31065d0aa29a91c3fb8f9c2753bf97d0668d3bdef4f46ced5f"
+          },
+          {
+            "path": "onnxruntime/transformers/models/t5/convert_to_onnx.py",
+            "size": 8732,
+            "sha256": "3b5ab746f4cad19812f920794ac317d95b32a06748608b9b96112f47be59cc78"
+          },
+          {
+            "path": "onnxruntime/transformers/models/t5/t5_decoder.py",
+            "size": 16824,
+            "sha256": "64237e467d40eb7abab9d073da6d562bbba240361d2bde13052bbe68f341dcf8"
+          },
+          {
+            "path": "onnxruntime/transformers/models/t5/t5_encoder.py",
+            "size": 6124,
+            "sha256": "10eab122b4d07d042c9fa01d92ea4e3ac4f5b00ea1e58ad133f5fd6065584771"
+          },
+          {
+            "path": "onnxruntime/transformers/models/t5/__init__.py",
+            "size": 483,
+            "sha256": "07046f69491f612ac655dcf64fa8c28be707f2047d503deadc6aed32d9092fcc"
+          },
+          {
+            "path": "onnxruntime/transformers/models/t5/past_helper.py",
+            "size": 6837,
+            "sha256": "8834bdab3a3a9e7064af04639a240df7530e93d0f759cb99a8f397ba74382860"
+          },
+          {
+            "path": "onnxruntime/transformers/models/t5/t5_encoder_decoder_init.py",
+            "size": 11974,
+            "sha256": "e44bd88d07ceb5d54943fe809ecbc7ee7b09fe94d8cd15af58540283e5047ac2"
+          },
+          {
+            "path": "onnxruntime/transformers/models/t5/t5_helper.py",
+            "size": 10760,
+            "sha256": "c0011a9f03666a434b96529cf9b129b2a897582ebdb6ccb8f81cad82a924f834"
+          },
+          {
+            "path": "onnxruntime/transformers/models/bart/__init__.py",
+            "size": 483,
+            "sha256": "07046f69491f612ac655dcf64fa8c28be707f2047d503deadc6aed32d9092fcc"
+          },
+          {
+            "path": "onnxruntime/transformers/models/bart/export.py",
+            "size": 4187,
+            "sha256": "6307027daca8876dc535842b6daa70b294dd2f4a9244d269dbc6c0cab14e984e"
+          },
+          {
+            "path": "onnxruntime/transformers/models/bert/__init__.py",
+            "size": 483,
+            "sha256": "07046f69491f612ac655dcf64fa8c28be707f2047d503deadc6aed32d9092fcc"
+          },
+          {
+            "path": "onnxruntime/transformers/models/bert/eval_squad.py",
+            "size": 12049,
+            "sha256": "e664b526f319ea958d9ecbd44c406b7743518826ed0c2f587d3f8b0d0710c8ea"
+          },
+          {
+            "path": "onnxruntime/transformers/models/stable_diffusion/diffusion_models.py",
+            "size": 50391,
+            "sha256": "f668020c69d8776df3497d2fbd69a876c9b15f9c3918dcc1349c5fb75160557e"
+          },
+          {
+            "path": "onnxruntime/transformers/models/stable_diffusion/trt_utilities.py",
+            "size": 420,
+            "sha256": "f021e0208c01ae2ab24748142d53c5235b85d6b6c01f8f7f88c3d4750bce9c02"
+          },
+          {
+            "path": "onnxruntime/transformers/models/stable_diffusion/engine_builder_torch.py",
+            "size": 4181,
+            "sha256": "363586bb73e814808c745cf54f6dccde1014cd7faca6299959d4eaf692331349"
+          },
+          {
+            "path": "onnxruntime/transformers/models/stable_diffusion/engine_builder_tensorrt.py",
+            "size": 15604,
+            "sha256": "1a07461aa64ad7dd37f9f62d4375fc59b0dcc76f02968e900b2a7bcfffd64703"
+          },
+          {
+            "path": "onnxruntime/transformers/models/stable_diffusion/benchmark.py",
+            "size": 46924,
+            "sha256": "9559fc24873254f8b427f7b639429ee5725cd9f8f1275686b36edb5303b79393"
+          },
+          {
+            "path": "onnxruntime/transformers/models/stable_diffusion/demo_txt2img_xl.py",
+            "size": 9911,
+            "sha256": "8269489800b6f794433ffd361d46d82db207024748f9879303ae5ec8dd5681c1"
+          },
+          {
+            "path": "onnxruntime/transformers/models/stable_diffusion/engine_builder.py",
+            "size": 11684,
+            "sha256": "874454bf592b5b90b6760a72b52511ee43a0001ec91b824f90610a5ee1edd011"
+          },
+          {
+            "path": "onnxruntime/transformers/models/stable_diffusion/engine_builder_ort_trt.py",
+            "size": 11163,
+            "sha256": "4bd404e9842808a3a491823b6b8d1eb26553c780a4ed8d5224fd16657eba8de3"
+          },
+          {
+            "path": "onnxruntime/transformers/models/stable_diffusion/demo_txt2img.py",
+            "size": 3292,
+            "sha256": "2a8350dc34399a4789fabdc0d3b00d5208fd1f71e965d10263c1357a9fccc076"
+          },
+          {
+            "path": "onnxruntime/transformers/models/stable_diffusion/__init__.py",
+            "size": 483,
+            "sha256": "07046f69491f612ac655dcf64fa8c28be707f2047d503deadc6aed32d9092fcc"
+          },
+          {
+            "path": "onnxruntime/transformers/models/stable_diffusion/pipeline_stable_diffusion.py",
+            "size": 33164,
+            "sha256": "bb4b30f5baaab69c3aa5e658e5a6e4805fe03b83b8f30f095d32e6e54a114398"
+          },
+          {
+            "path": "onnxruntime/transformers/models/stable_diffusion/optimize_pipeline.py",
+            "size": 12531,
+            "sha256": "cb29110091119aa8dd367c7d083b0d80fe3a328955ddaf6d79457a45b9608693"
+          },
+          {
+            "path": "onnxruntime/transformers/models/stable_diffusion/engine_builder_ort_cuda.py",
+            "size": 15906,
+            "sha256": "8c851dc30b049d9bc4d58b833962f2fc2dffd38ef7ada0e3fb3caa0019e5d975"
+          },
+          {
+            "path": "onnxruntime/transformers/models/stable_diffusion/ort_optimizer.py",
+            "size": 5700,
+            "sha256": "c1509c784d7e613eac3b504ebff25286ef9c045d7fa878f2f4aeb75329e7dd11"
+          },
+          {
+            "path": "onnxruntime/transformers/models/stable_diffusion/demo_utils.py",
+            "size": 28589,
+            "sha256": "abaab642bf572335a78280940f037b805bff456752fef1fd08513d7e4a7262ac"
+          },
+          {
+            "path": "onnxruntime/transformers/models/stable_diffusion/benchmark_controlnet.py",
+            "size": 12827,
+            "sha256": "88aebf9e23d035a79c4ca3635a656f6cc830ec38f5ed9a7d76c3ec8f40c72b12"
+          },
+          {
+            "path": "onnxruntime/transformers/models/stable_diffusion/diffusion_schedulers.py",
+            "size": 48357,
+            "sha256": "4c843854f2798b8a68c730c2211211f0a654b58d573a55961e5c5e2c7f04db97"
+          },
+          {
+            "path": "onnxruntime/transformers/models/longformer/convert_to_onnx.py",
+            "size": 14806,
+            "sha256": "133d207f263bcba1049d40c8cf0e85cf223891061234fee88c58c7f7c6d343af"
+          },
+          {
+            "path": "onnxruntime/transformers/models/longformer/generate_test_data.py",
+            "size": 9617,
+            "sha256": "d2e445029cf94720d42abf702a5004ac54f1bf95c73225eb01aff51ed2687a17"
+          },
+          {
+            "path": "onnxruntime/transformers/models/longformer/longformer_helper.py",
+            "size": 3103,
+            "sha256": "1b2f9b05ffdc474f7f187cc9387c0746e4ec5ff96ff0c1fed3b47c1bc22f5998"
+          },
+          {
+            "path": "onnxruntime/transformers/models/longformer/__init__.py",
+            "size": 483,
+            "sha256": "07046f69491f612ac655dcf64fa8c28be707f2047d503deadc6aed32d9092fcc"
+          },
+          {
+            "path": "onnxruntime/transformers/models/longformer/benchmark_longformer.py",
+            "size": 29429,
+            "sha256": "da1aab389b218a8674bb370c81dd49647640cf61b8428b67668cf6dc8bce9b95"
+          },
+          {
+            "path": "onnxruntime/transformers/models/gpt2/convert_to_onnx.py",
+            "size": 20036,
+            "sha256": "9e8a78efedc85783c50cde7aab2cf294d13ea9aef8ab3b13a720ef405d3d493d"
+          },
+          {
+            "path": "onnxruntime/transformers/models/gpt2/gpt2_tester.py",
+            "size": 19519,
+            "sha256": "ec42279db2268073b54014976857e84b1e20323e9396bf76c1eb36e5a207c3e1"
+          },
+          {
+            "path": "onnxruntime/transformers/models/gpt2/parity_check_helper.py",
+            "size": 5660,
+            "sha256": "14504c2fbc3437c475603fd0b27faf02c79211d734e8f1ad73d012ca22516ec0"
+          },
+          {
+            "path": "onnxruntime/transformers/models/gpt2/__init__.py",
+            "size": 483,
+            "sha256": "07046f69491f612ac655dcf64fa8c28be707f2047d503deadc6aed32d9092fcc"
+          },
+          {
+            "path": "onnxruntime/transformers/models/gpt2/gpt2_parity.py",
+            "size": 17725,
+            "sha256": "9321e8e8dfd623df4260da69b27cb79179c2fe4c0e312d93c04b0e9d9509e9a4"
+          },
+          {
+            "path": "onnxruntime/transformers/models/gpt2/benchmark_gpt2.py",
+            "size": 15517,
+            "sha256": "63cb52575bfe4cb89eb6ed24f689117ff71c09dd1310f69b80a023aef8a4a70d"
+          },
+          {
+            "path": "onnxruntime/transformers/models/gpt2/gpt2_helper.py",
+            "size": 40349,
+            "sha256": "ae243a1acec8ce0a6de5a52a72e2a45d1a28cfe5c0dad183b5e0cba6dc8fa47f"
+          },
+          {
+            "path": "onnxruntime/transformers/models/llama/llama_parity.py",
+            "size": 9927,
+            "sha256": "fa3a47f2fb14c3329f5bb96a8e94c4ff3165f0dbc22fadbed9669c6c4bf33296"
+          },
+          {
+            "path": "onnxruntime/transformers/models/llama/convert_to_onnx.py",
+            "size": 42438,
+            "sha256": "83832a40b52f62e89390021c4687940bac35f62edf70279716b0a892a62e848c"
+          },
+          {
+            "path": "onnxruntime/transformers/models/llama/benchmark_all.py",
+            "size": 15359,
+            "sha256": "3fbfd5b0e6e0d7d828998bc03d10642d09510bc1fb34542b2e94930aa58ad05c"
+          },
+          {
+            "path": "onnxruntime/transformers/models/llama/benchmark.py",
+            "size": 26565,
+            "sha256": "2c661f4ee46bdf57079e0bdc7b0afa3bde83b5be1902ecf083ba2ee010365097"
+          },
+          {
+            "path": "onnxruntime/transformers/models/llama/__init__.py",
+            "size": 478,
+            "sha256": "c74bfebb1533dfd0926b02c6d5107e26c761f63e57db09614b7289bb0be4dcf8"
+          },
+          {
+            "path": "onnxruntime/transformers/models/llama/llama_torch.py",
+            "size": 1621,
+            "sha256": "c510107f5d1ac441eea8421f00f0566a4344d070249462f616889c93aa14489c"
+          },
+          {
+            "path": "onnxruntime/transformers/models/llama/llama_inputs.py",
+            "size": 20492,
+            "sha256": "8aa8a23ae20038edd0abb1db52f7a65ce848536af64cc229de32b8bccbf59567"
+          },
+          {
+            "path": "onnxruntime/transformers/models/llama/quant_kv_dataloader.py",
+            "size": 4851,
+            "sha256": "b16219e144292dc19d3642bbb3a4600a797c279c1c74c035eda910c6827e5649"
+          },
+          {
+            "path": "onnxruntime/transformers/models/llama/benchmark_e2e.py",
+            "size": 23640,
+            "sha256": "b2c64d39306a546ec104e30d4b696473172903c1da141eebd008ce7da07dbebd"
+          },
+          {
+            "path": "onnxruntime/transformers/models/llama/dist_settings.py",
+            "size": 1579,
+            "sha256": "be18ec4fc177d8f6c256b1263ec58b1186fdedc1f7f1a8d182060d86e2d2e9ca"
+          },
+          {
+            "path": "onnxruntime/transformers/models/whisper/convert_to_onnx.py",
+            "size": 17868,
+            "sha256": "91422267b7cbd4681024f9ce41381cfc8c23c92607eec4db00b7cd57c4b40e76"
+          },
+          {
+            "path": "onnxruntime/transformers/models/whisper/benchmark_all.py",
+            "size": 18929,
+            "sha256": "088be33de05a612fae04bf1bea850fa72d4230fcf9225113b2bf47bdf029034f"
+          },
+          {
+            "path": "onnxruntime/transformers/models/whisper/benchmark.py",
+            "size": 22766,
+            "sha256": "6ce9e0b272e2f892bc546b0041020528d93cc0f2cc17cf9c85b8bd8d1d3ef57a"
+          },
+          {
+            "path": "onnxruntime/transformers/models/whisper/whisper_encoder_decoder_init.py",
+            "size": 12417,
+            "sha256": "642be1a50176388a056b94bc44a1b4e52336a09f89f47a583f6b32bc629c2231"
+          },
+          {
+            "path": "onnxruntime/transformers/models/whisper/whisper_openai_helper.py",
+            "size": 3188,
+            "sha256": "678a27036f7792dee4810099a9dd433dc0a65931a4adc831add5ce71ca008d20"
+          },
+          {
+            "path": "onnxruntime/transformers/models/whisper/__init__.py",
+            "size": 478,
+            "sha256": "c74bfebb1533dfd0926b02c6d5107e26c761f63e57db09614b7289bb0be4dcf8"
+          },
+          {
+            "path": "onnxruntime/transformers/models/whisper/whisper_helper.py",
+            "size": 22963,
+            "sha256": "be113965c932cf121587fb3969a1f2d7e38207454788dcdf0c9abbab9995f3ca"
+          },
+          {
+            "path": "onnxruntime/transformers/models/whisper/whisper_decoder.py",
+            "size": 15619,
+            "sha256": "5c4c3d30be6f692cd36334346f13f956ddc38c6dad49a7a0cf31a9be36cb0805"
+          },
+          {
+            "path": "onnxruntime/transformers/models/whisper/whisper_encoder.py",
+            "size": 5576,
+            "sha256": "7f0046bd4575737084d7c539ff6691a8c31a0745b9faec861b6533c7797405a7"
+          },
+          {
+            "path": "onnxruntime/transformers/models/whisper/whisper_chain.py",
+            "size": 14584,
+            "sha256": "5315d65dee76191b4bb60cba94be94f2210ad66c9beb2d374ab3024112fcf930"
+          },
+          {
+            "path": "onnxruntime-1.18.1.dist-info/RECORD",
+            "size": 31700,
+            "sha256": "9f1bb11c60aeb54a098d598b6183e8b678bdc9b621c089d03e8d819df58fed02"
+          },
+          {
+            "path": "onnxruntime-1.18.1.dist-info/WHEEL",
+            "size": 115,
+            "sha256": "142dd42b7f03da945938c46bbe085dadf6e9da2934eab69ac3aee7c2a9c48683"
+          },
+          {
+            "path": "onnxruntime-1.18.1.dist-info/entry_points.txt",
+            "size": 77,
+            "sha256": "eea2d2e056c65f03d98df7695401a99e693d23a9ba1f90b1127c1c0b1d489a3b"
+          },
+          {
+            "path": "onnxruntime-1.18.1.dist-info/top_level.txt",
+            "size": 12,
+            "sha256": "ce4fdf2447a4ad39bd0cbc57d8bc067a0a2456a3fa6e5a8f845a0c22e87436ff"
+          },
+          {
+            "path": "onnxruntime-1.18.1.dist-info/METADATA",
+            "size": 4348,
+            "sha256": "39ae4cdc3156259da18fe04499e9f378e0671b8502a28411575b7c59940264da"
+          }
+        ]
+      },
+      {
+        "platformId": "darwin-x64",
+        "fileName": "onnxruntime-1.18.1-cp311-cp311-macosx_11_0_universal2.whl",
+        "url": "https://files.pythonhosted.org/packages/d7/ae/e257a5ffa4ef84e51255a38b62b4fdb538d92455e1f0f0ad056074f89c94/onnxruntime-1.18.1-cp311-cp311-macosx_11_0_universal2.whl",
+        "size": 15892594,
+        "sha256": "f26582882f2dc581b809cfa41a125ba71ad9e715738ec6402418df356969774a",
+        "files": [
+          {
+            "path": "onnxruntime/ThirdPartyNotices.txt",
+            "size": 338538,
+            "sha256": "10fc98a2f4d478e981813d594e23d7e31b0430e66501a658c1ecab2a226a4b52"
+          },
+          {
+            "path": "onnxruntime/LICENSE",
+            "size": 1073,
+            "sha256": "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c"
+          },
+          {
+            "path": "onnxruntime/Privacy.md",
+            "size": 2469,
+            "sha256": "9a15f9fd9d4c7b6dfc35f237f461863f84f8f73cf6189e330818a674d3828871"
+          },
+          {
+            "path": "onnxruntime/__init__.py",
+            "size": 4291,
+            "sha256": "0b5b3c78ff27b88db8456ad81a9f2f0f1ae85a14246246769cf0972c52bc0340"
+          },
+          {
+            "path": "onnxruntime/tools/offline_tuning.py",
+            "size": 6211,
+            "sha256": "c8aabdf672a357c4b5276678ecd40f47fc613776b1d4a95e3c6e04afe2be71cb"
+          },
+          {
+            "path": "onnxruntime/tools/make_dynamic_shape_fixed.py",
+            "size": 2536,
+            "sha256": "6bce583bb790b41eca30c81592a30600630e0d22a86a062f0f1a710c0c623fe7"
+          },
+          {
+            "path": "onnxruntime/tools/optimize_onnx_model.py",
+            "size": 1914,
+            "sha256": "21de449ec0477f8a70979e201df355d52d70b30a4ef52885623b8889af6dc8e3"
+          },
+          {
+            "path": "onnxruntime/tools/onnx_model_utils.py",
+            "size": 16279,
+            "sha256": "5f0b0ed33dfc692eb973261341f113edd649399ef3e875d7919f290924ef5645"
+          },
+          {
+            "path": "onnxruntime/tools/update_onnx_opset.py",
+            "size": 1151,
+            "sha256": "9df145f2cae3a53c8ef120a71d932ddf374c581d10e4707506071d6409dced42"
+          },
+          {
+            "path": "onnxruntime/tools/symbolic_shape_infer.py",
+            "size": 138292,
+            "sha256": "44c4f34d9825e7112011db0c3f4996676597ef5fb62d2b8142e25a85bcd0ede6"
+          },
+          {
+            "path": "onnxruntime/tools/onnx_randomizer.py",
+            "size": 3276,
+            "sha256": "4eb705a57590426a13551884c325b4e1e37d126d879500997dd3af656f71e78a"
+          },
+          {
+            "path": "onnxruntime/tools/__init__.py",
+            "size": 518,
+            "sha256": "8b1e1ecad6d6555f1029e66ef8d54f8dbf2820c5ab484d262b37d5867edc8419"
+          },
+          {
+            "path": "onnxruntime/tools/logger.py",
+            "size": 322,
+            "sha256": "e9d41a866f29808aab807d679569c2546048846e898ed95d2aff5f7676892a67"
+          },
+          {
+            "path": "onnxruntime/tools/reduced_build_config_parser.py",
+            "size": 9935,
+            "sha256": "f7832cd77a66a2cfa9f4a6d70f6daa31495d5e851eda63cd146978781a37e7e7"
+          },
+          {
+            "path": "onnxruntime/tools/convert_onnx_models_to_ort.py",
+            "size": 16433,
+            "sha256": "0bcc1854bc16e799bb2ff226ff348874504f38065abe4da64b5b2747890c40cc"
+          },
+          {
+            "path": "onnxruntime/tools/file_utils.py",
+            "size": 1523,
+            "sha256": "3b4d58f23cca9efdeeff2d7dddbd9ef4bff5db8f122f00f2a8a6bdbd8b80ab10"
+          },
+          {
+            "path": "onnxruntime/tools/pytorch_export_helpers.py",
+            "size": 5840,
+            "sha256": "2dce1575bb257eb43a52d9c6ed4e99261c4dff4206fe81cc8167e3e052143f75"
+          },
+          {
+            "path": "onnxruntime/tools/pytorch_export_contrib_ops.py",
+            "size": 3983,
+            "sha256": "eecaa28926fcc57d88eff324e7781fbd3fc672e5299f968549d8292327c76d7b"
+          },
+          {
+            "path": "onnxruntime/tools/onnxruntime_test.py",
+            "size": 5606,
+            "sha256": "34a6cc232ea2a1ff5516194e75888eccd31a8df700ab4a9707259728238fb9cb"
+          },
+          {
+            "path": "onnxruntime/tools/check_onnx_model_mobile_usability.py",
+            "size": 2804,
+            "sha256": "2a4e05c9d7f90ab8cab14e03e4ff73ef2c32e8215077b2df7053dadebe1ec933"
+          },
+          {
+            "path": "onnxruntime/tools/qdq_helpers/optimize_qdq_model.py",
+            "size": 1242,
+            "sha256": "58bb1989f54d570c245fc5229784de03c99fb2ab69c5432d6f47e544dda08f30"
+          },
+          {
+            "path": "onnxruntime/tools/qdq_helpers/__init__.py",
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "onnxruntime/tools/mobile_helpers/usability_checker.py",
+            "size": 25386,
+            "sha256": "4e88ce258df787920cf31063d5924635a8819b5c0ac6e8e02c37968adb7217ae"
+          },
+          {
+            "path": "onnxruntime/tools/mobile_helpers/mobile_package.required_operators.config",
+            "size": 3023,
+            "sha256": "c9c0fa90d57876aa858bd418ea1e3c98ae0e2c06e3d4bfa8428fc3be476e5567"
+          },
+          {
+            "path": "onnxruntime/tools/mobile_helpers/check_model_can_use_ort_mobile_pkg.py",
+            "size": 12342,
+            "sha256": "cd2383180f5fdec7460ef193b430f917f23fd9a23e475272ae5bb95619889364"
+          },
+          {
+            "path": "onnxruntime/tools/mobile_helpers/__init__.py",
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "onnxruntime/tools/mobile_helpers/coreml_supported_ops.md",
+            "size": 1753,
+            "sha256": "fd0df10ffda08f7221933f9320a95538f911b67b94102ea68fec3c28ad7317e1"
+          },
+          {
+            "path": "onnxruntime/tools/mobile_helpers/nnapi_supported_ops.md",
+            "size": 2327,
+            "sha256": "e4ca3f87eb530f357ccb5cced6a39b8816e7e00ba40bff4bd181260a11543825"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/operator_type_usage_processors.py",
+            "size": 26548,
+            "sha256": "f388bb94765a3060f04a64c857ac78f6e03743a193b0a1bb18b8d91cb1f969ab"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/__init__.py",
+            "size": 1353,
+            "sha256": "d8fbe6ef76525256325f913830ef04bd994652a90654c3b8fa266aaaa1e4c610"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/types.py",
+            "size": 4382,
+            "sha256": "424982d56173b45ca41bfc29f022410218234d2daeb36b8a33ca85e59332ce77"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/utils.py",
+            "size": 2542,
+            "sha256": "72b4121d9bf772edf181755099f4f1d564bbc4778ed1003f1b11fcdb59b21b18"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_model_processor.py",
+            "size": 4386,
+            "sha256": "6c9212ac5055e382dbd602d3aacb6032e89420dc737dcf7cb3da3359c11028ff"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/__init__.py",
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/AttributeType.py",
+            "size": 328,
+            "sha256": "9df4a33bcd3e69b0659d03add0bfaf772b82a88494872ad6fd8eb0d6a71ecd16"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/RuntimeOptimizationRecord.py",
+            "size": 3962,
+            "sha256": "9383580a2fc1660fcab29d475909c867d14dda8cfc2a7c7c6111998773f79b41"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/DeprecatedKernelCreateInfos.py",
+            "size": 4528,
+            "sha256": "1152d036336b214a86996fde4aa8f26235d24cd41dd0c0d12d2f43c5b90b3351"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/NodesToOptimizeIndices.py",
+            "size": 5984,
+            "sha256": "912b540e3b76db7a7f6a40fa6ea436843d09138205247b720dbccc948764982b"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/ArgType.py",
+            "size": 140,
+            "sha256": "a88de1f4ce5b7b545d37dc63b4f65f3c0f1fd6760ff5f4e744e3411d565c9cb7"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/Attribute.py",
+            "size": 10850,
+            "sha256": "01152d7eb462c7a492727187602ae4846677db8f3495d3567f179004e17edf94"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/SequenceType.py",
+            "size": 1771,
+            "sha256": "e02c0cbaa5380d86c349186ba76effad2b964638c30738c3bf47b54bb7f77bb0"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/DeprecatedSessionState.py",
+            "size": 3582,
+            "sha256": "e799014012fbe7de1511f6ed99caf2f0c263f2950e8b8836026a8e9ea8366a49"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/InferenceSession.py",
+            "size": 3037,
+            "sha256": "eab477f6ef5dfe053845d94b7b7f4bd2ece5fb964099e0a1227f3565df864fe3"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/Checkpoint.py",
+            "size": 4217,
+            "sha256": "097abb2972ca172eda88de8cc9e42b91db4099ba4ec5fd6ed3c2d7c2f9ead0ec"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/OptimizerGroup.py",
+            "size": 4018,
+            "sha256": "f6711ed86d69b37e763041096ea27c543082608f2e0f20166c84192e7adf9c43"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/EdgeEnd.py",
+            "size": 1105,
+            "sha256": "716b8c340f58e956d5990864c88143f4decd34f3ac0db32b64fed5b8a819ecb4"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/OperatorSetId.py",
+            "size": 2032,
+            "sha256": "074775e23b00f821576ead93262c456ad34f61b68c7cc6bdacddfa73688ef125"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/TensorDataType.py",
+            "size": 474,
+            "sha256": "05236aba77882eb2fc32e328023c5c42b2fdbe0f562b8b4ee4dc6e8023863dbf"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/PropertyBag.py",
+            "size": 4947,
+            "sha256": "1b08c5faadfab986afd3d85641d261e6ea22edc5eb6e5bb82f549e6f1dcd1cef"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/ValueInfo.py",
+            "size": 2571,
+            "sha256": "efec99056d794421bfdaa80a4c67e6154c640d8431d77eb8182248670eb4af8a"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/RuntimeOptimizations.py",
+            "size": 2721,
+            "sha256": "18b9673fa41177169dfe3c8a6c4ff79b85157bd380c07dc6cf744ee36ef02858"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/OpIdKernelTypeStrArgsEntry.py",
+            "size": 3296,
+            "sha256": "44e854d35c62987fb0c30265e72e539058c06f94d1c8d29b5840e4038d663381"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/Graph.py",
+            "size": 10719,
+            "sha256": "c1305274847455693a90b9445688c403fd70768fe36e0ffac8277d1f2e8ebc74"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/MapType.py",
+            "size": 2123,
+            "sha256": "f919a9b99457326882d85a62576eb480bb506fa261f6a7015f22a5a776c46e88"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/TensorTypeAndShape.py",
+            "size": 2255,
+            "sha256": "94d423a69770d8b7f93b647789cd634b54ea2b5712342a682d37aaf55b992fd2"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/ParameterOptimizerState.py",
+            "size": 3127,
+            "sha256": "8dacfbd095bf019addbc9a3d83f4658b3865283d81c06190528ce596339872b2"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/__init__.py",
+            "size": 245,
+            "sha256": "ea499fd8cfe2c9e5dccd3d6855aa78e1d1ee3b7d6c5214bec13f719d02aa2992"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/SparseTensor.py",
+            "size": 3692,
+            "sha256": "78b5695691cfdac8d34497f4dcbe97d3994a273ef92c979d7822205aacf7ba91"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/TypeInfoValue.py",
+            "size": 189,
+            "sha256": "7749eeec4b0bd5db475c6556a2c40801da5463396204e90fd62cb3982766e2ad"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/RuntimeOptimizationRecordContainerEntry.py",
+            "size": 3741,
+            "sha256": "d2c0fe10456793f70a19c31c49415464fcd32793703ca08d60cbd02cc1e6d597"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/DimensionValue.py",
+            "size": 2494,
+            "sha256": "c89d085f6c9f37521af1dc9decde67ac21e568a7f56dcba284c0ea097ded6562"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/TypeInfo.py",
+            "size": 2516,
+            "sha256": "234ef8b3bf051579fdd8b7b44ba0e47d2ba54b2fc719fbc1bd4a25fd698e9444"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/KernelTypeStrResolver.py",
+            "size": 2789,
+            "sha256": "841d1183dd99668aef5287b6335b2d6a0bbdb4ab47be201458736c92faaa22d0"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/Model.py",
+            "size": 7440,
+            "sha256": "dc81559f18e8f3fd4c910e8f58eb305bcf1df8221036637ae8d7e40e4adaf8ec"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/Tensor.py",
+            "size": 6599,
+            "sha256": "1b3d0bf9ac30e0e2ad81a2bafadcf1705443ab9fa0cf035f0536036ccf20e5e2"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/DeprecatedSubGraphSessionState.py",
+            "size": 2610,
+            "sha256": "cf84d32a8e906d07ab9c125baf2d25ffd1bd2a8d458df677437255c2a672bb17"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/DeprecatedNodeIndexAndKernelDefHash.py",
+            "size": 2458,
+            "sha256": "f6f8422df0c69d56830ba601f9b20f6baa4b04cae4701ef172b322b047b3b12e"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/DimensionValueType.py",
+            "size": 166,
+            "sha256": "300163a0d73be3ad4f94209adddd4de8cc74fae9ec9bf973c64ddbad0970019f"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/StringStringEntry.py",
+            "size": 2080,
+            "sha256": "e48415976dcc158bfa4f8da7286bc92a54f1e72ef19b4f5a419d92e8b1e3d38c"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/NodeEdge.py",
+            "size": 4057,
+            "sha256": "d982bdedc50faf7172750d51ba50c0a38a893007a9640df341b5e50f9f64e253"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/Shape.py",
+            "size": 2274,
+            "sha256": "ea6e0838faf80ceececa1012d616cc570104ac7077442f7981334746174c6f72"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/StringProperty.py",
+            "size": 2043,
+            "sha256": "77d80a24826b57b412875dc2b376699b2e53fdd3ed9aaa6682e9654ff23d7ab7"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/ModuleState.py",
+            "size": 4853,
+            "sha256": "5e6eeb48c5be4893c71162e8601ee0fc59cff799e7d62d41eca4bd55d6c5eb4e"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/Node.py",
+            "size": 10401,
+            "sha256": "20a5ddb00fb84a51f23933837adbdef95fed61ed3d2d107a7176f82b5ffb3c48"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/FloatProperty.py",
+            "size": 2008,
+            "sha256": "3221abf8ef0bc744e840bfe498bbbc768eba6c1f8174d33c20abea77085d827b"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/KernelTypeStrArgsEntry.py",
+            "size": 3102,
+            "sha256": "91ecddf655af14f6d6323cbd2e3e0e316d6f72ba2d646a382c307ad3ef61180a"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/NodeType.py",
+            "size": 144,
+            "sha256": "f1e340673696bc427d7084bbd63a06f56a3ab9847e1935707d2c3b99f545d79d"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/ArgTypeAndIndex.py",
+            "size": 2026,
+            "sha256": "be7d76a9d9944741d4d071c4468e5fe542f81d691f5cf5baa317878dcb525319"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/IntProperty.py",
+            "size": 1970,
+            "sha256": "91f04d09c4fb1d410fb7d4d97c8711860777c9f47f1ab0e3b0597ae851d4f10a"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/Dimension.py",
+            "size": 2191,
+            "sha256": "7eb48109664528f7e2ac59450b32a71775ecd8c90eeadebfc9bd11e6afa3d9e3"
+          },
+          {
+            "path": "onnxruntime/capi/onnxruntime_inference_collection.py",
+            "size": 41424,
+            "sha256": "32d93a8d5e98366e449674f38f6e2819b47e985586b78101a91da0523a238d2b"
+          },
+          {
+            "path": "onnxruntime/capi/onnxruntime_validation.py",
+            "size": 6249,
+            "sha256": "741787e859f2df67f4bae8d12fadf61eccd07924d8a03bc5df1ab8a560df0ba9"
+          },
+          {
+            "path": "onnxruntime/capi/onnxruntime_collect_build_info.py",
+            "size": 3965,
+            "sha256": "f73dfee90d8b0b12f1eec73cc5d7e0029de284dcc3475ea557970ec113a58c0b"
+          },
+          {
+            "path": "onnxruntime/capi/__init__.py",
+            "size": 247,
+            "sha256": "592371b77978964580ff4be1c35103e08eca38ed269c0b87c1280562a6ead0b8"
+          },
+          {
+            "path": "onnxruntime/capi/_ld_preload.py",
+            "size": 406,
+            "sha256": "fcbae721c4dae4e8d3be93414636d282176c786965be9ef116d3c1053e2ad13a"
+          },
+          {
+            "path": "onnxruntime/capi/onnxruntime_pybind11_state.so",
+            "size": 55656234,
+            "sha256": "7e93cc9f63cfb6ce8bf255e7966d8b6098d02bb87261a6aea5582b9515ffb02e"
+          },
+          {
+            "path": "onnxruntime/capi/_pybind_state.py",
+            "size": 1500,
+            "sha256": "9f0392aee0402506fd8da1b58398aea6a77896743cce8abab0739b9aac9e3c00"
+          },
+          {
+            "path": "onnxruntime/datasets/logreg_iris.onnx",
+            "size": 670,
+            "sha256": "8224784c98d73412d9fd99abcd57a38568bd590980d0fbe5916464531c52e8fc"
+          },
+          {
+            "path": "onnxruntime/datasets/mul_1.onnx",
+            "size": 130,
+            "sha256": "71f431c4e9321ec6fbeb158d02ed240459a7dcc98673fa79a4f439ce42efaf10"
+          },
+          {
+            "path": "onnxruntime/datasets/__init__.py",
+            "size": 454,
+            "sha256": "7399bd51f45748965beed88bc641ec3c8d9c1723e300e5c0758102f6354c5e94"
+          },
+          {
+            "path": "onnxruntime/datasets/sigmoid.onnx",
+            "size": 103,
+            "sha256": "5340aba67a7e3475162ad794378af55f1718f55f9a5d74b4af60ecc7f7a624b6"
+          },
+          {
+            "path": "onnxruntime/backend/backend.py",
+            "size": 7947,
+            "sha256": "8f1fac8480bfd7e5664057156251e909efce939daabad545e1858f7ec9a7c535"
+          },
+          {
+            "path": "onnxruntime/backend/__init__.py",
+            "size": 328,
+            "sha256": "92ad7c59c0743a5dfc0921872fe38dc2991f504d0a726a233aaea4f951ada306"
+          },
+          {
+            "path": "onnxruntime/backend/backend_rep.py",
+            "size": 1768,
+            "sha256": "8031cbff6c49f5e481a55e3e34ddad467184df4ed4457245ddcb57b1ab8b3327"
+          },
+          {
+            "path": "onnxruntime/quantization/matmul_bnb4_quantizer.py",
+            "size": 9060,
+            "sha256": "18af6615e5669a0cd77528610c43c78d4b7d5932c2e00ab8e2c2af807232f43b"
+          },
+          {
+            "path": "onnxruntime/quantization/onnx_quantizer.py",
+            "size": 42934,
+            "sha256": "583178de2ee1735e31b41b2f66cef63b6be9e4b53ca926d953b736c76f0e4554"
+          },
+          {
+            "path": "onnxruntime/quantization/qdq_quantizer.py",
+            "size": 53515,
+            "sha256": "dcf7cbac02972b83ee330bf0a5103161d5ac49f202c23e844dccbf12e948164f"
+          },
+          {
+            "path": "onnxruntime/quantization/preprocess.py",
+            "size": 4904,
+            "sha256": "105d56a717cc3a81922596c1d3804bf4ae3e9801d8ef15a3e6d86fcf5b7ae1d7"
+          },
+          {
+            "path": "onnxruntime/quantization/quantize.py",
+            "size": 38345,
+            "sha256": "9d522eb04af3c5e392167b2daa8df31103be7c2f20f02b8fc44c4d7a6ce8df9b"
+          },
+          {
+            "path": "onnxruntime/quantization/registry.py",
+            "size": 3552,
+            "sha256": "6251af69793505cca4971a22a6c8b0a18a8166c48e0d34fb2bd13ca4937a215d"
+          },
+          {
+            "path": "onnxruntime/quantization/__init__.py",
+            "size": 670,
+            "sha256": "2c4457c1c949406ec661e39493a893bff20d84dd2190a5628832a42d4d6e5f33"
+          },
+          {
+            "path": "onnxruntime/quantization/matmul_4bits_quantizer.py",
+            "size": 27616,
+            "sha256": "5a83496b820dd20adf7a9fb943f4fb4b1bb7527e46e2befd4c748c8c196c6958"
+          },
+          {
+            "path": "onnxruntime/quantization/shape_inference.py",
+            "size": 8524,
+            "sha256": "df7d00104b8ba831461d1fafbc9c95f9be63a2d89ab49de53ab7d8fb4f56d376"
+          },
+          {
+            "path": "onnxruntime/quantization/base_quantizer.py",
+            "size": 23848,
+            "sha256": "6254c30a1ea1e63decd764579afebbf3d9431a81a3c0e102276ebacd48e00f50"
+          },
+          {
+            "path": "onnxruntime/quantization/quant_utils.py",
+            "size": 29451,
+            "sha256": "c69baaaf3da348d5cfdf84a601c8173c926d290283ce98ffc066fb4f622a4ff3"
+          },
+          {
+            "path": "onnxruntime/quantization/onnx_model.py",
+            "size": 23109,
+            "sha256": "b62c9131e95b61e2dcf3c4b68a64843891d3175b036c4fd1702955672a9f94ff"
+          },
+          {
+            "path": "onnxruntime/quantization/calibrate.py",
+            "size": 49114,
+            "sha256": "28f4f5d5c758f09fba1b4bd5a64ab2dc504c73e6e45e78c0b5f32df5a9eed7ca"
+          },
+          {
+            "path": "onnxruntime/quantization/tensor_quant_overrides.py",
+            "size": 20585,
+            "sha256": "e1280a1bb7a7043a358dd9513470838ff39437e8631d81bd7910601b5f80fbc3"
+          },
+          {
+            "path": "onnxruntime/quantization/qdq_loss_debug.py",
+            "size": 15498,
+            "sha256": "05850e1fa1cda668a4b87fd2e0a8bb219fc51a048855054ffec41290785d1f5a"
+          },
+          {
+            "path": "onnxruntime/quantization/fusions/fusion_gelu.py",
+            "size": 10375,
+            "sha256": "a2216ab4e51cba690f6601f96dd4aa9ad7a898ce9611a7b0c0cd7cc29bf79b2c"
+          },
+          {
+            "path": "onnxruntime/quantization/fusions/fusion_layernorm.py",
+            "size": 5171,
+            "sha256": "13819fca2fb530e741e40d7a256c504103589e495c90bda109174da743b27ae4"
+          },
+          {
+            "path": "onnxruntime/quantization/fusions/__init__.py",
+            "size": 160,
+            "sha256": "df306d1eb2e5bc51a9b752dd368a4306687016f5f9247d570ab967abdddccf1d"
+          },
+          {
+            "path": "onnxruntime/quantization/fusions/fusion.py",
+            "size": 11777,
+            "sha256": "f2f4cb00704942a8143f02b6539c9de94c14b64d4c1cfc8ace52e3fb89574112"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/embed_layernorm.py",
+            "size": 3937,
+            "sha256": "686ab6cb0e19b63be00b9fed78023f7c09f5f14120af54a126b5d3eedd7c2464"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/matmul.py",
+            "size": 8077,
+            "sha256": "d9239c437d459d024353f7ce1f2fb198ee9a8c358198e292a5877f2f8c49db9d"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/gather.py",
+            "size": 2130,
+            "sha256": "fda296ce47cfff7a7bd54bb889e1cb4f053ee334b7c703ee50c45cb777b9d5d4"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/attention.py",
+            "size": 2564,
+            "sha256": "45b7d496416d2cfd4ee702e5c2fe47f18a2535e8dfd17cae07845fa8629595e3"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/qdq_base_operator.py",
+            "size": 801,
+            "sha256": "833a553185bda598964606d9107a4a806b96a9c3a232cb18b61f93a7269ddac8"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/binary_op.py",
+            "size": 2472,
+            "sha256": "407cb36bfb9b087e8a2caa7b26d586a0d2d804e2d5c61b8287572b98860bf4ca"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/concat.py",
+            "size": 2081,
+            "sha256": "731ec69fc8e1e1fa016e8a516f824f02836c4b23f500a737fe01969d5c891344"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/base_operator.py",
+            "size": 1092,
+            "sha256": "74a29cf70d2a2e7afd1ceb4a4c6f222452993f037077956576efb544998fcaf9"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/gemm.py",
+            "size": 6086,
+            "sha256": "d9955c809f221ce192a5fab25f1dfb4603c2d6726e0330cf11694c528e6183f9"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/where.py",
+            "size": 3040,
+            "sha256": "b43afc5d219013a56e43653f9a244db0e8b0efee9766478ef7a74cd67697e1e8"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/norm.py",
+            "size": 1603,
+            "sha256": "fedf6024e2d0bc5c9330c2d2961fcfe7fc4a03fe976e856df181a6cc1a0f4099"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/pooling.py",
+            "size": 2218,
+            "sha256": "65323c1632f093e79aa3bfaa638e5c0ac52da1b95956f27b3c86745bd629404c"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/__init__.py",
+            "size": 83,
+            "sha256": "7b531614058e27f1678fbea573c2e71b6dafd8ac22ff236f2a1d1aaa489d10a5"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/argmax.py",
+            "size": 571,
+            "sha256": "86b3b40c8808df3c33956e8c7207d25b3f7b6d4bc7b96193b321f6ba11b540d1"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/pad.py",
+            "size": 4814,
+            "sha256": "d331268df3a973d22c62e79c6389a483f2580ef99c9c235b4f0792e91d695555"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/resize.py",
+            "size": 928,
+            "sha256": "5caa4667dafb624f433982c041173f98acbe8ef884f375a74f8155eb908b4cb4"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/activation.py",
+            "size": 4346,
+            "sha256": "112632f0fe1ff017f195ec80d30b039c9dcd0a2ad207839cfc4897eda75d0864"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/gavgpool.py",
+            "size": 2383,
+            "sha256": "cdb2d953162af78b71f8e553656bfae005becbc32f9a4fb671740d6ca3352896"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/split.py",
+            "size": 2195,
+            "sha256": "1d76742cae13f2fb116e1c8723c0e30710a62769c0df321258cf486bdca50212"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/maxpool.py",
+            "size": 927,
+            "sha256": "e85d83e3ac7eeec2f96d73ea4eae0e8de2bc1dca6ca20bdd5cd0883d302611e9"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/conv.py",
+            "size": 9910,
+            "sha256": "9bf51b3a082471b648bed9ffcc2fc9de509c8d522d7d31e4091c198730e9fa4c"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/direct_q8.py",
+            "size": 3310,
+            "sha256": "6a4e4027affaa6be99f402a9aa471d4b97c9723778d0198a93d4b99884508349"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/lstm.py",
+            "size": 5067,
+            "sha256": "d33e8d4023e351cd048eebc88e340fc9dbeb54e673d4bfa8b4f8327fdaf8926c"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/softmax.py",
+            "size": 2640,
+            "sha256": "377d90c9cf445eb62c4c84fd24e009804662f838740f81551c54ac98e226bd1d"
+          },
+          {
+            "path": "onnxruntime/quantization/CalTableFlatBuffers/TrtTable.py",
+            "size": 2575,
+            "sha256": "ce303e58577f203918948f8f98040099f44278de2dc5323137b01da2a2055ba2"
+          },
+          {
+            "path": "onnxruntime/quantization/CalTableFlatBuffers/KeyValue.py",
+            "size": 2172,
+            "sha256": "fecc58656ee31b11d336456ad3e6e5fce4e8ab60dd31718e9e968756180dd8cb"
+          },
+          {
+            "path": "onnxruntime/quantization/CalTableFlatBuffers/__init__.py",
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "onnxruntime/quantization/execution_providers/qnn/preprocess.py",
+            "size": 13885,
+            "sha256": "fa6218bb67dc9ccdcc14b8542a321ffbeca25a74d5d711bfb389c028b8b9b01f"
+          },
+          {
+            "path": "onnxruntime/quantization/execution_providers/qnn/__init__.py",
+            "size": 118,
+            "sha256": "99a13e72b8e602904cfac188b98fcfce386542eb10afc0fe140840f5eaa6f758"
+          },
+          {
+            "path": "onnxruntime/quantization/execution_providers/qnn/quant_config.py",
+            "size": 17453,
+            "sha256": "e50cbabb3e04c088b0daeaee298fea45e94f5e64354aac7b8c7c9a634c54dcca"
+          },
+          {
+            "path": "onnxruntime/quantization/execution_providers/qnn/mixed_precision_overrides_utils.py",
+            "size": 18587,
+            "sha256": "fecbef0fbda4e738cd0c50d1bff513764b6974c5dc8e0c300f0a7324b40969ef"
+          },
+          {
+            "path": "onnxruntime/quantization/execution_providers/qnn/fusion_lpnorm.py",
+            "size": 5195,
+            "sha256": "6767db32ff39da3cc2c9691f4d36acab90883d2bed0fe1161a6507d677c7cf5f"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_qordered_matmul.py",
+            "size": 8349,
+            "sha256": "433f2c64f3f1e65e8907fb5a5015e2a386852c80fc1c76055b2f9bce27ac6110"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_options.py",
+            "size": 12364,
+            "sha256": "b3cde1f0a913b7c578fe5010b7ce58a48967c78e3eea045cb95b746fcbee368e"
+          },
+          {
+            "path": "onnxruntime/transformers/onnx_model_conformer.py",
+            "size": 1411,
+            "sha256": "500295ec073f19a2b7a1a029f4a4f6aadfe4e21607ce24bba663e5f002c6dea2"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_gelu.py",
+            "size": 9930,
+            "sha256": "5f000a52609d2ad5e3cab02cc286f9e81bdc5e10a7024777c123cb493cc325d3"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_rotary_attention.py",
+            "size": 66669,
+            "sha256": "58328aee3a0b9d9333ef9ab823d827d424a119804630f54ba1721aa40d9b04b9"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_bart_attention.py",
+            "size": 28797,
+            "sha256": "6882ae770735a738ca4e43b94871bed82c27552c0d83d59e75da6eb672b5b9ae"
+          },
+          {
+            "path": "onnxruntime/transformers/compare_bert_results.py",
+            "size": 7662,
+            "sha256": "2d95a1e177d97bcbee27a6275f2c437990ca63584c2a88dcdac2fdf2b634a9e9"
+          },
+          {
+            "path": "onnxruntime/transformers/onnx_model_bert_tf.py",
+            "size": 24844,
+            "sha256": "40e1c0d73abaf57ed0dcfbf8ca08920731383ed7352bd87d4507b0cfdae770d6"
+          },
+          {
+            "path": "onnxruntime/transformers/machine_info.py",
+            "size": 7059,
+            "sha256": "ea51487ed9821fa5ceedfcdd130b82e17e82e1ed127bc4abb03af17964509cf8"
+          },
+          {
+            "path": "onnxruntime/transformers/metrics.py",
+            "size": 5163,
+            "sha256": "492fefcd3eda7d2e508bcd1a9ee4a6a6fd5e457215a915324e3a8878059a9980"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_gpt_attention.py",
+            "size": 21962,
+            "sha256": "9a4f942888e8bb3aed90c97703e2dd2ee2dceb094eab101d6c4da0462618c293"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_biasgelu.py",
+            "size": 2234,
+            "sha256": "f99fd3b1014efbd46c58b7b31977b85366898ee5f88558081b03847256e5240a"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_group_norm.py",
+            "size": 7425,
+            "sha256": "e1b04d725ecb19cb4fae7b18957becc35da470d3da82afdd3895f8f921909e74"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_gelu_approximation.py",
+            "size": 1004,
+            "sha256": "8b6c465bef7397a5dbbabaaad05f0323cec0caab209e18cb7855beac188df72b"
+          },
+          {
+            "path": "onnxruntime/transformers/io_binding_helper.py",
+            "size": 17103,
+            "sha256": "2c92f099884c79c831d1cfb4dcf34c54986d2cf8f4762f52341725ddec4ca315"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_qordered_gelu.py",
+            "size": 4316,
+            "sha256": "e92ff46ead1f2737da1943e984f95a98564c08c6ff45745d7bf5442e4d213843"
+          },
+          {
+            "path": "onnxruntime/transformers/onnx_model_unet.py",
+            "size": 9258,
+            "sha256": "42d2d47e3ac07ad4a7dfc800b1e2e6b63d7dcbe7bd83ddde1bf0a82ad32d620b"
+          },
+          {
+            "path": "onnxruntime/transformers/benchmark.py",
+            "size": 32797,
+            "sha256": "a9f1b3d284e690375565bce84ed23d050e34dec75fba773457fca4dadbce133e"
+          },
+          {
+            "path": "onnxruntime/transformers/onnx_model_bart.py",
+            "size": 5437,
+            "sha256": "3b6bfce8499b6f7ce0d560f551357143ad4e5069f4821d086fb5149d20d03586"
+          },
+          {
+            "path": "onnxruntime/transformers/bert_test_data.py",
+            "size": 22874,
+            "sha256": "76eeec477f9b1e82a0447524838e0beb0b9beef8f5cfe399ba0bb046f243b02d"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_skip_group_norm.py",
+            "size": 10625,
+            "sha256": "ab7f71224847c0456d8398b3a8cf8ef1fef34956fd597228e56fd436673c5b39"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_fastgelu.py",
+            "size": 12964,
+            "sha256": "be80acda8d4bf88d028bb51cdc781118651df0cf26899e3b82958f2fa494bbab"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_attention_unet.py",
+            "size": 55628,
+            "sha256": "62448fd692cb16a3f0913c6ddc4226c7a50f6c6cfaa910b626dd25fe44e6d0f1"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_layernorm.py",
+            "size": 11921,
+            "sha256": "65c4bc0534f05e098fddbfd963d340fb4a91c3d27329b6fd71479448cbd5ac79"
+          },
+          {
+            "path": "onnxruntime/transformers/quantize_helper.py",
+            "size": 2809,
+            "sha256": "f0fdb0b8e3b93fefe1ec2b562913501248a8fad0f2f27758762a823c2f8258ec"
+          },
+          {
+            "path": "onnxruntime/transformers/onnx_model_gpt2.py",
+            "size": 3812,
+            "sha256": "5c3187b27ebd767670bcfde48c6dea501e1028350b5867815e0fd8789dacb1a7"
+          },
+          {
+            "path": "onnxruntime/transformers/torch_onnx_export_helper.py",
+            "size": 2501,
+            "sha256": "5eb72d91edbd5a62007a4fbfae6e00e0bba0903b45682acbd8ff1e2bbd9b5b88"
+          },
+          {
+            "path": "onnxruntime/transformers/shape_infer_helper.py",
+            "size": 4469,
+            "sha256": "62fb3c2979b2f6a01b8d1298f657e4ff554aba8492d4179bea221266cf5e1a7b"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_gpt_attention_no_past.py",
+            "size": 10534,
+            "sha256": "0e4f25e9a4fbae5e2c83fe7cc8c3beb8536a39d0a703a6c195af1df2de2d48a7"
+          },
+          {
+            "path": "onnxruntime/transformers/constants.py",
+            "size": 1096,
+            "sha256": "b84a5b6da58ff29ae792ee51e8a1958cad80654ff873d31f8a6a474a1c05ad0c"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_reshape.py",
+            "size": 6230,
+            "sha256": "26bc95ae7564eb6dbe31693c11834b973cfc0230354821d6fd397d4ab7270e68"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_conformer_attention.py",
+            "size": 4878,
+            "sha256": "cf55c255150636e8b7cec9f44655c819efaad83b9171e6ee6385d38ff428a0fa"
+          },
+          {
+            "path": "onnxruntime/transformers/__init__.py",
+            "size": 313,
+            "sha256": "452e41e705a7c05287d0a5d9796c9d863b3d5a5f6c3d1aa053f941d7f75460de"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_gemmfastgelu.py",
+            "size": 4136,
+            "sha256": "b6fa286972383b857fc27e0a6540830bee5857b0d1131fcd622307530f9754e5"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_attention.py",
+            "size": 51327,
+            "sha256": "3632f470fb02e72c264deda279d6ef347c7a37b90cbb9737dbf336776c154d3b"
+          },
+          {
+            "path": "onnxruntime/transformers/benchmark_helper.py",
+            "size": 22599,
+            "sha256": "9509578b36938c93a4fc2b405c31150a51c7fef2011b9cc3fe4521fe05e9fa4f"
+          },
+          {
+            "path": "onnxruntime/transformers/onnx_model_tnlr.py",
+            "size": 8209,
+            "sha256": "d953acd1a24de6cc943fa232396cf11b3f244f2ba6c1fd7cb5227d2b7ac40a72"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_attention_vae.py",
+            "size": 12117,
+            "sha256": "b43f89a63ee5156aea52872c8e0e0eb1e42aa60e9f32359f9d16e3a1e2a46833"
+          },
+          {
+            "path": "onnxruntime/transformers/onnx_model_phi.py",
+            "size": 35447,
+            "sha256": "624bca6e3eda6b6cc6d1520e0179d8f999da9a778858386543a24197d0722453"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_qordered_attention.py",
+            "size": 16742,
+            "sha256": "19c0287649cff79b4a650243e9a421ecb581cb1860e747fbfbcc41464cf3be5f"
+          },
+          {
+            "path": "onnxruntime/transformers/shape_optimizer.py",
+            "size": 15104,
+            "sha256": "d8a177127833e3ae24461bc8344fecbfb302cef4764e8984f04e1f3027c07bb4"
+          },
+          {
+            "path": "onnxruntime/transformers/convert_generation.py",
+            "size": 124442,
+            "sha256": "cc169e7d2356f79ab84bbdc3dc4a74574015bebd07570488f3024d24c455a2b0"
+          },
+          {
+            "path": "onnxruntime/transformers/huggingface_models.py",
+            "size": 8963,
+            "sha256": "dd8ef0f35d7377cd75fb027dc90166d27f2fec6c56c8894f56667e0ec31cc8fb"
+          },
+          {
+            "path": "onnxruntime/transformers/float16.py",
+            "size": 24190,
+            "sha256": "ee93d0d434b4589249dd44a3ba9863e964a3c1c8f64575d713e5b8f1a5dd74f6"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_biassplitgelu.py",
+            "size": 4405,
+            "sha256": "204a991e5c52b06fc9af9676e3febabc066a75a2e05a4fa686493c2c4cee7b45"
+          },
+          {
+            "path": "onnxruntime/transformers/onnx_model_vae.py",
+            "size": 1502,
+            "sha256": "9513881ecfcb5c1ec73082c6f95ffe8d5ee775fe03d41a6464fd0f7f9387456d"
+          },
+          {
+            "path": "onnxruntime/transformers/onnx_model_bert_keras.py",
+            "size": 18465,
+            "sha256": "3373bbc8262c72ef14629782f9f0bbe66cbca4ff2ffea98917d2ff55be929559"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_nhwc_conv.py",
+            "size": 3873,
+            "sha256": "842bfc1d50435e8e49448d2f9cd968d7a4efd3f70b4dd46d4da0dbc8d198a71a"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_base.py",
+            "size": 5733,
+            "sha256": "ff556a3a6ae00484501ab90f25244ef25ef42472aa97261ce37372dcf5c058b4"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_embedlayer.py",
+            "size": 35939,
+            "sha256": "a1a5713db9316c6c643b78228f5c06141912385559ef372f5cbfdb347a7cf363"
+          },
+          {
+            "path": "onnxruntime/transformers/onnx_model_bert.py",
+            "size": 19496,
+            "sha256": "801d58f540a5cdf376c9be9ad2aff685c89862d197d3f8c417b0a94175305171"
+          },
+          {
+            "path": "onnxruntime/transformers/onnx_model_clip.py",
+            "size": 1259,
+            "sha256": "6ffe9b97a579daf2675de85f68db1a3693be18fc990fa27f034fecc527e05f4c"
+          },
+          {
+            "path": "onnxruntime/transformers/onnx_exporter.py",
+            "size": 24459,
+            "sha256": "ea6be22097b08d857ba490c2f8a6fee019e1d99f555179d88bafb471be75bc40"
+          },
+          {
+            "path": "onnxruntime/transformers/bert_perf_test.py",
+            "size": 20361,
+            "sha256": "c7214c7c7d04865068f9b254b5c1a14b60553f2015a01c10f597843938c6824a"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_bias_add.py",
+            "size": 2008,
+            "sha256": "319461e8c102d7e62247f6f12bfdb688e59dda89c9cc5509d01dc5a6c2e36e4c"
+          },
+          {
+            "path": "onnxruntime/transformers/optimizer.py",
+            "size": 24611,
+            "sha256": "4adc7499b7bccc6ecb510f3c00665690418bfca37748eb77baa0e94385a7c133"
+          },
+          {
+            "path": "onnxruntime/transformers/affinity_helper.py",
+            "size": 1402,
+            "sha256": "374411da3974cfabf800cd797322a7cd67fb4fc4b94f7641c1e390e56135971f"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_skiplayernorm.py",
+            "size": 8439,
+            "sha256": "3ee145cba85fc4114b5144994fbf5647ee1b04d3dd303fc3760c7ca587a78cb1"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_qordered_layernorm.py",
+            "size": 4834,
+            "sha256": "d1bbebdcd33ecd5e6627c1d8907abc3137c1a4daa98c9b7e175363d3b0908674"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_shape.py",
+            "size": 3703,
+            "sha256": "5d23b97a29e300a8f3c4f5ff47ca6a47df851cd686e6102fa22cca675c00b99f"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_attention_clip.py",
+            "size": 8504,
+            "sha256": "7b5111bd4b2c44d05d0cf15cd74b3a3c7d48bde32bd0787b7760f565f54f9a52"
+          },
+          {
+            "path": "onnxruntime/transformers/large_model_exporter.py",
+            "size": 14915,
+            "sha256": "80b34690f2e2fc90e250f2760ce3f9628a8e80d81f22942596c5e6be80fdc40f"
+          },
+          {
+            "path": "onnxruntime/transformers/onnx_model.py",
+            "size": 63462,
+            "sha256": "a6272306ec927da9a7da02355a75f7507169c9052997d0b2d2f5200dcdef5428"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_simplified_layernorm.py",
+            "size": 6413,
+            "sha256": "156a81a535a662f4354127344f6d5ce46640c163ff47fe6755bb0aee3fbc29df"
+          },
+          {
+            "path": "onnxruntime/transformers/onnx_utils.py",
+            "size": 2106,
+            "sha256": "375aa743f88287006cecb5afd3b8cae993c09deca19c1796ec2081ccaab2c711"
+          },
+          {
+            "path": "onnxruntime/transformers/dynamo_onnx_helper.py",
+            "size": 3693,
+            "sha256": "1d3656064cedd6e8d06d0ed7c90825a9fea12c8b1dcc9b8b8ba533961a6a0666"
+          },
+          {
+            "path": "onnxruntime/transformers/profiler.py",
+            "size": 24166,
+            "sha256": "ef9e7cd2342831c606462e5196f2f195221eb20c2d76057e4774cdf14e4549f2"
+          },
+          {
+            "path": "onnxruntime/transformers/import_utils.py",
+            "size": 631,
+            "sha256": "b08bcfa3c226d2a239dbb909157371a812b8fef8bd5e6a4c3ed2a77dd78f80ad"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_gpt_attention_megatron.py",
+            "size": 13284,
+            "sha256": "1db0e80d75d886acb8b0415426f69fe4bcb953abbaba90a0f09500d5defc0901"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_utils.py",
+            "size": 12468,
+            "sha256": "104dddc67e833a76a48878a30b8410753d9bc9c4840629004c6d8cfb7dc1dbbb"
+          },
+          {
+            "path": "onnxruntime/transformers/convert_to_packing_mode.py",
+            "size": 16522,
+            "sha256": "435bffde5120ca4c8920045f28371a5e3ff14e7166136bbbe77cb598867f4879"
+          },
+          {
+            "path": "onnxruntime/transformers/convert_tf_models_to_pytorch.py",
+            "size": 6500,
+            "sha256": "b5847fc2624005183d0501bd6a3de83b78f40014aee328b8fd2836cf1e95785e"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_transpose.py",
+            "size": 6867,
+            "sha256": "5cc0a443b34eda97d249cbdb651b734835d9e1f137c87f64856a038e6500d3e4"
+          },
+          {
+            "path": "onnxruntime/transformers/onnx_model_t5.py",
+            "size": 28140,
+            "sha256": "b2bde5d75ce92a21c454189ce08dcf4709190ea0592acfb61c7c9cabd117462e"
+          },
+          {
+            "path": "onnxruntime/transformers/models/phi2/convert_to_onnx.py",
+            "size": 19800,
+            "sha256": "5fcf2496811812dd2e316011a28d3be5e7abd1f3eaeabc316669dde59359c83a"
+          },
+          {
+            "path": "onnxruntime/transformers/models/phi2/__init__.py",
+            "size": 478,
+            "sha256": "c74bfebb1533dfd0926b02c6d5107e26c761f63e57db09614b7289bb0be4dcf8"
+          },
+          {
+            "path": "onnxruntime/transformers/models/phi2/inference_example.py",
+            "size": 17286,
+            "sha256": "644567d29fe57b31065d0aa29a91c3fb8f9c2753bf97d0668d3bdef4f46ced5f"
+          },
+          {
+            "path": "onnxruntime/transformers/models/t5/convert_to_onnx.py",
+            "size": 8732,
+            "sha256": "3b5ab746f4cad19812f920794ac317d95b32a06748608b9b96112f47be59cc78"
+          },
+          {
+            "path": "onnxruntime/transformers/models/t5/t5_decoder.py",
+            "size": 16824,
+            "sha256": "64237e467d40eb7abab9d073da6d562bbba240361d2bde13052bbe68f341dcf8"
+          },
+          {
+            "path": "onnxruntime/transformers/models/t5/t5_encoder.py",
+            "size": 6124,
+            "sha256": "10eab122b4d07d042c9fa01d92ea4e3ac4f5b00ea1e58ad133f5fd6065584771"
+          },
+          {
+            "path": "onnxruntime/transformers/models/t5/__init__.py",
+            "size": 483,
+            "sha256": "07046f69491f612ac655dcf64fa8c28be707f2047d503deadc6aed32d9092fcc"
+          },
+          {
+            "path": "onnxruntime/transformers/models/t5/past_helper.py",
+            "size": 6837,
+            "sha256": "8834bdab3a3a9e7064af04639a240df7530e93d0f759cb99a8f397ba74382860"
+          },
+          {
+            "path": "onnxruntime/transformers/models/t5/t5_encoder_decoder_init.py",
+            "size": 11974,
+            "sha256": "e44bd88d07ceb5d54943fe809ecbc7ee7b09fe94d8cd15af58540283e5047ac2"
+          },
+          {
+            "path": "onnxruntime/transformers/models/t5/t5_helper.py",
+            "size": 10760,
+            "sha256": "c0011a9f03666a434b96529cf9b129b2a897582ebdb6ccb8f81cad82a924f834"
+          },
+          {
+            "path": "onnxruntime/transformers/models/bart/__init__.py",
+            "size": 483,
+            "sha256": "07046f69491f612ac655dcf64fa8c28be707f2047d503deadc6aed32d9092fcc"
+          },
+          {
+            "path": "onnxruntime/transformers/models/bart/export.py",
+            "size": 4187,
+            "sha256": "6307027daca8876dc535842b6daa70b294dd2f4a9244d269dbc6c0cab14e984e"
+          },
+          {
+            "path": "onnxruntime/transformers/models/bert/__init__.py",
+            "size": 483,
+            "sha256": "07046f69491f612ac655dcf64fa8c28be707f2047d503deadc6aed32d9092fcc"
+          },
+          {
+            "path": "onnxruntime/transformers/models/bert/eval_squad.py",
+            "size": 12049,
+            "sha256": "e664b526f319ea958d9ecbd44c406b7743518826ed0c2f587d3f8b0d0710c8ea"
+          },
+          {
+            "path": "onnxruntime/transformers/models/stable_diffusion/diffusion_models.py",
+            "size": 50391,
+            "sha256": "f668020c69d8776df3497d2fbd69a876c9b15f9c3918dcc1349c5fb75160557e"
+          },
+          {
+            "path": "onnxruntime/transformers/models/stable_diffusion/trt_utilities.py",
+            "size": 420,
+            "sha256": "f021e0208c01ae2ab24748142d53c5235b85d6b6c01f8f7f88c3d4750bce9c02"
+          },
+          {
+            "path": "onnxruntime/transformers/models/stable_diffusion/engine_builder_torch.py",
+            "size": 4181,
+            "sha256": "363586bb73e814808c745cf54f6dccde1014cd7faca6299959d4eaf692331349"
+          },
+          {
+            "path": "onnxruntime/transformers/models/stable_diffusion/engine_builder_tensorrt.py",
+            "size": 15604,
+            "sha256": "1a07461aa64ad7dd37f9f62d4375fc59b0dcc76f02968e900b2a7bcfffd64703"
+          },
+          {
+            "path": "onnxruntime/transformers/models/stable_diffusion/benchmark.py",
+            "size": 46924,
+            "sha256": "9559fc24873254f8b427f7b639429ee5725cd9f8f1275686b36edb5303b79393"
+          },
+          {
+            "path": "onnxruntime/transformers/models/stable_diffusion/demo_txt2img_xl.py",
+            "size": 9911,
+            "sha256": "8269489800b6f794433ffd361d46d82db207024748f9879303ae5ec8dd5681c1"
+          },
+          {
+            "path": "onnxruntime/transformers/models/stable_diffusion/engine_builder.py",
+            "size": 11684,
+            "sha256": "874454bf592b5b90b6760a72b52511ee43a0001ec91b824f90610a5ee1edd011"
+          },
+          {
+            "path": "onnxruntime/transformers/models/stable_diffusion/engine_builder_ort_trt.py",
+            "size": 11163,
+            "sha256": "4bd404e9842808a3a491823b6b8d1eb26553c780a4ed8d5224fd16657eba8de3"
+          },
+          {
+            "path": "onnxruntime/transformers/models/stable_diffusion/demo_txt2img.py",
+            "size": 3292,
+            "sha256": "2a8350dc34399a4789fabdc0d3b00d5208fd1f71e965d10263c1357a9fccc076"
+          },
+          {
+            "path": "onnxruntime/transformers/models/stable_diffusion/__init__.py",
+            "size": 483,
+            "sha256": "07046f69491f612ac655dcf64fa8c28be707f2047d503deadc6aed32d9092fcc"
+          },
+          {
+            "path": "onnxruntime/transformers/models/stable_diffusion/pipeline_stable_diffusion.py",
+            "size": 33164,
+            "sha256": "bb4b30f5baaab69c3aa5e658e5a6e4805fe03b83b8f30f095d32e6e54a114398"
+          },
+          {
+            "path": "onnxruntime/transformers/models/stable_diffusion/optimize_pipeline.py",
+            "size": 12531,
+            "sha256": "cb29110091119aa8dd367c7d083b0d80fe3a328955ddaf6d79457a45b9608693"
+          },
+          {
+            "path": "onnxruntime/transformers/models/stable_diffusion/engine_builder_ort_cuda.py",
+            "size": 15906,
+            "sha256": "8c851dc30b049d9bc4d58b833962f2fc2dffd38ef7ada0e3fb3caa0019e5d975"
+          },
+          {
+            "path": "onnxruntime/transformers/models/stable_diffusion/ort_optimizer.py",
+            "size": 5700,
+            "sha256": "c1509c784d7e613eac3b504ebff25286ef9c045d7fa878f2f4aeb75329e7dd11"
+          },
+          {
+            "path": "onnxruntime/transformers/models/stable_diffusion/demo_utils.py",
+            "size": 28589,
+            "sha256": "abaab642bf572335a78280940f037b805bff456752fef1fd08513d7e4a7262ac"
+          },
+          {
+            "path": "onnxruntime/transformers/models/stable_diffusion/benchmark_controlnet.py",
+            "size": 12827,
+            "sha256": "88aebf9e23d035a79c4ca3635a656f6cc830ec38f5ed9a7d76c3ec8f40c72b12"
+          },
+          {
+            "path": "onnxruntime/transformers/models/stable_diffusion/diffusion_schedulers.py",
+            "size": 48357,
+            "sha256": "4c843854f2798b8a68c730c2211211f0a654b58d573a55961e5c5e2c7f04db97"
+          },
+          {
+            "path": "onnxruntime/transformers/models/longformer/convert_to_onnx.py",
+            "size": 14806,
+            "sha256": "133d207f263bcba1049d40c8cf0e85cf223891061234fee88c58c7f7c6d343af"
+          },
+          {
+            "path": "onnxruntime/transformers/models/longformer/generate_test_data.py",
+            "size": 9617,
+            "sha256": "d2e445029cf94720d42abf702a5004ac54f1bf95c73225eb01aff51ed2687a17"
+          },
+          {
+            "path": "onnxruntime/transformers/models/longformer/longformer_helper.py",
+            "size": 3103,
+            "sha256": "1b2f9b05ffdc474f7f187cc9387c0746e4ec5ff96ff0c1fed3b47c1bc22f5998"
+          },
+          {
+            "path": "onnxruntime/transformers/models/longformer/__init__.py",
+            "size": 483,
+            "sha256": "07046f69491f612ac655dcf64fa8c28be707f2047d503deadc6aed32d9092fcc"
+          },
+          {
+            "path": "onnxruntime/transformers/models/longformer/benchmark_longformer.py",
+            "size": 29429,
+            "sha256": "da1aab389b218a8674bb370c81dd49647640cf61b8428b67668cf6dc8bce9b95"
+          },
+          {
+            "path": "onnxruntime/transformers/models/gpt2/convert_to_onnx.py",
+            "size": 20036,
+            "sha256": "9e8a78efedc85783c50cde7aab2cf294d13ea9aef8ab3b13a720ef405d3d493d"
+          },
+          {
+            "path": "onnxruntime/transformers/models/gpt2/gpt2_tester.py",
+            "size": 19519,
+            "sha256": "ec42279db2268073b54014976857e84b1e20323e9396bf76c1eb36e5a207c3e1"
+          },
+          {
+            "path": "onnxruntime/transformers/models/gpt2/parity_check_helper.py",
+            "size": 5660,
+            "sha256": "14504c2fbc3437c475603fd0b27faf02c79211d734e8f1ad73d012ca22516ec0"
+          },
+          {
+            "path": "onnxruntime/transformers/models/gpt2/__init__.py",
+            "size": 483,
+            "sha256": "07046f69491f612ac655dcf64fa8c28be707f2047d503deadc6aed32d9092fcc"
+          },
+          {
+            "path": "onnxruntime/transformers/models/gpt2/gpt2_parity.py",
+            "size": 17725,
+            "sha256": "9321e8e8dfd623df4260da69b27cb79179c2fe4c0e312d93c04b0e9d9509e9a4"
+          },
+          {
+            "path": "onnxruntime/transformers/models/gpt2/benchmark_gpt2.py",
+            "size": 15517,
+            "sha256": "63cb52575bfe4cb89eb6ed24f689117ff71c09dd1310f69b80a023aef8a4a70d"
+          },
+          {
+            "path": "onnxruntime/transformers/models/gpt2/gpt2_helper.py",
+            "size": 40349,
+            "sha256": "ae243a1acec8ce0a6de5a52a72e2a45d1a28cfe5c0dad183b5e0cba6dc8fa47f"
+          },
+          {
+            "path": "onnxruntime/transformers/models/llama/llama_parity.py",
+            "size": 9927,
+            "sha256": "fa3a47f2fb14c3329f5bb96a8e94c4ff3165f0dbc22fadbed9669c6c4bf33296"
+          },
+          {
+            "path": "onnxruntime/transformers/models/llama/convert_to_onnx.py",
+            "size": 42438,
+            "sha256": "83832a40b52f62e89390021c4687940bac35f62edf70279716b0a892a62e848c"
+          },
+          {
+            "path": "onnxruntime/transformers/models/llama/benchmark_all.py",
+            "size": 15359,
+            "sha256": "3fbfd5b0e6e0d7d828998bc03d10642d09510bc1fb34542b2e94930aa58ad05c"
+          },
+          {
+            "path": "onnxruntime/transformers/models/llama/benchmark.py",
+            "size": 26565,
+            "sha256": "2c661f4ee46bdf57079e0bdc7b0afa3bde83b5be1902ecf083ba2ee010365097"
+          },
+          {
+            "path": "onnxruntime/transformers/models/llama/__init__.py",
+            "size": 478,
+            "sha256": "c74bfebb1533dfd0926b02c6d5107e26c761f63e57db09614b7289bb0be4dcf8"
+          },
+          {
+            "path": "onnxruntime/transformers/models/llama/llama_torch.py",
+            "size": 1621,
+            "sha256": "c510107f5d1ac441eea8421f00f0566a4344d070249462f616889c93aa14489c"
+          },
+          {
+            "path": "onnxruntime/transformers/models/llama/llama_inputs.py",
+            "size": 20492,
+            "sha256": "8aa8a23ae20038edd0abb1db52f7a65ce848536af64cc229de32b8bccbf59567"
+          },
+          {
+            "path": "onnxruntime/transformers/models/llama/quant_kv_dataloader.py",
+            "size": 4851,
+            "sha256": "b16219e144292dc19d3642bbb3a4600a797c279c1c74c035eda910c6827e5649"
+          },
+          {
+            "path": "onnxruntime/transformers/models/llama/benchmark_e2e.py",
+            "size": 23640,
+            "sha256": "b2c64d39306a546ec104e30d4b696473172903c1da141eebd008ce7da07dbebd"
+          },
+          {
+            "path": "onnxruntime/transformers/models/llama/dist_settings.py",
+            "size": 1579,
+            "sha256": "be18ec4fc177d8f6c256b1263ec58b1186fdedc1f7f1a8d182060d86e2d2e9ca"
+          },
+          {
+            "path": "onnxruntime/transformers/models/whisper/convert_to_onnx.py",
+            "size": 17868,
+            "sha256": "91422267b7cbd4681024f9ce41381cfc8c23c92607eec4db00b7cd57c4b40e76"
+          },
+          {
+            "path": "onnxruntime/transformers/models/whisper/benchmark_all.py",
+            "size": 18929,
+            "sha256": "088be33de05a612fae04bf1bea850fa72d4230fcf9225113b2bf47bdf029034f"
+          },
+          {
+            "path": "onnxruntime/transformers/models/whisper/benchmark.py",
+            "size": 22766,
+            "sha256": "6ce9e0b272e2f892bc546b0041020528d93cc0f2cc17cf9c85b8bd8d1d3ef57a"
+          },
+          {
+            "path": "onnxruntime/transformers/models/whisper/whisper_encoder_decoder_init.py",
+            "size": 12417,
+            "sha256": "642be1a50176388a056b94bc44a1b4e52336a09f89f47a583f6b32bc629c2231"
+          },
+          {
+            "path": "onnxruntime/transformers/models/whisper/whisper_openai_helper.py",
+            "size": 3188,
+            "sha256": "678a27036f7792dee4810099a9dd433dc0a65931a4adc831add5ce71ca008d20"
+          },
+          {
+            "path": "onnxruntime/transformers/models/whisper/__init__.py",
+            "size": 478,
+            "sha256": "c74bfebb1533dfd0926b02c6d5107e26c761f63e57db09614b7289bb0be4dcf8"
+          },
+          {
+            "path": "onnxruntime/transformers/models/whisper/whisper_helper.py",
+            "size": 22963,
+            "sha256": "be113965c932cf121587fb3969a1f2d7e38207454788dcdf0c9abbab9995f3ca"
+          },
+          {
+            "path": "onnxruntime/transformers/models/whisper/whisper_decoder.py",
+            "size": 15619,
+            "sha256": "5c4c3d30be6f692cd36334346f13f956ddc38c6dad49a7a0cf31a9be36cb0805"
+          },
+          {
+            "path": "onnxruntime/transformers/models/whisper/whisper_encoder.py",
+            "size": 5576,
+            "sha256": "7f0046bd4575737084d7c539ff6691a8c31a0745b9faec861b6533c7797405a7"
+          },
+          {
+            "path": "onnxruntime/transformers/models/whisper/whisper_chain.py",
+            "size": 14584,
+            "sha256": "5315d65dee76191b4bb60cba94be94f2210ad66c9beb2d374ab3024112fcf930"
+          },
+          {
+            "path": "onnxruntime-1.18.1.dist-info/RECORD",
+            "size": 31700,
+            "sha256": "9f1bb11c60aeb54a098d598b6183e8b678bdc9b621c089d03e8d819df58fed02"
+          },
+          {
+            "path": "onnxruntime-1.18.1.dist-info/WHEEL",
+            "size": 115,
+            "sha256": "142dd42b7f03da945938c46bbe085dadf6e9da2934eab69ac3aee7c2a9c48683"
+          },
+          {
+            "path": "onnxruntime-1.18.1.dist-info/entry_points.txt",
+            "size": 77,
+            "sha256": "eea2d2e056c65f03d98df7695401a99e693d23a9ba1f90b1127c1c0b1d489a3b"
+          },
+          {
+            "path": "onnxruntime-1.18.1.dist-info/top_level.txt",
+            "size": 12,
+            "sha256": "ce4fdf2447a4ad39bd0cbc57d8bc067a0a2456a3fa6e5a8f845a0c22e87436ff"
+          },
+          {
+            "path": "onnxruntime-1.18.1.dist-info/METADATA",
+            "size": 4348,
+            "sha256": "39ae4cdc3156259da18fe04499e9f378e0671b8502a28411575b7c59940264da"
+          }
+        ]
+      },
+      {
+        "platformId": "windows-x64",
+        "fileName": "onnxruntime-1.18.1-cp311-cp311-win_amd64.whl",
+        "url": "https://files.pythonhosted.org/packages/99/b2/488704f6298ac249015f65b64c24bf5611fcf2594ab0e75fa6bcce5e873f/onnxruntime-1.18.1-cp311-cp311-win_amd64.whl",
+        "size": 5581717,
+        "sha256": "5c1380a9f1b7788da742c759b6a02ba771fe1ce620519b2b07309decbd1a2fe1",
+        "files": [
+          {
+            "path": "onnxruntime/LICENSE",
+            "size": 1094,
+            "sha256": "c250d6278f0b47a6439fb7592b08b58a55eb9f535aa49a1db63211c3f982b674"
+          },
+          {
+            "path": "onnxruntime/Privacy.md",
+            "size": 2490,
+            "sha256": "bfb7712b075f3f07e3ebee5dc2a296d1de32dbf71ad28663f73d1538cb6c3b08"
+          },
+          {
+            "path": "onnxruntime/ThirdPartyNotices.txt",
+            "size": 345046,
+            "sha256": "7e16e579b65470b1e0a76457413981a199d71617ee29866f7d41c23a6a00feeb"
+          },
+          {
+            "path": "onnxruntime/__init__.py",
+            "size": 4367,
+            "sha256": "02373b9bb8c7a173277c6c89cd49b505bac269e54deb7c7f0eaac7e6b84da74a"
+          },
+          {
+            "path": "onnxruntime/backend/__init__.py",
+            "size": 334,
+            "sha256": "e48d5896c6b07fdc3a30d98ae1188dd7003e10442a94a2b061335907e9bf93a3"
+          },
+          {
+            "path": "onnxruntime/backend/backend.py",
+            "size": 8121,
+            "sha256": "48a170662f1c42c47c1e0083a577aa304448aeab604c75f15eb7596c8bb0a6cd"
+          },
+          {
+            "path": "onnxruntime/backend/backend_rep.py",
+            "size": 1821,
+            "sha256": "f0789df252cf99c06d5ec1147e95ec6a65f4a4de57013208ba7f94ec0ea83669"
+          },
+          {
+            "path": "onnxruntime/capi/__init__.py",
+            "size": 251,
+            "sha256": "b91a78a4cb5fa1ac81859804b2216a1420f5dd8e8b528f3615d66c417f17f0b2"
+          },
+          {
+            "path": "onnxruntime/capi/_ld_preload.py",
+            "size": 413,
+            "sha256": "962e9c6d9eb88437d49dd6ade26a6b516ce8c0b6b7450770d2ad84e7ab171701"
+          },
+          {
+            "path": "onnxruntime/capi/_pybind_state.py",
+            "size": 1533,
+            "sha256": "9db5299d49dcc01bf9a60240f32ba00d82510384d37c2d206983840f98c3f920"
+          },
+          {
+            "path": "onnxruntime/capi/onnxruntime_collect_build_info.py",
+            "size": 4068,
+            "sha256": "37b5620a04d52982cf8875e17f5e999062b6155341dcfcdf5852d4e3290fdbcc"
+          },
+          {
+            "path": "onnxruntime/capi/onnxruntime_inference_collection.py",
+            "size": 42452,
+            "sha256": "0ef2da5be54684d2161d3d08602a0250f211ea8ed0f2334189d3aecb76b61b50"
+          },
+          {
+            "path": "onnxruntime/capi/onnxruntime_providers_shared.dll",
+            "size": 21584,
+            "sha256": "8fbb745d203608c2e843dcff00e51318b9a1c48b78b2ad9044b16b14e27dcb6e"
+          },
+          {
+            "path": "onnxruntime/capi/onnxruntime_pybind11_state.pyd",
+            "size": 13618264,
+            "sha256": "5e1db42d8ee4e1c446b7e661e5d0e15b4fb3b8041d336e906fd6aa995cd001d9"
+          },
+          {
+            "path": "onnxruntime/capi/onnxruntime_validation.py",
+            "size": 6394,
+            "sha256": "48ff46e3a1fe38aa6ecbfa7af2bdebdeab3fdb7c8b845d9a5359808f9372e294"
+          },
+          {
+            "path": "onnxruntime/capi/version_info.py",
+            "size": 34,
+            "sha256": "f269b55535c5f31831e8df2f14d7b44e28a4f6a760f55be2f5fdf66cf13d92dc"
+          },
+          {
+            "path": "onnxruntime/datasets/__init__.py",
+            "size": 471,
+            "sha256": "d03d6b7615caf78d0971c52add28f804132a8c3a403ce731946730251e17df07"
+          },
+          {
+            "path": "onnxruntime/datasets/logreg_iris.onnx",
+            "size": 670,
+            "sha256": "8224784c98d73412d9fd99abcd57a38568bd590980d0fbe5916464531c52e8fc"
+          },
+          {
+            "path": "onnxruntime/datasets/mul_1.onnx",
+            "size": 130,
+            "sha256": "71f431c4e9321ec6fbeb158d02ed240459a7dcc98673fa79a4f439ce42efaf10"
+          },
+          {
+            "path": "onnxruntime/datasets/sigmoid.onnx",
+            "size": 103,
+            "sha256": "5340aba67a7e3475162ad794378af55f1718f55f9a5d74b4af60ecc7f7a624b6"
+          },
+          {
+            "path": "onnxruntime/quantization/__init__.py",
+            "size": 686,
+            "sha256": "79e2204b98dfd7c52319e96f0f805fe7b67af90c6f83a279e15f8f12d95cc30d"
+          },
+          {
+            "path": "onnxruntime/quantization/base_quantizer.py",
+            "size": 24351,
+            "sha256": "2123c62ba507c50681964810be050c45556a5619441f3decc618c7d537193ea8"
+          },
+          {
+            "path": "onnxruntime/quantization/calibrate.py",
+            "size": 50272,
+            "sha256": "da7f0d171080159ca4e6d8e1c83fcbb4222e65a6997f5f06b8872b2d8478764a"
+          },
+          {
+            "path": "onnxruntime/quantization/matmul_4bits_quantizer.py",
+            "size": 28348,
+            "sha256": "053e0ca7afe725ea149a8f00676fcf387cba21766040f3c35fc451d7c0c874e2"
+          },
+          {
+            "path": "onnxruntime/quantization/matmul_bnb4_quantizer.py",
+            "size": 9300,
+            "sha256": "0d510ae6c79926075a379f59c1aa7f3322590d01b11ffc3c86189bfe1cf59874"
+          },
+          {
+            "path": "onnxruntime/quantization/onnx_model.py",
+            "size": 23689,
+            "sha256": "e60a9b9e2dcfb1895364ab101bc9fb50337c0533b2dfc29f76c3a8ac73f510af"
+          },
+          {
+            "path": "onnxruntime/quantization/onnx_quantizer.py",
+            "size": 43942,
+            "sha256": "b7ba05b408d15c4f5fb6b76e55e955a935570bfa1d8543c9f106941f099c5a34"
+          },
+          {
+            "path": "onnxruntime/quantization/preprocess.py",
+            "size": 5045,
+            "sha256": "554e225fb83c80e8151f4cde84e70e5ec556919a71ea41bf2c597018cdc1b3a7"
+          },
+          {
+            "path": "onnxruntime/quantization/qdq_loss_debug.py",
+            "size": 15887,
+            "sha256": "6d042fab3b36e3341644cdea988f7b8f72ca38a744c410d9d5fcdbfb132d49da"
+          },
+          {
+            "path": "onnxruntime/quantization/qdq_quantizer.py",
+            "size": 54690,
+            "sha256": "b9a82ede41e9cd4865db8117a1846b84744e299d01a128572672732dc9a05563"
+          },
+          {
+            "path": "onnxruntime/quantization/quant_utils.py",
+            "size": 30255,
+            "sha256": "983fa89c774ef6ec263006c7ab42e464825738cdc925fe7d2f2dfeef46d98b6a"
+          },
+          {
+            "path": "onnxruntime/quantization/quantize.py",
+            "size": 39055,
+            "sha256": "ca190d370781abbb02c4855bfbe24e40c453135fdb49b676a7fac1792f4ca16f"
+          },
+          {
+            "path": "onnxruntime/quantization/registry.py",
+            "size": 3656,
+            "sha256": "3d8f3d9bd0e58fecbe5648e9e7387ef41e3d2bb504a4c4aff22c2c0c959245c2"
+          },
+          {
+            "path": "onnxruntime/quantization/shape_inference.py",
+            "size": 8711,
+            "sha256": "f5f2447225d7462cc2cae56ccacd0664e8b01abfdde94b6a2a66aacc3fe9f655"
+          },
+          {
+            "path": "onnxruntime/quantization/tensor_quant_overrides.py",
+            "size": 21101,
+            "sha256": "f2551986ddf8b66974c75024386b883a1d4f2c2b9bf5304d88e28177b006da80"
+          },
+          {
+            "path": "onnxruntime/quantization/CalTableFlatBuffers/KeyValue.py",
+            "size": 2250,
+            "sha256": "7be8c9161c3d7dbefbe5f0c22e759d6d149da09eaf183d1ceea4e79081bebcdb"
+          },
+          {
+            "path": "onnxruntime/quantization/CalTableFlatBuffers/TrtTable.py",
+            "size": 2665,
+            "sha256": "410f7f7fad16c9af14f8a40e32ed205c899f8623cdea33647e3a6809d00589ce"
+          },
+          {
+            "path": "onnxruntime/quantization/CalTableFlatBuffers/__init__.py",
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "onnxruntime/quantization/execution_providers/qnn/__init__.py",
+            "size": 120,
+            "sha256": "9ca281ed511b3b9ef81c32f6c5d24f0fc55e5e82b66b78ddf272c1c542e256f2"
+          },
+          {
+            "path": "onnxruntime/quantization/execution_providers/qnn/fusion_lpnorm.py",
+            "size": 5327,
+            "sha256": "bd4adb30da2b1c7effb8a8de2f58e590f8219e994f2033f3d2498dd13b74de67"
+          },
+          {
+            "path": "onnxruntime/quantization/execution_providers/qnn/mixed_precision_overrides_utils.py",
+            "size": 19000,
+            "sha256": "bec642dabc0b03b67d918505d65a05fd864ffc13b4825bfbd039f1f15078499c"
+          },
+          {
+            "path": "onnxruntime/quantization/execution_providers/qnn/preprocess.py",
+            "size": 14192,
+            "sha256": "a8b49d62f735f3ebb4877096682f0328d5919a376b6fd42ea7c9d893e0c78823"
+          },
+          {
+            "path": "onnxruntime/quantization/execution_providers/qnn/quant_config.py",
+            "size": 17829,
+            "sha256": "103e32513fd30670304cb585ed77cb0133cea5c01733450632bbe7797887558d"
+          },
+          {
+            "path": "onnxruntime/quantization/fusions/__init__.py",
+            "size": 163,
+            "sha256": "50c86fb7a7cbf9e23889a751a16a6e15292d251bcd26398677946ac389ec1736"
+          },
+          {
+            "path": "onnxruntime/quantization/fusions/fusion.py",
+            "size": 12088,
+            "sha256": "03affbee5e6ec3e848c32a17ec33ce14be8efb2dea5e4f92d7a48c2efd4d722b"
+          },
+          {
+            "path": "onnxruntime/quantization/fusions/fusion_gelu.py",
+            "size": 10647,
+            "sha256": "dea38ee14f790130fa4b5e1dc82fb9faf19e69006be54f860ac8dfbc7aa82fdf"
+          },
+          {
+            "path": "onnxruntime/quantization/fusions/fusion_layernorm.py",
+            "size": 5306,
+            "sha256": "08a53ef881fec435279b9a99b532b510d62e04c9cfb000d4933ace063c96ee44"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/__init__.py",
+            "size": 85,
+            "sha256": "21f297ac55ad452c9ed669200fd969c318a8d1fc3d715affd42755d5cbde7e28"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/activation.py",
+            "size": 4463,
+            "sha256": "24c912b61c47c4825ee300e7ce1c62f675e649d206d90f7c13b6a1c57a779653"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/argmax.py",
+            "size": 589,
+            "sha256": "a5f13dfde493676a2d4e451c5b094b8bb1c92ad375d241397362f3d127950034"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/attention.py",
+            "size": 2637,
+            "sha256": "787efe67731f3fac516427610c0c8dc561b6b369d920bc481055401edaa3ec44"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/base_operator.py",
+            "size": 1118,
+            "sha256": "beb0157ca25766f17b6617ab2b0e09506a2737236ea14d935a7c01cbe110dd01"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/binary_op.py",
+            "size": 2544,
+            "sha256": "a444074404bbe44329ecb1ba8f3595ee00d0b7fbf310f2c9108d347883aea220"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/concat.py",
+            "size": 2143,
+            "sha256": "7d91709daaa8399f5bd19bc6a412bf32b27356d79e260b96450dfdea4521f104"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/conv.py",
+            "size": 10168,
+            "sha256": "2a17ad15728c7058ece96e999cea27cb2fd7ad215836be7859e16804c98844af"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/direct_q8.py",
+            "size": 3388,
+            "sha256": "d3e73ee0ed1e376935609191746d541350693f4a1d81b986d1fac7c781d5dc99"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/embed_layernorm.py",
+            "size": 4058,
+            "sha256": "d8bb19939526d042da4444968d2720632422a097a54592baa106f301c9528172"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/gather.py",
+            "size": 2194,
+            "sha256": "82fe9a55712a728e5c63c834671a26310770815879f75bd38f39e577dc5f3a7e"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/gavgpool.py",
+            "size": 2445,
+            "sha256": "c18ca311fde1fbf4028562a7b19d8dfa16811b5452bea462b59f98bdfc28f439"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/gemm.py",
+            "size": 6252,
+            "sha256": "bd2321c82ff39f3565eee3f33a7bc7afced17805a8181364650c30b1ed936cde"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/lstm.py",
+            "size": 5184,
+            "sha256": "e1d89ac4a83b3a5080df2ab5fcb0cb09cda8143aabfd6d330365dd3a4ce73e9e"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/matmul.py",
+            "size": 8305,
+            "sha256": "fcd34838cc708483b90af8fe8b309517bfc19019a886e8837f4867937b1d87d3"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/maxpool.py",
+            "size": 961,
+            "sha256": "4320e61f2068d1029fea43456e9d9af6fe9386b04ef8e2f7b56d0f15d37a6e42"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/norm.py",
+            "size": 1643,
+            "sha256": "522bc8cac87cb423e9783d393cbd922eeadfda27d1e279eb62779840b1bdfd59"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/pad.py",
+            "size": 4914,
+            "sha256": "be8426e60440e98fcc3fa0e7b69e83d1201d203b2ea83e5fa861c8ebecb6dab6"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/pooling.py",
+            "size": 2285,
+            "sha256": "2f4213ec6ebed974b1f7ec14cf9057e7d31ce3715f24483bf4dc16df2a840e12"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/qdq_base_operator.py",
+            "size": 823,
+            "sha256": "15ca3d259c6b5d0a158232af98716ecd3d26a205a8f7ec078836b9d428d38a8a"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/resize.py",
+            "size": 962,
+            "sha256": "04c7b29beec61ce4a71a9662b1af4191d424566097c0a00d0393699ca46768b2"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/softmax.py",
+            "size": 2714,
+            "sha256": "7b74e154e8764c6d41f25b86eb15a4a13fe109dbec3118ef4e54e37bc096f984"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/split.py",
+            "size": 2258,
+            "sha256": "f3647ae7efd1c39836ddfd2e7a4516a40de784ecde51674e420af62595f0ace7"
+          },
+          {
+            "path": "onnxruntime/quantization/operators/where.py",
+            "size": 3127,
+            "sha256": "c1de8f43b2e56eb253a9a98531c87f162a676ede087b03094803e8ccc4ebc0a2"
+          },
+          {
+            "path": "onnxruntime/tools/__init__.py",
+            "size": 528,
+            "sha256": "eeea7b88a724955cba51ca4820822505a2baf743b7daf68ec7269a4d6bf0cb15"
+          },
+          {
+            "path": "onnxruntime/tools/check_onnx_model_mobile_usability.py",
+            "size": 2871,
+            "sha256": "87ec53697bbfb92569b699b1ebd16261cc000b3baf23ee2c4ea2ca90a5cca34f"
+          },
+          {
+            "path": "onnxruntime/tools/convert_onnx_models_to_ort.py",
+            "size": 16810,
+            "sha256": "23ff678428a93a982c5f974da2f08e698ddb73a3727d02c4ecab8f28ccee70cf"
+          },
+          {
+            "path": "onnxruntime/tools/file_utils.py",
+            "size": 1569,
+            "sha256": "38d1d8f95971009ee696b4cd6589110f8234d11aac4873196f5ad453171e42cb"
+          },
+          {
+            "path": "onnxruntime/tools/logger.py",
+            "size": 333,
+            "sha256": "b37339f8091bebdcee6d73610a9b23228274e7681889e1d5e45b0e7c167a96b2"
+          },
+          {
+            "path": "onnxruntime/tools/make_dynamic_shape_fixed.py",
+            "size": 2608,
+            "sha256": "1a46d4139907d693ae6b9109547e2dad7b3b98920f210f13d984de290c6be9a9"
+          },
+          {
+            "path": "onnxruntime/tools/offline_tuning.py",
+            "size": 6380,
+            "sha256": "19dd76d3e2c65f4e0e259f27bc4aebffc87ee5719d0ce126b893c2595402efa1"
+          },
+          {
+            "path": "onnxruntime/tools/onnx_model_utils.py",
+            "size": 16692,
+            "sha256": "44b78b9ffd0eb0b445ab4ad0998e0ec235daf5ae701c0c4a3b103b358c5debb7"
+          },
+          {
+            "path": "onnxruntime/tools/onnx_randomizer.py",
+            "size": 3361,
+            "sha256": "f4bf7a77321fe7d710da842c991d8412c76b478847c041aba5991a8c48143c06"
+          },
+          {
+            "path": "onnxruntime/tools/onnxruntime_test.py",
+            "size": 5770,
+            "sha256": "4afaa0c2b8e22297ffbec65f1e6904fc53d72640c0d7c999a70628ca332fe60d"
+          },
+          {
+            "path": "onnxruntime/tools/optimize_onnx_model.py",
+            "size": 1969,
+            "sha256": "27aae4d409e2dd55b07b4244cb97d327657fcd51ab03572320a397eb37477797"
+          },
+          {
+            "path": "onnxruntime/tools/pytorch_export_contrib_ops.py",
+            "size": 4091,
+            "sha256": "c71970e633c3cbbdad5843cf627f108687f81fe79d2bb470a53d195ed5987c2e"
+          },
+          {
+            "path": "onnxruntime/tools/pytorch_export_helpers.py",
+            "size": 5971,
+            "sha256": "3117a01e7df3dd58556d94383be91319e74813ea6e7f2c61ab503519521d0a36"
+          },
+          {
+            "path": "onnxruntime/tools/reduced_build_config_parser.py",
+            "size": 10137,
+            "sha256": "3bd5eda4244aa0588f717bb07f2187d7372fa5553471b3aaf49c45874266f85b"
+          },
+          {
+            "path": "onnxruntime/tools/symbolic_shape_infer.py",
+            "size": 141288,
+            "sha256": "4583e53f7f5bb275a2a6d3e2d12823e9d105b988deaf159cbbb52de2027ff6ac"
+          },
+          {
+            "path": "onnxruntime/tools/update_onnx_opset.py",
+            "size": 1182,
+            "sha256": "7e995bd72a55fa9161bbc5ec8b9bbf6c37c8ec4b02e336a62644f389c7204367"
+          },
+          {
+            "path": "onnxruntime/tools/mobile_helpers/__init__.py",
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "onnxruntime/tools/mobile_helpers/check_model_can_use_ort_mobile_pkg.py",
+            "size": 12642,
+            "sha256": "aea7729f707b6a6a0e3e0a621a43e114768f088648e05e7c6c8485abec7306c8"
+          },
+          {
+            "path": "onnxruntime/tools/mobile_helpers/coreml_supported_ops.md",
+            "size": 1796,
+            "sha256": "386405b64a179f4a80d7b474a36d816faf6fdea3d5a6a0dd24dac4f479ea39b2"
+          },
+          {
+            "path": "onnxruntime/tools/mobile_helpers/mobile_package.required_operators.config",
+            "size": 3069,
+            "sha256": "9c38b9b01451005c617a553b1fa4895041eec6251f15113c3088f0eec549097b"
+          },
+          {
+            "path": "onnxruntime/tools/mobile_helpers/nnapi_supported_ops.md",
+            "size": 2385,
+            "sha256": "b89ce7132cbb640765ae42907a858516ce79acf13e90e78f2098afef8d6bf7c4"
+          },
+          {
+            "path": "onnxruntime/tools/mobile_helpers/usability_checker.py",
+            "size": 25977,
+            "sha256": "eefc68eb4e18483e396d4ae1251595d763ff13203171bcfda0ce2e43bc20e1bd"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/__init__.py",
+            "size": 1378,
+            "sha256": "810aa1f6d5b31b1794965c88105d859887de7bdba58e2de694940d5bb42ba49d"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/operator_type_usage_processors.py",
+            "size": 27211,
+            "sha256": "079b1180c79b670ddbb18d8490f432279ec3090039515c31e27711f7c6bf60f5"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_model_processor.py",
+            "size": 4472,
+            "sha256": "661d3b46670661fd3ea9b5d18a29b60d65061dbb2b11e1bafeb39cc7754b7b1c"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/types.py",
+            "size": 4466,
+            "sha256": "b37da642415e59176edc4cc2d6a77e971848bcb43518ea21c8781bb2519c31eb"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/utils.py",
+            "size": 2604,
+            "sha256": "231e661576429cc1077fc4e0eccc20d8615dcb477597ece8713d9fb04f3ff2c5"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/__init__.py",
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/ArgType.py",
+            "size": 147,
+            "sha256": "12b457ae6c336b5c60556e0e004370fc1f3255ced67d66c061886200edc27368"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/ArgTypeAndIndex.py",
+            "size": 2093,
+            "sha256": "f12c749a652a8cde2e37b31e4d8eac70881e64eea0aee01187c32f94441d51d4"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/Attribute.py",
+            "size": 11187,
+            "sha256": "4b9480e72f450761d670f20fc7df63cff79b4d5f393bc71311326019efc528ba"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/AttributeType.py",
+            "size": 346,
+            "sha256": "a6217cbbf53bccd139792af07108512e0bebd9ac4adb5fb8e7931cc488ded874"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/Checkpoint.py",
+            "size": 4342,
+            "sha256": "d1c675e25b90cbfc3c1a56c317fc6818f5ad79ed94b9e40ce23b79f585f907da"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/DeprecatedKernelCreateInfos.py",
+            "size": 4648,
+            "sha256": "2ba4a5f653f13c4f21b86134b6e9c6f4c5c31586f326ce477389f32a3f1fb7cf"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/DeprecatedNodeIndexAndKernelDefHash.py",
+            "size": 2526,
+            "sha256": "2ebddcb357bcd0cd732db6758412b00ec4a5e9df33c6391b21f020ba24e4264a"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/DeprecatedSessionState.py",
+            "size": 3678,
+            "sha256": "37908def6c0939b0a660671b039cfda37bb592163127d6d54886852090834771"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/DeprecatedSubGraphSessionState.py",
+            "size": 2682,
+            "sha256": "0118c528f257fe9076293ad25021f3fe237f526ac1df14432ad51b21ea535fe4"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/Dimension.py",
+            "size": 2262,
+            "sha256": "54741c095e62a74048866d4416db005c0fae329f2daa5bb505f8893f62d9b907"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/DimensionValue.py",
+            "size": 2574,
+            "sha256": "d785b581e423e7f57fe548aa82b1b6a05183802900212e5def5c5e999c263bf6"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/DimensionValueType.py",
+            "size": 174,
+            "sha256": "da49ae3de3d97bfad648c908edc78885ec072f7c2fbec0c48731fe2c1bac9b43"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/EdgeEnd.py",
+            "size": 1137,
+            "sha256": "68d758d5203c7c3caf1f556caa8e7192556e846b70dac526cb2f3a1e6b5611b9"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/FloatProperty.py",
+            "size": 2075,
+            "sha256": "aaaa51a5fcbd417b3b5878475004548efe6aff3b3cc224f6fa23a3283f6fe0d4"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/Graph.py",
+            "size": 11039,
+            "sha256": "63f0278ecb20ac9ee8e28535c3e286fab3a5f0413c62e127bc35aeeeb18de7b1"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/InferenceSession.py",
+            "size": 3125,
+            "sha256": "d0581b3b25df5a270ab211b5df51b31ea3d3149be8568ac1c5354fd7133a64d5"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/IntProperty.py",
+            "size": 2037,
+            "sha256": "1235a2a3ec85c1f904fcdefae1b613683473d041d26759f425e3e42d23468ad9"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/KernelTypeStrArgsEntry.py",
+            "size": 3193,
+            "sha256": "94acba54c123be48afe4118e8ee816119b65a1b34cc2f95f7124526338c28809"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/KernelTypeStrResolver.py",
+            "size": 2867,
+            "sha256": "72e7c4b39b9310d105e9bbd941e9b30f3b5b12b36dbc3bb33290e80a7481a629"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/MapType.py",
+            "size": 2194,
+            "sha256": "c250bbea72fc742d2f759565128502f6ac206d50f09d2b7944244ee6bfd67e68"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/Model.py",
+            "size": 7663,
+            "sha256": "08f6dedaad8e70a53c2db4a11c6b67206fe3ad6f377f79ef311e53ae0d4dc7dd"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/ModuleState.py",
+            "size": 4994,
+            "sha256": "ac631a80106ac8235b7b023ec54ca0c4dd3b9bb7cb0d0987d845884a615deecb"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/Node.py",
+            "size": 10718,
+            "sha256": "2233386231aafecc074e22f0d35c6c49698061a66691565447771e8b76f263af"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/NodeEdge.py",
+            "size": 4183,
+            "sha256": "2e207dbf2413b0591f4514ee883730ad17d5696ad1cc000b3f9468a74aed18a8"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/NodeType.py",
+            "size": 151,
+            "sha256": "6c12dbbc35b388b2d1c618c202a952e3893f85d2166d6937bec47108338bcfb9"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/NodesToOptimizeIndices.py",
+            "size": 6144,
+            "sha256": "2a85a60028119caf2a18dc9788aa3a372c14bf3a6f618c464340326b28f26854"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/OpIdKernelTypeStrArgsEntry.py",
+            "size": 3387,
+            "sha256": "e965763e3def92a276359d7d556acf0312ada0609e889e8d4d53afb3cf41210e"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/OperatorSetId.py",
+            "size": 2099,
+            "sha256": "50e894f820af7b163738e5a4da1899c81234388b5c03a8e2653b04443671bb65"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/OptimizerGroup.py",
+            "size": 4135,
+            "sha256": "5eb8b93854d0f3cd5fcda55d4198d5be22f2139bc7d9a146180ad01391f565b5"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/ParameterOptimizerState.py",
+            "size": 3218,
+            "sha256": "00811a091704967e700bb5f70bcbe9ed39a6a71b9a1fbb7ddd40a98716f14490"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/PropertyBag.py",
+            "size": 5099,
+            "sha256": "417b34eb840dba0f291bdce35fd69610f98eeb708858970bfa430b80c3e4eef2"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/RuntimeOptimizationRecord.py",
+            "size": 4067,
+            "sha256": "2eb979942cdb50bdf6dd8d679e28feeef9fde5ddea34792254fc246e0e9249db"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/RuntimeOptimizationRecordContainerEntry.py",
+            "size": 3832,
+            "sha256": "3cceff47491b9c5dcadf6aa82ce20f5e67ae7507e3d29bda6cc40b07e163444c"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/RuntimeOptimizations.py",
+            "size": 2800,
+            "sha256": "a98902eb9c0caaeec58a75b65fda4f4de443e1b63bc5d22c39f5e7209a050c55"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/SequenceType.py",
+            "size": 1829,
+            "sha256": "8a230ecf28f35f38cedf3a1a77fa06dbe72defce96bfcbb82d6a053997667340"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/Shape.py",
+            "size": 2352,
+            "sha256": "e18eb2537e491d25cacdbd810f339b92cb38ca2a29c12dc85e4481a457fcf052"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/SparseTensor.py",
+            "size": 3806,
+            "sha256": "dc465a8739723bfef758eccaf63647c2856ab1092adf8d3b01304e1b9e8a2c41"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/StringProperty.py",
+            "size": 2110,
+            "sha256": "65de5009c4a0bdfe688ee381455d7d806c903e1aa3264a0168c759d3a90e73b7"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/StringStringEntry.py",
+            "size": 2147,
+            "sha256": "22287bc51ab8cefbb8715578fd3002e2c6e3687f9d2ea64653af17d282da5a82"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/Tensor.py",
+            "size": 6802,
+            "sha256": "09922dc5b43e07d7099da4b91f004d593d5bb9ab7f2605fe5becce9fd9b5d5ae"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/TensorDataType.py",
+            "size": 500,
+            "sha256": "5a66e533c1a82c44bad8bd7611addd0bae79febb8ed93dd1d90d3ce4e2c215cf"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/TensorTypeAndShape.py",
+            "size": 2326,
+            "sha256": "9e852663525d90ef818e1821cae7af7fb732d06a24867874aff01c988b757e5e"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/TypeInfo.py",
+            "size": 2599,
+            "sha256": "4e81586731f4562b79555233b6875fccff9f08e73deef8011d7cfa63fb47c969"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/TypeInfoValue.py",
+            "size": 198,
+            "sha256": "6b654ace0711eafe2a89f7dae5ae4760d51a1ca0cb766b056c076c370ae64f94"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/ValueInfo.py",
+            "size": 2655,
+            "sha256": "642ea97a2a98458298c3fb22e019ad6546d144b7fd064903e336b8c64cb74076"
+          },
+          {
+            "path": "onnxruntime/tools/ort_format_model/ort_flatbuffers_py/fbs/__init__.py",
+            "size": 251,
+            "sha256": "11f908aeb79417a4eb718a41a35349f06395fe9fe8fd85e0ddf4a9b413795d4a"
+          },
+          {
+            "path": "onnxruntime/tools/qdq_helpers/__init__.py",
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "onnxruntime/tools/qdq_helpers/optimize_qdq_model.py",
+            "size": 1279,
+            "sha256": "f64a54d03ba47346441e78f03bb36a345505551b4ec7cc6014f5566695e411c4"
+          },
+          {
+            "path": "onnxruntime/transformers/__init__.py",
+            "size": 321,
+            "sha256": "d9cdb5dc2ab35eb73437a0aa7fffd37b977f487fecb5f2dd35d78daee801ed24"
+          },
+          {
+            "path": "onnxruntime/transformers/affinity_helper.py",
+            "size": 1442,
+            "sha256": "28e281bf3a01afec0e9344073062b3635bb2d6223b13a787a58c017531ccf98e"
+          },
+          {
+            "path": "onnxruntime/transformers/benchmark.py",
+            "size": 33741,
+            "sha256": "b36d40ab989a96dca1fe0f4fda2e32bf66034f3619d8e6c80799bc8782854e83"
+          },
+          {
+            "path": "onnxruntime/transformers/benchmark_helper.py",
+            "size": 23245,
+            "sha256": "ba6594b3135cd889106d39fd6d7b5a39b3af8ad63c7e05bbf0a06c6f3caa904e"
+          },
+          {
+            "path": "onnxruntime/transformers/bert_perf_test.py",
+            "size": 20995,
+            "sha256": "3f837adbed7b26bc3222e6e7652e2f7277ba009f64d053824c869c004aa37f25"
+          },
+          {
+            "path": "onnxruntime/transformers/bert_test_data.py",
+            "size": 23516,
+            "sha256": "c759b2ecb525d8e922691171c57c2f6d8222b12c8aed052c339b18884e9d70a0"
+          },
+          {
+            "path": "onnxruntime/transformers/compare_bert_results.py",
+            "size": 7908,
+            "sha256": "66d9c84cb0745b2d749e9244e2600c196bc54987506fc06e98983727c08f1307"
+          },
+          {
+            "path": "onnxruntime/transformers/constants.py",
+            "size": 1143,
+            "sha256": "51f6e25c3d422abafd4736ba80123b55b2d3f85a2380fb8a2d6b3a1b2052fe11"
+          },
+          {
+            "path": "onnxruntime/transformers/convert_generation.py",
+            "size": 127566,
+            "sha256": "03613444619e4d6eb4142113ee679d4979e0f6f4c19ad7945df12da63bcda441"
+          },
+          {
+            "path": "onnxruntime/transformers/convert_tf_models_to_pytorch.py",
+            "size": 6705,
+            "sha256": "26b306cd48bfe1c31f628218af16b59f48e73031be5988fec665176661fc689d"
+          },
+          {
+            "path": "onnxruntime/transformers/convert_to_packing_mode.py",
+            "size": 16909,
+            "sha256": "4c62cae59c18bf1efd4bc9093ac47bf3277163ae5811ef8eb9d856becf8d6c85"
+          },
+          {
+            "path": "onnxruntime/transformers/dynamo_onnx_helper.py",
+            "size": 3797,
+            "sha256": "c2b4862e265f40131085ba2b3e3de41733304b058876d23467400a8b0ca83233"
+          },
+          {
+            "path": "onnxruntime/transformers/float16.py",
+            "size": 24691,
+            "sha256": "1ae9a75e6852aa642c9356af04ba24d1f347cb543b9a73b95eb34ddf509b4491"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_attention.py",
+            "size": 52559,
+            "sha256": "5d585cb7d1e37d55a6ca350a651f606c96515068cea013afa7df83f4ffd60c81"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_attention_clip.py",
+            "size": 8722,
+            "sha256": "85944710f0b5c906b8de38822fd9dff02471c2ab3ec2d4293577bc354fea2a9b"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_attention_unet.py",
+            "size": 56932,
+            "sha256": "6f81461891830f320fb423bf5b24a250d7a214728e0c0c0749cc480c3061e8a7"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_attention_vae.py",
+            "size": 12418,
+            "sha256": "26ef8f1b62c29cd33428d9b36f0e335cac0d906c4fe143ac6b0a0943c5936d1c"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_bart_attention.py",
+            "size": 29437,
+            "sha256": "dc07024f01ee55d97a804f504d5ff9e478134828cf938d4a68ac5aa7985f53db"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_base.py",
+            "size": 5870,
+            "sha256": "07c5c539bc4121ee9fbfa94f2851f0f07fb32313a536f34d45eebb609b457667"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_bias_add.py",
+            "size": 2066,
+            "sha256": "ec944797ea7533c1b135f6bd7201ec112eddc1bbaba5a4d6a9887ddb5ffc4234"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_biasgelu.py",
+            "size": 2300,
+            "sha256": "bc66a6c6d84ebba8d7b3109155d4c568fdb9fbfb678f3f5356af75a48455fc8b"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_biassplitgelu.py",
+            "size": 4516,
+            "sha256": "e86ef76e6006339cb4d919bf2eea5b9f7e353b46394abfb645effadbc133d90a"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_conformer_attention.py",
+            "size": 5021,
+            "sha256": "f8745aad1493404c2af97783a117731fd458de4a279557e18fe8ed47db703a35"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_embedlayer.py",
+            "size": 36750,
+            "sha256": "67bcd76fb51892040efd98a4a67a23f7b28ea056081c49bbe3256f87ecdff243"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_fastgelu.py",
+            "size": 13324,
+            "sha256": "a62d94f77178c5631386ce98cfd2b577a0194359325926618de1aab3b5960152"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_gelu.py",
+            "size": 10180,
+            "sha256": "1ab4c1d0ba15cff611c935be2682f8161fdfcff200d352707843f44e3fcbc20b"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_gelu_approximation.py",
+            "size": 1029,
+            "sha256": "5ec6b6bf99878c4b99af09dfd5b9b7502089f08d62b34766bb3cd781fe730e5e"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_gemmfastgelu.py",
+            "size": 4258,
+            "sha256": "8c1435ab1eab38963ea98ff7e7f1c59448eca77683b93ec64b25d0ab25d2438b"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_gpt_attention.py",
+            "size": 22508,
+            "sha256": "db4661a65900549debab5556c1c351991b3a399bbb9531ca228a77480c83494c"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_gpt_attention_megatron.py",
+            "size": 13639,
+            "sha256": "1e1a3079307195e6f59e23ce53f71f433bd4c0ce0b8f1095b99656544cb7226c"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_gpt_attention_no_past.py",
+            "size": 10794,
+            "sha256": "a906fc59e9220c9790515f1e828093acba19922d35f2f7994d5544fb0de9dddb"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_group_norm.py",
+            "size": 7604,
+            "sha256": "01408754af455a6cd28c83c5548bf5f78425bab7bcc66142c932aa72b4249050"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_layernorm.py",
+            "size": 12217,
+            "sha256": "099927484ba011c9dc7d5c1d20949418fce1007b6cee605a9012a47d8ab79d55"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_nhwc_conv.py",
+            "size": 3973,
+            "sha256": "c473fa413e05f8aef3dc29bfe7387568fa84d14903c01d2fa2d41baacc497998"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_options.py",
+            "size": 12704,
+            "sha256": "35279055cf47cfd4bee2e1a9c6e61fb2283374b0ce76c46a5f2ba36df44f1a1c"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_qordered_attention.py",
+            "size": 17163,
+            "sha256": "56eb6e2e51d7d280e70e171bcd68554aaf955e5c8a35a397bb6856f20767db57"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_qordered_gelu.py",
+            "size": 4435,
+            "sha256": "57a0618ef039acca4b386c366cf42b89eaf3b4b23f3ff3bdf48f602e6cb49f13"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_qordered_layernorm.py",
+            "size": 4957,
+            "sha256": "76ae68753fe5aecf3359966e0030c23c338605f13c24ba399f98c8da86ed4f75"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_qordered_matmul.py",
+            "size": 8566,
+            "sha256": "8fce5c86dad8f58ac60f51113481ea081031656e752364a4fc4154e2383ca9d3"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_reshape.py",
+            "size": 6403,
+            "sha256": "01f4fcf2fdb61ba3e064fcd528cdfdfd076e5279486def1d6f1bcf0a1fb97648"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_rotary_attention.py",
+            "size": 68261,
+            "sha256": "b4cba888b57f1efefaf6f5bb8653dd32969d95e0a2c7a19e2c1a19196492c588"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_shape.py",
+            "size": 3813,
+            "sha256": "1299afb6b74a3820fdd7873eb4ea97ce56411e83769af734e91dcc12b0a47e2c"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_simplified_layernorm.py",
+            "size": 6554,
+            "sha256": "29f53456cf1707b5390f34808033a29411a111785673ebcf6d40c3cf43185522"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_skip_group_norm.py",
+            "size": 10880,
+            "sha256": "e7b4f73bb0b9a5b6a66bfe674218ae38f6c69e3d9c022f711dea05f05c2a77f1"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_skiplayernorm.py",
+            "size": 8639,
+            "sha256": "350bb1b39ff7a75486d7677a2daf29357f9fd44a7c5dfcdd9c67c2f2f3f7ba13"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_transpose.py",
+            "size": 7035,
+            "sha256": "4f1a1645dec8b44b7509b81478a56a82a43202df3f4bcb6103a12def7fe40c2b"
+          },
+          {
+            "path": "onnxruntime/transformers/fusion_utils.py",
+            "size": 12775,
+            "sha256": "c99325df357391e9a58c0c2ff2d3c55a62785d4505f58d5adaeb092fa626d675"
+          },
+          {
+            "path": "onnxruntime/transformers/huggingface_models.py",
+            "size": 9130,
+            "sha256": "0b40772e1e7679d8a079977f259101065db1fe1aee185d2ee559ac34e91efc9e"
+          },
+          {
+            "path": "onnxruntime/transformers/import_utils.py",
+            "size": 651,
+            "sha256": "fc82ec71045c4b26891edd65ea3a9c9f2e455b2ed0afa37fee12ace5a6aff283"
+          },
+          {
+            "path": "onnxruntime/transformers/io_binding_helper.py",
+            "size": 17543,
+            "sha256": "feb01f1e8825aac30e1f8588707692d7f997b64c093d943db3e5e7644e3a8eea"
+          },
+          {
+            "path": "onnxruntime/transformers/large_model_exporter.py",
+            "size": 15310,
+            "sha256": "7484018eebbc60187a0d8015faf82802a8997b43eb6f69ec668559116d327f54"
+          },
+          {
+            "path": "onnxruntime/transformers/machine_info.py",
+            "size": 7282,
+            "sha256": "c001437e49becbf77949f550ee2688ff5e908e902f32b18f5c780d0a83c12e22"
+          },
+          {
+            "path": "onnxruntime/transformers/metrics.py",
+            "size": 5327,
+            "sha256": "234dccdf6ed7c6b3a08f8b0b97e0330f993d9f6065a86a45f9c25f6a61261e10"
+          },
+          {
+            "path": "onnxruntime/transformers/onnx_exporter.py",
+            "size": 25176,
+            "sha256": "0ef523d7ea33a55c0d698e9b085d6ed5bc994c7583b5125b7770a5036a29448f"
+          },
+          {
+            "path": "onnxruntime/transformers/onnx_model.py",
+            "size": 64986,
+            "sha256": "1d97881e27f522a1966b6b6461aef5f59a08ef130f82d589eb6258fe5acd6e8c"
+          },
+          {
+            "path": "onnxruntime/transformers/onnx_model_bart.py",
+            "size": 5579,
+            "sha256": "33fe42fe261216168982dbed284562336e58fe169e8a40b55cbf837a44c5875a"
+          },
+          {
+            "path": "onnxruntime/transformers/onnx_model_bert.py",
+            "size": 19974,
+            "sha256": "d69bb1e037e2d569cf3bbfdfb8d54fc0ce7bbd709469820b32f4d0414c7c9614"
+          },
+          {
+            "path": "onnxruntime/transformers/onnx_model_bert_keras.py",
+            "size": 18940,
+            "sha256": "5ee19ec285fa9ce721d9c692a2678204ce0d651a4d1be3e477b64e67f5ac29d2"
+          },
+          {
+            "path": "onnxruntime/transformers/onnx_model_bert_tf.py",
+            "size": 25433,
+            "sha256": "e5d7cdc74f6207ff7f217db17f76477c561a94c39a633a7016a38e598acb6271"
+          },
+          {
+            "path": "onnxruntime/transformers/onnx_model_clip.py",
+            "size": 1297,
+            "sha256": "17cb50ad3c101f9ebdd4bc7a2dd2c9858c5f78776b701420e7c43c0d31321a4b"
+          },
+          {
+            "path": "onnxruntime/transformers/onnx_model_conformer.py",
+            "size": 1444,
+            "sha256": "c840571f87913fbfb756a44dec400c313ada6ac7e9c57c1da4457df5e937a18c"
+          },
+          {
+            "path": "onnxruntime/transformers/onnx_model_gpt2.py",
+            "size": 3913,
+            "sha256": "dcb9b3807b8bbcee6dc8d1ca58689db6dcaaadca4813b68b0586d1ab38e89548"
+          },
+          {
+            "path": "onnxruntime/transformers/onnx_model_phi.py",
+            "size": 36377,
+            "sha256": "c200a4b5bc992eee81ffc03910d3d8a54a6760764c41958d50b3ce20d8f6d0cb"
+          },
+          {
+            "path": "onnxruntime/transformers/onnx_model_t5.py",
+            "size": 28931,
+            "sha256": "7778c7516744844af4ba0a3f37817f7a0a7f20c98b0fb8d8cfa75f053e3c7d0c"
+          },
+          {
+            "path": "onnxruntime/transformers/onnx_model_tnlr.py",
+            "size": 8436,
+            "sha256": "d98e65dc3cee1c78a4775b5a519621a69112d03e7d50f7223af972aae3622491"
+          },
+          {
+            "path": "onnxruntime/transformers/onnx_model_unet.py",
+            "size": 9517,
+            "sha256": "cb93899ab084b50ab69af95838710f6c8915699814b6410e094c4ae70960965e"
+          },
+          {
+            "path": "onnxruntime/transformers/onnx_model_vae.py",
+            "size": 1545,
+            "sha256": "5b501dc7d618c0b85ce424aedd89209e0d8cb429fe38231e15155498c79e636f"
+          },
+          {
+            "path": "onnxruntime/transformers/onnx_utils.py",
+            "size": 2161,
+            "sha256": "3053a605805678c34f8908486863c4881bd344ca1fcad5bfc1d507e9419bed12"
+          },
+          {
+            "path": "onnxruntime/transformers/optimizer.py",
+            "size": 25221,
+            "sha256": "965c119983979070705a0b49a703636555c0f762cad10f1197ae9929e20b7591"
+          },
+          {
+            "path": "onnxruntime/transformers/profiler.py",
+            "size": 24891,
+            "sha256": "220c7f404fab5412f5ed426589ad113fe41762d33d018b94b7d82937d1a5b0d7"
+          },
+          {
+            "path": "onnxruntime/transformers/quantize_helper.py",
+            "size": 2885,
+            "sha256": "c3254677f3eab8c4dfd28c40d222d999f1c485d004b8f93909330a33241c2eb1"
+          },
+          {
+            "path": "onnxruntime/transformers/shape_infer_helper.py",
+            "size": 4591,
+            "sha256": "63d446481ef9a461261650d2e17f0b822bdfa8cba9784dcd1b9d37ada54be391"
+          },
+          {
+            "path": "onnxruntime/transformers/shape_optimizer.py",
+            "size": 15505,
+            "sha256": "e742e86a6fb7c4460ff98e61e853f5ef7287a0f8bf16d535c2740110e91f65e5"
+          },
+          {
+            "path": "onnxruntime/transformers/torch_onnx_export_helper.py",
+            "size": 2575,
+            "sha256": "0ce4ea585f4311bc6cc6a296b6adcd0aa700edd7be2523208d2f8cc9ccc98a68"
+          },
+          {
+            "path": "onnxruntime/transformers/models/bart/__init__.py",
+            "size": 495,
+            "sha256": "17c1a697b803ee398cc8c2242af1e25cb7e3ee45b2cf5ef95f5fb9fe2685c799"
+          },
+          {
+            "path": "onnxruntime/transformers/models/bart/export.py",
+            "size": 4285,
+            "sha256": "3cd96191bbebc53c5248b5e9ceaa1ad362de92dcdff2b759a5c545071c3ea9c2"
+          },
+          {
+            "path": "onnxruntime/transformers/models/bert/__init__.py",
+            "size": 495,
+            "sha256": "17c1a697b803ee398cc8c2242af1e25cb7e3ee45b2cf5ef95f5fb9fe2685c799"
+          },
+          {
+            "path": "onnxruntime/transformers/models/bert/eval_squad.py",
+            "size": 12378,
+            "sha256": "844e7fd370fa4c124959c89c56f2424935afbc94c11b3144a86c3fe98e756743"
+          },
+          {
+            "path": "onnxruntime/transformers/models/gpt2/__init__.py",
+            "size": 495,
+            "sha256": "17c1a697b803ee398cc8c2242af1e25cb7e3ee45b2cf5ef95f5fb9fe2685c799"
+          },
+          {
+            "path": "onnxruntime/transformers/models/gpt2/benchmark_gpt2.py",
+            "size": 15930,
+            "sha256": "3073e79f61c7604268e3210234301f78c0462de397f8e5588b58f164b2e03ec2"
+          },
+          {
+            "path": "onnxruntime/transformers/models/gpt2/convert_to_onnx.py",
+            "size": 20593,
+            "sha256": "eca4769cde9427ce93b0c36186a4f67c1b276f72f37cfbc1ac850e17052ffd7e"
+          },
+          {
+            "path": "onnxruntime/transformers/models/gpt2/gpt2_helper.py",
+            "size": 41381,
+            "sha256": "3ee57725b9355cf9e4fe31fc6ecdfb9f91a1451a58aabfe41b4e2b955de2eb63"
+          },
+          {
+            "path": "onnxruntime/transformers/models/gpt2/gpt2_parity.py",
+            "size": 18238,
+            "sha256": "89131c6922f399c0b17967c16817ff19359af835e4706f260a2af640c5f25338"
+          },
+          {
+            "path": "onnxruntime/transformers/models/gpt2/gpt2_tester.py",
+            "size": 20020,
+            "sha256": "7192b49c82f8053a002c113ceac3e3dd19bd98d542e0121ee4640f9a6663eb30"
+          },
+          {
+            "path": "onnxruntime/transformers/models/gpt2/parity_check_helper.py",
+            "size": 5806,
+            "sha256": "8d4ddb4cfbf22a01eac6b18871ed76fcb6ea6970baf3c5e7067069e401f3fd93"
+          },
+          {
+            "path": "onnxruntime/transformers/models/llama/__init__.py",
+            "size": 490,
+            "sha256": "c91d85b9c370fa3b7fdc26cdb7ecee33b0e695d3ead6b24add257c811212ccdd"
+          },
+          {
+            "path": "onnxruntime/transformers/models/llama/benchmark.py",
+            "size": 27262,
+            "sha256": "8278cf110bde92616e08bcceb4da30039596b6be4c2bd603e69c24603402612c"
+          },
+          {
+            "path": "onnxruntime/transformers/models/llama/benchmark_all.py",
+            "size": 15851,
+            "sha256": "74186f32b59f0982fbebc8efec2eabde41599086685649ccfaea1d2ac02003e9"
+          },
+          {
+            "path": "onnxruntime/transformers/models/llama/benchmark_e2e.py",
+            "size": 24221,
+            "sha256": "c06381fb1126237686cb86cd9ffab0cff1251f2f4fd09bf2d835faa3ff2befe6"
+          },
+          {
+            "path": "onnxruntime/transformers/models/llama/convert_to_onnx.py",
+            "size": 43492,
+            "sha256": "770a192116520ff3f3d9774799bce5d3e01805e4a0865b1443334546e76cd281"
+          },
+          {
+            "path": "onnxruntime/transformers/models/llama/dist_settings.py",
+            "size": 1636,
+            "sha256": "e2b2e1bfd59832c01e4984e52c97ef1a7dc19675285d2192121dce4429a0a607"
+          },
+          {
+            "path": "onnxruntime/transformers/models/llama/llama_inputs.py",
+            "size": 21005,
+            "sha256": "c1e35cbe637139dcbacc6d4264c9b2e479e43ada4d14a119b40c02d59509a480"
+          },
+          {
+            "path": "onnxruntime/transformers/models/llama/llama_parity.py",
+            "size": 10236,
+            "sha256": "75602a95b0ddb34ce681c9c8a8752948d429a9bc2f512b1c0b33bdb5a7e5c5c7"
+          },
+          {
+            "path": "onnxruntime/transformers/models/llama/llama_torch.py",
+            "size": 1665,
+            "sha256": "8e1a7795a75b5e5a38e70d75a1c52e53f415207772efba0d485caefed527a5b9"
+          },
+          {
+            "path": "onnxruntime/transformers/models/llama/quant_kv_dataloader.py",
+            "size": 4959,
+            "sha256": "a625657691a6f5e066178c33826289a6b86e8ea4cf75da8e4716722e2cdc25d0"
+          },
+          {
+            "path": "onnxruntime/transformers/models/longformer/__init__.py",
+            "size": 495,
+            "sha256": "17c1a697b803ee398cc8c2242af1e25cb7e3ee45b2cf5ef95f5fb9fe2685c799"
+          },
+          {
+            "path": "onnxruntime/transformers/models/longformer/benchmark_longformer.py",
+            "size": 30250,
+            "sha256": "a1a604c941a74c18d775ac8831a291e941ae08eb1f9fd1587b23638a7d77a046"
+          },
+          {
+            "path": "onnxruntime/transformers/models/longformer/convert_to_onnx.py",
+            "size": 15219,
+            "sha256": "713992a52661cad06b338d18b35af814251cb72a2f5d2dff7b8d3f8a8cc3e019"
+          },
+          {
+            "path": "onnxruntime/transformers/models/longformer/generate_test_data.py",
+            "size": 9964,
+            "sha256": "c10c69828fef64184a465aae270501f451f7ff1c6fc830b7682099764bc00cb3"
+          },
+          {
+            "path": "onnxruntime/transformers/models/longformer/longformer_helper.py",
+            "size": 3180,
+            "sha256": "147ed4ca4739eeb2cdaf5974a6bf3939582bf4f644ff8c76f71744fadd6b882e"
+          },
+          {
+            "path": "onnxruntime/transformers/models/phi2/__init__.py",
+            "size": 490,
+            "sha256": "c91d85b9c370fa3b7fdc26cdb7ecee33b0e695d3ead6b24add257c811212ccdd"
+          },
+          {
+            "path": "onnxruntime/transformers/models/phi2/convert_to_onnx.py",
+            "size": 20376,
+            "sha256": "3997859ad2182ab4981a48a90f5fb1708611f2bc897c6516a96d9ca2a319db3a"
+          },
+          {
+            "path": "onnxruntime/transformers/models/phi2/inference_example.py",
+            "size": 17700,
+            "sha256": "c59047c7788527c8d0bef3711594dd60014bc5d38f61c95d9a4e7792d81c8dec"
+          },
+          {
+            "path": "onnxruntime/transformers/models/stable_diffusion/__init__.py",
+            "size": 495,
+            "sha256": "17c1a697b803ee398cc8c2242af1e25cb7e3ee45b2cf5ef95f5fb9fe2685c799"
+          },
+          {
+            "path": "onnxruntime/transformers/models/stable_diffusion/benchmark.py",
+            "size": 48353,
+            "sha256": "853311dc969d7b671ed55d0d60cd629af2263f77554e1224535cbfd99c3f4c90"
+          },
+          {
+            "path": "onnxruntime/transformers/models/stable_diffusion/benchmark_controlnet.py",
+            "size": 13253,
+            "sha256": "d302d470931e4b3ac33b29e34f7d300bef2772e9069a0127bf99e0bfdac5364d"
+          },
+          {
+            "path": "onnxruntime/transformers/models/stable_diffusion/demo_txt2img.py",
+            "size": 3394,
+            "sha256": "93f1faeab4014abc97e4cbc7ce178070aab9a5720c3dea24b73c4ff8429facfc"
+          },
+          {
+            "path": "onnxruntime/transformers/models/stable_diffusion/demo_txt2img_xl.py",
+            "size": 10179,
+            "sha256": "1750c68d813e903b987419fd64c3d3e4b73b8c936c0acfd99134f9260706983f"
+          },
+          {
+            "path": "onnxruntime/transformers/models/stable_diffusion/demo_utils.py",
+            "size": 29367,
+            "sha256": "ca4e41c353eedd1025b98fd413967516f9a353cbd0b7c690a742e8c365f7b48d"
+          },
+          {
+            "path": "onnxruntime/transformers/models/stable_diffusion/diffusion_models.py",
+            "size": 51710,
+            "sha256": "c1b40b68aaa1e2ae3f2d52b9730cdb148fabd26df3bb0f00301fe8f427d1a4ae"
+          },
+          {
+            "path": "onnxruntime/transformers/models/stable_diffusion/diffusion_schedulers.py",
+            "size": 49538,
+            "sha256": "962350f8ef265e45437790560028d5e7c160ea4571fe059fea1a749a6c922b3c"
+          },
+          {
+            "path": "onnxruntime/transformers/models/stable_diffusion/engine_builder.py",
+            "size": 11980,
+            "sha256": "f15933402a3f530814e8678c557726f506d94b3d3d82cbfaa364ed170486ee8b"
+          },
+          {
+            "path": "onnxruntime/transformers/models/stable_diffusion/engine_builder_ort_cuda.py",
+            "size": 16294,
+            "sha256": "8455d0218183605ce0f158b839501c5249e41e7c057bb07881f11c89fc997d9c"
+          },
+          {
+            "path": "onnxruntime/transformers/models/stable_diffusion/engine_builder_ort_trt.py",
+            "size": 11451,
+            "sha256": "d0cf892d3dd9d7360f115909d133c266e85b2050acb5b062e5687adb754b730c"
+          },
+          {
+            "path": "onnxruntime/transformers/models/stable_diffusion/engine_builder_tensorrt.py",
+            "size": 15999,
+            "sha256": "2d2a00730cb89f0150e1a8a4c098a6940425d625c0597e2721b7160f61fba8fc"
+          },
+          {
+            "path": "onnxruntime/transformers/models/stable_diffusion/engine_builder_torch.py",
+            "size": 4289,
+            "sha256": "e1278883171ded5bf75ae4a929c925112b9df3e3bab5928356916cb0d0b35138"
+          },
+          {
+            "path": "onnxruntime/transformers/models/stable_diffusion/optimize_pipeline.py",
+            "size": 12881,
+            "sha256": "2e8718d5ec911dd4c66934a3cc148b200dbe0277d2b337e4ecba7892bdb8bc11"
+          },
+          {
+            "path": "onnxruntime/transformers/models/stable_diffusion/ort_optimizer.py",
+            "size": 5836,
+            "sha256": "5e2df9216c4bb734dc5c185f7c678ec7696d57fc42b23033cfb041c22efc9831"
+          },
+          {
+            "path": "onnxruntime/transformers/models/stable_diffusion/pipeline_stable_diffusion.py",
+            "size": 33995,
+            "sha256": "4deae44476b182cdc7852753e188ac60efdb8a30410d9dd199b519a239a8b2bc"
+          },
+          {
+            "path": "onnxruntime/transformers/models/stable_diffusion/trt_utilities.py",
+            "size": 432,
+            "sha256": "5d909fa86fe467bd9ef8bf69ecf946a9ce0d2ef159175878d00e86bb28facfc9"
+          },
+          {
+            "path": "onnxruntime/transformers/models/t5/__init__.py",
+            "size": 495,
+            "sha256": "17c1a697b803ee398cc8c2242af1e25cb7e3ee45b2cf5ef95f5fb9fe2685c799"
+          },
+          {
+            "path": "onnxruntime/transformers/models/t5/convert_to_onnx.py",
+            "size": 9010,
+            "sha256": "ea7f26a2375a4fee0fb5527241e5186e823325c2258e368bdf17559a28140da3"
+          },
+          {
+            "path": "onnxruntime/transformers/models/t5/past_helper.py",
+            "size": 6987,
+            "sha256": "a2e9c59334cf4ccd0df608d9ef48e187e82bb24724310c02bb62ac0eea658e93"
+          },
+          {
+            "path": "onnxruntime/transformers/models/t5/t5_decoder.py",
+            "size": 17262,
+            "sha256": "8dba103adf5bcdf2188f94621ebe5cf4b7bcff13368824f2f5aed9a2a0e842c6"
+          },
+          {
+            "path": "onnxruntime/transformers/models/t5/t5_encoder.py",
+            "size": 6295,
+            "sha256": "8936c450d7fdcc4f30b6b45892f27b99f49f5e61afc2e0e57194e328a84545f1"
+          },
+          {
+            "path": "onnxruntime/transformers/models/t5/t5_encoder_decoder_init.py",
+            "size": 12273,
+            "sha256": "d77786670d2ca1675b8f3a657487ec05e118c98085de314349b69a79a8b6e54d"
+          },
+          {
+            "path": "onnxruntime/transformers/models/t5/t5_helper.py",
+            "size": 11032,
+            "sha256": "19f5c15d0f0f84922f4315c117751a8f241c29e024b1827072f055135b638def"
+          },
+          {
+            "path": "onnxruntime/transformers/models/whisper/__init__.py",
+            "size": 490,
+            "sha256": "c91d85b9c370fa3b7fdc26cdb7ecee33b0e695d3ead6b24add257c811212ccdd"
+          },
+          {
+            "path": "onnxruntime/transformers/models/whisper/benchmark.py",
+            "size": 23376,
+            "sha256": "4eb977de187f02e747d7712fde89234b7804b4bd8577e06b2978f7bc09df6577"
+          },
+          {
+            "path": "onnxruntime/transformers/models/whisper/benchmark_all.py",
+            "size": 19461,
+            "sha256": "239a353b4fab29cd59e91c84e66a79d6b1cbc93746162f8ca0920466207a9b7d"
+          },
+          {
+            "path": "onnxruntime/transformers/models/whisper/convert_to_onnx.py",
+            "size": 18404,
+            "sha256": "943dc661f16f886d37389fd044c36d80bb008c495da01ce252c964907c61668c"
+          },
+          {
+            "path": "onnxruntime/transformers/models/whisper/whisper_chain.py",
+            "size": 14910,
+            "sha256": "af872c9e869cd4589987efb6a073b02aa6abe22f9485ee9327d7a390613e3d24"
+          },
+          {
+            "path": "onnxruntime/transformers/models/whisper/whisper_decoder.py",
+            "size": 16021,
+            "sha256": "f2fa91f8579f9d0b85a604ce64757b2d4506e6c6d9074c3f0b2fcbcdd8c29f47"
+          },
+          {
+            "path": "onnxruntime/transformers/models/whisper/whisper_encoder.py",
+            "size": 5740,
+            "sha256": "e8bc90993f896ac4b37d846a1b832bf42839be9eb44ea4eddb6ab7fff132ef4d"
+          },
+          {
+            "path": "onnxruntime/transformers/models/whisper/whisper_encoder_decoder_init.py",
+            "size": 12723,
+            "sha256": "4c0dbb94e03f15dfa3df2ba501fdfbef716ff549f26581d6bdea9b2620180838"
+          },
+          {
+            "path": "onnxruntime/transformers/models/whisper/whisper_helper.py",
+            "size": 23487,
+            "sha256": "55ab46986881d0d26bd66d72e48a922e459a990863fb282698bfbd23ed258313"
+          },
+          {
+            "path": "onnxruntime/transformers/models/whisper/whisper_openai_helper.py",
+            "size": 3272,
+            "sha256": "b85d4ca5fc03f0b585980ebeb562ead74a1c07ec95171ffb340fdd2f746ccb48"
+          },
+          {
+            "path": "onnxruntime-1.18.1.dist-info/METADATA",
+            "size": 4530,
+            "sha256": "e436b393c132b8c87c0a7eefe8891da591687b64a11fc61d6c0a0fb48b342cad"
+          },
+          {
+            "path": "onnxruntime-1.18.1.dist-info/WHEEL",
+            "size": 102,
+            "sha256": "9d2c9bbf35a599d2671e2510498f9ded5d72730115513a97893bebd9eb21838e"
+          },
+          {
+            "path": "onnxruntime-1.18.1.dist-info/entry_points.txt",
+            "size": 77,
+            "sha256": "eea2d2e056c65f03d98df7695401a99e693d23a9ba1f90b1127c1c0b1d489a3b"
+          },
+          {
+            "path": "onnxruntime-1.18.1.dist-info/top_level.txt",
+            "size": 12,
+            "sha256": "ce4fdf2447a4ad39bd0cbc57d8bc067a0a2456a3fa6e5a8f845a0c22e87436ff"
+          },
+          {
+            "path": "onnxruntime-1.18.1.dist-info/RECORD",
+            "size": 31613,
+            "sha256": "30bf999bc6df8c7d018749af4b536e1e11f3e25d00b7fe41c962fe6783c4d0ea"
+          }
+        ]
+      }
+    ]
   }
 }

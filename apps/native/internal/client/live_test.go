@@ -107,7 +107,7 @@ func TestEnsureLiveOptionsLoadsOnceForSettingsAndLivePages(t *testing.T) {
 }
 
 func TestEnsureLiveModelStatusDoesNotEnumerateAudioDevices(t *testing.T) {
-	fixture := &liveClientFixture{modelStatus: application.LiveModelStatus{ModelReady: true, TranslationReady: true}}
+	fixture := &liveClientFixture{modelStatus: application.LiveModelStatus{ModelReady: true, TranslationReady: true, OverlapReady: true}}
 	callbacks := make(chan func(), 4)
 	c := NewLive(fixture, nil, func(callback func()) { callbacks <- callback }, func() {})
 	defer c.Close()
@@ -122,7 +122,7 @@ func TestEnsureLiveModelStatusDoesNotEnumerateAudioDevices(t *testing.T) {
 	if fixture.modelStatusReads != 1 || fixture.optionsReads != 0 {
 		t.Fatalf("model status reads = %d, device option reads = %d", fixture.modelStatusReads, fixture.optionsReads)
 	}
-	if !c.Options.ModelReady || !c.Options.TranslationReady || c.ModelStatusBusy {
+	if !c.Options.ModelReady || !c.Options.TranslationReady || !c.Options.OverlapReady || c.ModelStatusBusy {
 		t.Fatal("live model availability did not reach controller state")
 	}
 }

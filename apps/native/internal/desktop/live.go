@@ -53,6 +53,9 @@ func liveError(locale string, err error, code string) string {
 	if errors.Is(err, domain.ErrLiveModel) || code == "live_model_not_ready" {
 		return localized(locale, "请先下载本地识别和翻译模型。", "Download the local recognition and translation models first.")
 	}
+	if errors.Is(err, domain.ErrLiveOverlapModel) || code == "live_overlap_model_not_ready" {
+		return localized(locale, "请在收听设置中下载重叠增强模型，或关闭“增强两人同时讲话”后重试。", "Download overlap models in Listening settings, or turn off Enhance two overlapping voices and retry.")
+	}
 	if errors.Is(err, domain.ErrRuntime) {
 		return localized(locale, "请先在系统设置中安装并验证本地运行环境。", "Install and verify the local runtime in Settings first.")
 	}
@@ -119,6 +122,9 @@ func (v *LiveView) liveContent(c *ui.Context, width, height float32) {
 	}
 	if state.Error != nil {
 		ui.Text(c, liveError(v.Locale, state.Error, "")).FillWidth().Padding(12).Radius(8).Background(c.Theme().Danger.Alpha(.08)).TextColor(c.Theme().Danger).Role(ui.RoleStatus)
+	}
+	if state.Snapshot.EnhancementPaused && domain.LiveActive(state.Snapshot.Session.State) {
+		ui.Text(c, v.text("设备处理较慢，已暂时暂停重叠增强；原音频继续转写，稍后自动重试。", "Processing is slow. Overlap enhancement is temporarily paused; original audio is still transcribed. Enhancement will retry automatically.")).FillWidth().FontSize(13).TextColor(c.Theme().Warning).Role(ui.RoleStatus)
 	}
 	if code := state.Snapshot.Session.ErrorCode; code != "" {
 		ui.Text(c, liveError(v.Locale, nil, code)).FillWidth().FontSize(13).TextColor(c.Theme().Warning).Role(ui.RoleStatus)
@@ -219,6 +225,10 @@ func (v *LiveView) listening(c *ui.Context, width, height float32) {
 					if needsModels {
 						label = v.text("下载本地模型", "Download local models")
 					}
+					needsOverlap := s.Request.EnhanceOverlap && !s.Options.OverlapReady
+					if !needsModels && needsOverlap {
+						label = v.text("下载重叠增强模型", "Download overlap models")
+					}
 					if s.Preparing {
 						label = v.text("正在下载…", "Downloading…")
 					}
@@ -226,6 +236,8 @@ func (v *LiveView) listening(c *ui.Context, width, height float32) {
 						if needsModels && v.OpenSettings != nil {
 							v.settingsOpen = false
 							v.OpenSettings()
+						} else if needsOverlap {
+							s.PrepareOverlap()
 						} else if s.Request.DeviceID == "" {
 							v.settingsOpen = true
 						} else {
@@ -323,6 +335,13 @@ func (v *LiveView) settings(c *ui.Context, anchor ui.Element, width float32, dis
 			}
 			separator(c)
 			ui.Checkbox(c, &s.Request.Translate, v.text("自动中英互译", "Automatically translate Chinese ↔ English")).Disabled(disabled)
+			ui.Checkbox(c, &s.Request.EnhanceOverlap, v.text("增强两人同时讲话", "Enhance two overlapping voices")).Disabled(disabled)
+			if s.Request.EnhanceOverlap {
+				ui.Text(c, v.text("本地处理；字幕延后数秒。首次需额外下载约 50 MiB。", "Local processing adds several seconds of caption delay. First use downloads about 50 MiB.")).FillWidth().FontSize(12).TextColor(c.Theme().TextMuted)
+				if !s.Options.OverlapReady && textButton(c, v.text("下载重叠增强模型", "Download overlap models")).Disabled(disabled).Clicked() {
+					s.PrepareOverlap()
+				}
+			}
 			if !s.Options.ModelReady || !s.Options.TranslationReady {
 				ui.Text(c, v.text("首次使用需下载约 990 MiB 本地模型。", "First use downloads about 990 MiB of local models.")).FontSize(12).TextColor(c.Theme().TextMuted)
 			}

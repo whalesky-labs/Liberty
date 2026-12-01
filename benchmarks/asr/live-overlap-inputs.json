@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 1,
+  "purpose": "isolated-evaluation-only; not an application runtime/install manifest",
+  "files": {
+    "tdanet_best.py": {
+      "url": "https://raw.githubusercontent.com/JusperLee/TDANet/565af18692e18bf695e5bb0ca54ba466c4a86a2a/look2hear/models/TDANet_best.py",
+      "size": 16794,
+      "sha256": "6e2b09f89d3776d5a111b033bdb44ac43883427e496ef803f88495523c728569"
+    },
+    "TDANet-LICENSE": {
+      "url": "https://raw.githubusercontent.com/JusperLee/TDANet/565af18692e18bf695e5bb0ca54ba466c4a86a2a/LICENSE",
+      "size": 11357,
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    "MossFormer-LICENSE": {
+      "url": "https://raw.githubusercontent.com/modelscope/ClearerVoice-Studio/6b3774dc79c46ae8bed2a4fa5f706f0ac8c75c61/LICENSE",
+      "size": 11357,
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    "moss/mossformer2.py": {
+      "url": "https://raw.githubusercontent.com/modelscope/ClearerVoice-Studio/6b3774dc79c46ae8bed2a4fa5f706f0ac8c75c61/clearvoice/clearvoice/models/mossformer2_ss/mossformer2.py",
+      "size": 28213,
+      "sha256": "66f14af8efc0758d8c79bd7d1054851558081c5f6f1150cdf133ae4b6ca9c442"
+    },
+    "moss/mossformer2_block.py": {
+      "url": "https://raw.githubusercontent.com/modelscope/ClearerVoice-Studio/6b3774dc79c46ae8bed2a4fa5f706f0ac8c75c61/clearvoice/clearvoice/models/mossformer2_ss/mossformer2_block.py",
+      "size": 34003,
+      "sha256": "2760c18c1eb68f8ba2f1160e9a46dc6adfbcb397a693dad27ae6e43e8a02faf0"
+    },
+    "moss/conv_module.py": {
+      "url": "https://raw.githubusercontent.com/modelscope/ClearerVoice-Studio/6b3774dc79c46ae8bed2a4fa5f706f0ac8c75c61/clearvoice/clearvoice/models/mossformer2_ss/conv_module.py",
+      "size": 12400,
+      "sha256": "b413aa0cb0df34742460a1f1af2e2cd1d2005900af8ac17e8de8675b8f80de86"
+    },
+    "moss/fsmn.py": {
+      "url": "https://raw.githubusercontent.com/modelscope/ClearerVoice-Studio/6b3774dc79c46ae8bed2a4fa5f706f0ac8c75c61/clearvoice/clearvoice/models/mossformer2_ss/fsmn.py",
+      "size": 10621,
+      "sha256": "62c376b2708ac1c59853c13cbe9acb7ea011082c39f1a42e1af0f8213a00bb76"
+    },
+    "moss/layer_norm.py": {
+      "url": "https://raw.githubusercontent.com/modelscope/ClearerVoice-Studio/6b3774dc79c46ae8bed2a4fa5f706f0ac8c75c61/clearvoice/clearvoice/models/mossformer2_ss/layer_norm.py",
+      "size": 4075,
+      "sha256": "d28fea41b3c5a2dd8bb7a1a8c1c97492fcc7eb88cc7b46283fc21e4dbf19f062"
+    },
+    "TDANetBest-2ms-LRS2-pytorch_model.bin": {
+      "url": "https://huggingface.co/JusperLee/TDANetBest-2ms-LRS2/resolve/4fc54289a441d51bbd7ec9d64ae008a0cf7e1946/pytorch_model.bin",
+      "size": 29890236,
+      "sha256": "04341d6f2a44de665876a94844ac08cfc2cc9c207181e548c9027dc467d6bf32"
+    },
+    "TDANetBest-4ms-LRS2-pytorch_model.bin": {
+      "url": "https://huggingface.co/JusperLee/TDANetBest-4ms-LRS2/resolve/d10e423ef25bc6f09f907455feb3f1030e9e3add/pytorch_model.bin",
+      "size": 29945872,
+      "sha256": "0048bdb31c71e8ec9c694e828ef268e7483051358bb1d309c8959bafb9a4b958"
+    },
+    "MossFormer2_SS_16K-last_best_checkpoint.pt": {
+      "url": "https://huggingface.co/alibabasglab/MossFormer2_SS_16K/resolve/407cb030cd66340918ebb6c8cc63b18f8592cdbe/last_best_checkpoint.pt",
+      "size": 670353271,
+      "sha256": "00a3a48bda492db1e829b85dd443f8f43a43039a3e90f1a24962ea9caf14a11a"
+    },
+    "einops-0.6.1-py3-none-any.whl": {
+      "url": "https://files.pythonhosted.org/packages/68/24/b05452c986e8eff11f47e123a40798ae693f2fa1ed2f9546094997d2f6be/einops-0.6.1-py3-none-any.whl",
+      "sha256": "99149e46cc808956b174932fe563d920db4d6e5dadb8c6ecdaa7483b7ef7cfc3",
+      "size": 42232
+    },
+    "rotary_embedding_torch-0.3.5-py3-none-any.whl": {
+      "url": "https://files.pythonhosted.org/packages/75/24/4ee455d4a1ea6cb66e937187383c1d28abdf63e4895118a3cbe5c5347517/rotary_embedding_torch-0.3.5-py3-none-any.whl",
+      "sha256": "93f92f4ea1881439ce1f13ccf7b27d090833eb4984982ae93a7f1181575f9b29",
+      "size": 5072
+    },
+    "torchinfo-1.8.0-py3-none-any.whl": {
+      "url": "https://files.pythonhosted.org/packages/72/25/973bd6128381951b23cdcd8a9870c6dcfc5606cb864df8eabd82e529f9c1/torchinfo-1.8.0-py3-none-any.whl",
+      "sha256": "2e911c2918603f945c26ff21a3a838d12709223dc4ccf243407bce8b6e897b46",
+      "size": 23377
+    }
+  },
+  "candidates": {
+    "tdanet-2ms": {
+      "family": "tdanet",
+      "checkpoint": "TDANetBest-2ms-LRS2-pytorch_model.bin",
+      "sources": [
+        "tdanet_best.py",
+        "TDANet-LICENSE"
+      ],
+      "dependencies": []
+    },
+    "tdanet-4ms": {
+      "family": "tdanet",
+      "checkpoint": "TDANetBest-4ms-LRS2-pytorch_model.bin",
+      "sources": [
+        "tdanet_best.py",
+        "TDANet-LICENSE"
+      ],
+      "dependencies": []
+    },
+    "mossformer2": {
+      "family": "moss",
+      "checkpoint": "MossFormer2_SS_16K-last_best_checkpoint.pt",
+      "sources": [
+        "moss/mossformer2.py",
+        "moss/mossformer2_block.py",
+        "moss/conv_module.py",
+        "moss/fsmn.py",
+        "moss/layer_norm.py",
+        "MossFormer-LICENSE"
+      ],
+      "dependencies": [
+        "einops-0.6.1-py3-none-any.whl",
+        "rotary_embedding_torch-0.3.5-py3-none-any.whl",
+        "torchinfo-1.8.0-py3-none-any.whl"
+      ]
+    }
+  },
+  "overlapDetector": {
+    "purpose": "experimental gating only; not a bundled runtime capability",
+    "archive": {
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-segmentation-models/sherpa-onnx-pyannote-segmentation-3-0.tar.bz2",
+      "sha256": "24615ee884c897d9d2ba09bb4d30da6bb1b15e685065962db5b02e76e4996488",
+      "size": 6958444,
+      "modelMember": "sherpa-onnx-pyannote-segmentation-3-0/model.onnx",
+      "licenseMember": "sherpa-onnx-pyannote-segmentation-3-0/LICENSE"
+    },
+    "model": {
+      "size": 5992913,
+      "sha256": "220ad67ca923bef2fa91f2390c786097bf305bceb5e261d4af67b38e938e1079"
+    },
+    "license": {
+      "size": 1061,
+      "sha256": "14d7016ad68e7394d6e6b78d96cc2ae431c905287b89674cfdf021e79e62b8ba"
+    },
+    "runtime": {
+      "url": "https://files.pythonhosted.org/packages/d7/ae/e257a5ffa4ef84e51255a38b62b4fdb538d92455e1f0f0ad056074f89c94/onnxruntime-1.18.1-cp311-cp311-macosx_11_0_universal2.whl",
+      "sha256": "f26582882f2dc581b809cfa41a125ba71ad9e715738ec6402418df356969774a",
+      "file": "onnxruntime-1.18.1-cp311-cp311-macosx_11_0_universal2.whl",
+      "size": 15892594,
+      "version": "1.18.1",
+      "platform": "darwin",
+      "architecture": "arm64"
+    },
+    "minimumOverlapMS": 150,
+    "frameShiftSamples": 270,
+    "windowSamples": 160000,
+    "sampleRate": 16000
+  }
+}

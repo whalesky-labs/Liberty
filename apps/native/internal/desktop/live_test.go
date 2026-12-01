@@ -35,6 +35,15 @@ func TestLiveSystemPermissionOffersAppSpecificRecovery(t *testing.T) {
 	}
 }
 
+func TestOverlapModelErrorOffersSpecificRecovery(t *testing.T) {
+	for _, locale := range []string{"zh-CN", "en-US"} {
+		got := liveError(locale, domain.ErrLiveOverlapModel, "")
+		if got != liveError(locale, nil, "live_overlap_model_not_ready") || got == liveError(locale, domain.ErrLiveModel, "") {
+			t.Fatal("overlap recovery confused with base models")
+		}
+	}
+}
+
 func TestLiveCaptionsBilingualStatesAndAccessibleControls(t *testing.T) {
 	for _, locale := range []string{"zh-CN", "en-US"} {
 		for _, dark := range []bool{false, true} {
@@ -420,6 +429,18 @@ func TestLiveListeningStatesFitCompactWindow(t *testing.T) {
 					}
 				}
 			})
+		}
+	}
+}
+
+func TestEnhancementFallbackStatusIsVisibleInBothLanguages(t *testing.T) {
+	for _, locale := range []string{"zh-CN", "en-US"} {
+		c := &client.LiveController{Snapshot: domain.LiveSnapshot{Session: domain.LiveSession{ID: "synthetic", State: "listening"}, EnhancementPaused: true}}
+		view := &LiveView{Client: c, Locale: locale}
+		tester := ui.NewTester(view.View, 1180, 900)
+		text := view.text("设备处理较慢，已暂时暂停重叠增强；原音频继续转写，稍后自动重试。", "Processing is slow. Overlap enhancement is temporarily paused; original audio is still transcribed. Enhancement will retry automatically.")
+		if _, ok := tester.AccessByRole(ui.RoleStatus, text); !ok {
+			t.Fatal("enhancement fallback not visible", locale)
 		}
 	}
 }

@@ -1,3 +1,4 @@
+import { overlapComponents } from "./lib/live-overlap-inputs.mjs";
 import { readFileSync } from "node:fs";
 import { parseRuntimeModelPins, runtimeModelPinsPath } from "./lib/runtime-model-pins.mjs";
 import { translationComponents } from "./lib/live-translation-inputs.mjs";
@@ -29,7 +30,7 @@ for (const lockFile of lockFiles) {
   const yaml = locked.get("pyyaml")?.split(".").map(Number);
   if (!yaml || yaml[0] < 5 || yaml[0] >= 7 || (yaml[0] === 5 && yaml[1] < 3)) errors.push(`${lockFile} is incompatible with the local translation PyYAML constraint`);
 }
-try { translationComponents(runtimeManifest); } catch (error) { errors.push(error.message); }
+try { translationComponents(runtimeManifest); overlapComponents(runtimeManifest); } catch (error) { errors.push(error.message); }
 
 if (!installerSource.includes('"requirements-lock-" + i.Platform.ID + ".txt"')) {
   errors.push("Native runtime installer must select the lock matching the shared platform ID");

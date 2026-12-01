@@ -30,6 +30,14 @@ type StreamingASR interface {
 	Run(context.Context, <-chan domain.LiveAudio, func(domain.LiveRecognitionEvent) error) error
 }
 
+// Optional capability: unsupported backends reject an explicitly enabled
+// enhancement instead of silently accepting the request and ignoring it.
+type OverlapASR interface {
+	PrepareOverlap(context.Context, func(string)) error
+	OverlapReady(context.Context) bool
+	RunOverlap(context.Context, <-chan domain.LiveAudio, func(domain.LiveRecognitionEvent) error) error
+}
+
 type TranslationProvider interface {
 	ModelID() string
 	Translate(context.Context, domain.TranslationRequest, func(string)) (string, error)

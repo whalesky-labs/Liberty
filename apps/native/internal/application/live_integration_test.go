@@ -16,12 +16,13 @@ import (
 )
 
 type liveCaptureFixture struct {
-	frames    chan []byte
-	started   chan struct{}
-	active    atomic.Int32
-	emitted   atomic.Int32
-	failAfter int
-	failure   error
+	frames     chan []byte
+	started    chan struct{}
+	active     atomic.Int32
+	emitted    atomic.Int32
+	failAfter  int
+	failure    error
+	tailOnStop []byte
 }
 
 func (c *liveCaptureFixture) Devices(context.Context) ([]domain.AudioDevice, error) {
@@ -38,6 +39,11 @@ func (c *liveCaptureFixture) Capture(ctx context.Context, _ string, emit func([]
 	for {
 		select {
 		case <-ctx.Done():
+			if len(c.tailOnStop) > 0 {
+				if err := emit(c.tailOnStop); err != nil {
+					return err
+				}
+			}
 			return ctx.Err()
 		case pcm := <-c.frames:
 			if err := emit(pcm); err != nil {
@@ -53,9 +59,10 @@ func (c *liveCaptureFixture) Capture(ctx context.Context, _ string, emit func([]
 }
 
 type liveASRFixture struct {
-	hold, slow bool
-	gate       <-chan struct{}
-	accepted   *atomic.Int32
+	hold, slow        bool
+	enhancementPaused bool
+	gate              <-chan struct{}
+	accepted          *atomic.Int32
 }
 
 func (liveASRFixture) Prepare(context.Context, func(string)) error { return nil }
@@ -98,6 +105,11 @@ func (a liveASRFixture) Run(ctx context.Context, frames <-chan domain.LiveAudio,
 		case f := <-frames:
 			switch f.Kind {
 			case "audio":
+				if a.enhancementPaused {
+					if err := emit(domain.LiveRecognitionEvent{Type: "meter", EnhancementPaused: true}); err != nil {
+						return err
+					}
+				}
 				if a.accepted != nil {
 					a.accepted.Add(1)
 				}
@@ -202,6 +214,34 @@ func TestLiveCaptureFailureDrainsAcceptedAudioBeforeReportingFailure(t *testing.
 	rows, err := store.LiveSegments(context.Background(), run.ID, 0, 100)
 	if err != nil || len(rows) != int((emitted+1)/2) || rows[len(rows)-1].EndMS != int64(emitted)*100 {
 		t.Fatal("accepted tail was not persisted", err)
+	}
+}
+
+func TestNativeCaptureTailOnCancellationIsRecognizedAndPersisted(t *testing.T) {
+	for _, command := range []string{"pause", "stop"} {
+		t.Run(command, func(t *testing.T) {
+			s, store, capture, _, _, _ := newLiveFixture(t, liveASRFixture{})
+			capture.tailOnStop = make([]byte, 1600)
+			run, err := s.Start(context.Background(), liveRequest())
+			if err != nil {
+				t.Fatal(err)
+			}
+			awaitLive(t, s, func(v domain.LiveSnapshot) bool { return v.Session.State == "listening" })
+			capture.frames <- make([]byte, domain.LiveFrameBytes)
+			awaitLive(t, s, func(v domain.LiveSnapshot) bool { return v.Partial != nil })
+			if err := s.Control(context.Background(), run.ID, command); err != nil {
+				t.Fatal(err)
+			}
+			want := "paused"
+			if command == "stop" {
+				want = "completed"
+			}
+			awaitLive(t, s, func(v domain.LiveSnapshot) bool { return v.Session.State == want && len(v.Segments) == 1 })
+			rows, err := store.LiveSegments(context.Background(), run.ID, 0, 100)
+			if err != nil || len(rows) != 1 || rows[0].EndMS != 150 {
+				t.Fatal("capture tail disappeared during cancellation", err)
+			}
+		})
 	}
 }
 
@@ -613,4 +653,66 @@ func TestHistoryExportPublicationKeepsNewRecordingResponsive(t *testing.T) {
 		t.Fatal(err)
 	}
 	awaitLive(t, service, func(v domain.LiveSnapshot) bool { return v.Session.State == "completed" && !budget.reserved.Load() })
+}
+
+type overlapASRFixture struct {
+	liveASRFixture
+	enabled atomic.Bool
+}
+
+func (*overlapASRFixture) PrepareOverlap(context.Context, func(string)) error { return nil }
+func (*overlapASRFixture) OverlapReady(context.Context) bool                  { return true }
+func (a *overlapASRFixture) RunOverlap(ctx context.Context, frames <-chan domain.LiveAudio, emit func(domain.LiveRecognitionEvent) error) error {
+	a.enabled.Store(true)
+	return a.liveASRFixture.Run(ctx, frames, emit)
+}
+func TestOverlapRequestUsesEnhancementAndUnsupportedBackendRejectsIt(t *testing.T) {
+	ctx := context.Background()
+	service, store, capture, translation, budget, _ := newLiveFixture(t, liveASRFixture{})
+	request := liveRequest()
+	request.EnhanceOverlap = true
+	if _, err := service.Start(ctx, request); !errors.Is(err, domain.ErrLiveOverlapModel) {
+		t.Fatal("unsupported enhancement accepted", err)
+	}
+	service.Close()
+	backend := &overlapASRFixture{}
+	enhanced := application.NewLiveService(store, capture, backend, translation, budget)
+	defer enhanced.Close()
+	if !enhanced.ModelStatus(ctx).OverlapReady {
+		t.Fatal("enhancement readiness missing")
+	}
+	run, err := enhanced.Start(ctx, request)
+	if err != nil {
+		t.Fatal(err)
+	}
+	awaitLive(t, enhanced, func(s domain.LiveSnapshot) bool { return s.Session.State == "listening" })
+	if !backend.enabled.Load() {
+		t.Fatal("normal ASR used for enhanced request")
+	}
+	capture.frames <- make([]byte, domain.LiveFrameBytes)
+	awaitLive(t, enhanced, func(s domain.LiveSnapshot) bool { return s.Partial != nil })
+	if err := enhanced.Control(ctx, run.ID, "stop"); err != nil {
+		t.Fatal(err)
+	}
+	awaitLive(t, enhanced, func(s domain.LiveSnapshot) bool { return !domain.LiveActive(s.Session.State) })
+	if enhanced.Snapshot().Session.State != "completed" {
+		t.Fatal("enhanced session did not drain")
+	}
+}
+
+func TestEnhancementFallbackIsVisibleWithoutEndingSession(t *testing.T) {
+	service, _, capture, _, _, _ := newLiveFixture(t, liveASRFixture{enhancementPaused: true})
+	run, err := service.Start(context.Background(), liveRequest())
+	if err != nil {
+		t.Fatal(err)
+	}
+	awaitLive(t, service, func(s domain.LiveSnapshot) bool { return s.Session.State == "listening" })
+	capture.frames <- make([]byte, domain.LiveFrameBytes)
+	awaitLive(t, service, func(s domain.LiveSnapshot) bool { return s.EnhancementPaused })
+	if service.Snapshot().Session.State != "listening" {
+		t.Fatal("fallback ended capture")
+	}
+	if err := service.Control(context.Background(), run.ID, "stop"); err != nil {
+		t.Fatal(err)
+	}
 }

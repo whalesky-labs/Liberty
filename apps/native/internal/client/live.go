@@ -126,6 +126,7 @@ func (c *LiveController) EnsureModelStatus() {
 			}
 			c.Options.ModelReady = status.ModelReady
 			c.Options.TranslationReady = status.TranslationReady
+			c.Options.OverlapReady = status.OverlapReady
 			c.modelStatusLoaded = true
 			c.ModelStatusBusy = false
 			c.changed()
@@ -227,6 +228,23 @@ func (c *LiveController) RefreshOptions() {
 	}()
 }
 func (c *LiveController) Prepare() {
+	if c.service == nil {
+		return
+	}
+	c.prepare(c.service.Prepare)
+}
+func (c *LiveController) PrepareOverlap() {
+	service, ok := c.service.(interface {
+		PrepareOverlap(context.Context, func(string)) error
+	})
+	if !ok {
+		c.Error = domain.ErrLiveOverlapModel
+		c.changed()
+		return
+	}
+	c.prepare(service.PrepareOverlap)
+}
+func (c *LiveController) prepare(prepare func(context.Context, func(string)) error) {
 	if c.closed || c.Busy || c.Preparing {
 		return
 	}
@@ -237,7 +255,7 @@ func (c *LiveController) Prepare() {
 	c.prepareCancel = cancel
 	go func() {
 		defer cancel()
-		err := c.service.Prepare(ctx, nil)
+		err := prepare(ctx, nil)
 		c.dispatch(func() {
 			if c.closed {
 				return

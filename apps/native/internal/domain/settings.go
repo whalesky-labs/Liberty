@@ -21,6 +21,7 @@ type Settings struct {
 	BatchSeconds    uint32 `json:"localAsrBatchSizeSeconds"`
 	LiveDeviceID    string `json:"liveDeviceId"`
 	LiveTranslate   bool   `json:"liveTranslate"`
+	LiveOverlap     bool   `json:"liveOverlap"`
 	DownloadSource  string `json:"runtimeDownloadSource"`
 	Revision        int64  `json:"settingsRevision"`
 }

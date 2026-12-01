@@ -100,6 +100,7 @@ func TestRealLiveASROfflineTranslationPersistenceAndSubtitleExport(t *testing.T)
 		}
 		soak = time.Duration(seconds) * time.Second
 	}
+	overlap := os.Getenv("LIBERTY_NATIVE_LIVE_OVERLAP") == "1"
 	continuous := os.Getenv("LIBERTY_NATIVE_LIVE_CONTINUOUS") == "1"
 	if continuous && soak == 0 {
 		t.Fatal("continuous speech acceptance requires a paced soak")
@@ -176,6 +177,18 @@ func TestRealLiveASROfflineTranslationPersistenceAndSubtitleExport(t *testing.T)
 		}
 		publicAudio = padded
 	}
+	overlapFixture := os.Getenv("LIBERTY_NATIVE_LIVE_OVERLAP_FIXTURE")
+	if overlapFixture != "" {
+		if !overlap || soak == 0 || !filepath.IsAbs(overlapFixture) {
+			t.Fatal("overlap fixture requires enhanced paced soak")
+		}
+		data, err := os.ReadFile(overlapFixture)
+		sum := sha256.Sum256(data)
+		if err != nil || hex.EncodeToString(sum[:]) != "3425f6d37e15ee59b6d606595d268e87efc995db348a288a0ea1f0af43f29116" {
+			t.Fatal("public/synthetic overlap fixture identity mismatch")
+		}
+		publicAudio = overlapFixture
+	}
 	resources, err := managed.MaterializeResources(directory)
 	if err != nil {
 		t.Fatal(err)
@@ -201,6 +214,7 @@ func TestRealLiveASROfflineTranslationPersistenceAndSubtitleExport(t *testing.T)
 	var audioDelays []float64
 	var processedMS, processingMS int64
 	var invalidAudioTimeline bool
+	var enhancementPausedMeters int
 	var acceptedMS atomic.Int64
 	asr := realLiveASR{command: runner.LiveCommand{Python: paths["python"], Script: filepath.Join(resources, "live_runner.py"), Model: model, VAD: vad, Directory: directory, Threads: 2}, record: func(event domain.LiveRecognitionEvent) {
 		if event.Type == "ready" {
@@ -211,11 +225,24 @@ func TestRealLiveASROfflineTranslationPersistenceAndSubtitleExport(t *testing.T)
 		}
 		if event.Type == "meter" && !recognitionReady.IsZero() {
 			invalidAudioTimeline = invalidAudioTimeline || event.EndMS <= processedMS || event.EndMS-processedMS > 100
+			if event.EnhancementPaused {
+				enhancementPausedMeters++
+			}
 			processedMS = event.EndMS
 			processingMS += event.ProcessingMS
 			audioDelays = append(audioDelays, max(0, time.Since(recognitionReady).Seconds()-float64(event.EndMS)/1000))
 		}
 	}}
+	if overlap {
+		if err := installer.PrepareOverlap(ctx, nil); err != nil {
+			t.Fatal("overlap installation", err)
+		}
+		paths, err := installer.ResolveOverlap(ctx)
+		if err != nil {
+			t.Fatal("overlap integrity", err)
+		}
+		asr.command.OverlapModel, asr.command.OverlapEngine = paths.Model, paths.Engine
+	}
 	service := application.NewLiveService(store, pacedFixtureCapture{ffmpeg: paths["ffmpeg"], input: publicAudio, directory: directory, loop: soak > 0, acceptedMS: &acceptedMS}, asr, translator, &liveBudgetFixture{})
 	defer service.Close()
 	sampler := &system.MetricsSampler{}
@@ -293,7 +320,7 @@ func TestRealLiveASROfflineTranslationPersistenceAndSubtitleExport(t *testing.T)
 			}
 		}
 	}
-	if !partial {
+	if !partial && !overlap {
 		t.Fatal("no incremental result observed")
 	}
 	if soak > 0 {
@@ -414,7 +441,7 @@ func TestRealLiveASROfflineTranslationPersistenceAndSubtitleExport(t *testing.T)
 			slices.Sort(copy)
 			return copy[int(float64(len(copy)-1)*p)]
 		}
-		report := map[string]any{"durationSeconds": soak.Seconds(), "continuousSpeech": continuous, "acceptedAudioMS": acceptedMS.Load(), "processedAudioMS": processedMS, "recognitionRTF": float64(processingMS) / float64(processedMS), "audioDelayP95Seconds": percentile(audioDelays, .95), "audioDelayMaxSeconds": percentile(audioDelays, 1), "segments": saved.SegmentCount, "memoryKind": postStop.MemoryKind, "baselineMiB": float64(baseline.MemoryBytes) / (1 << 20), "afterStopMiB": float64(postStop.MemoryBytes) / (1 << 20), "memoryP50MiB": percentile(memory, .5), "memoryP95MiB": percentile(memory, .95), "memoryMaxMiB": percentile(memory, 1), "cpuP50Percent": percentile(cpu, .5), "cpuP95Percent": percentile(cpu, .95), "cpuMaxPercent": percentile(cpu, 1), "finalDelayP95Seconds": percentile(finalDelays, .95), "translationP95MS": percentile(translationMS, .95), "samples": samples}
+		report := map[string]any{"enhancementPausedMeters": enhancementPausedMeters, "durationSeconds": soak.Seconds(), "continuousSpeech": continuous, "acceptedAudioMS": acceptedMS.Load(), "processedAudioMS": processedMS, "recognitionRTF": float64(processingMS) / float64(processedMS), "audioDelayP95Seconds": percentile(audioDelays, .95), "audioDelayMaxSeconds": percentile(audioDelays, 1), "segments": saved.SegmentCount, "memoryKind": postStop.MemoryKind, "baselineMiB": float64(baseline.MemoryBytes) / (1 << 20), "afterStopMiB": float64(postStop.MemoryBytes) / (1 << 20), "memoryP50MiB": percentile(memory, .5), "memoryP95MiB": percentile(memory, .95), "memoryMaxMiB": percentile(memory, 1), "cpuP50Percent": percentile(cpu, .5), "cpuP95Percent": percentile(cpu, .95), "cpuMaxPercent": percentile(cpu, 1), "finalDelayP95Seconds": percentile(finalDelays, .95), "translationP95MS": percentile(translationMS, .95), "samples": samples}
 		data, err := json.Marshal(report)
 		if err != nil {
 			t.Fatal(err)

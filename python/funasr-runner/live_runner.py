@@ -15,6 +15,8 @@ from pathlib import Path
 PROTOCOL = "liberty-live-asr"
 VERSION = 1
 FRAME_BYTES = 3200
+ASR_CHUNK_BYTES = 19200  # 600 ms, matching chunk_size=[0, 10, 5].
+ASR_MIN_FINAL_BYTES = 1920  # Paraformer extracts a final block only at >=60 ms.
 MAX_LINE = 8192
 MAX_DURATION_MS = 24 * 60 * 60 * 1000
 
@@ -114,13 +116,25 @@ class Decoder:
     def infer(self, final=False):
         if not self.pending and not self.asr_cache:
             return
+        if final:
+            pcm = bytes(self.pending)
+            self.pending.clear()
+            # The pinned Paraformer treats <960 final samples as a cache-only
+            # flush. Pad a real short tail so its samples reach the frontend;
+            # padding must never extend the captured-audio/caption timeline.
+            if 0 < len(pcm) < ASR_MIN_FINAL_BYTES:
+                pcm += bytes(ASR_MIN_FINAL_BYTES - len(pcm))
+        else:
+            # Keep the remainder here rather than in Paraformer's prev_samples,
+            # so finish_phrase can see and protect even a sub-60 ms tail.
+            pcm = bytes(self.pending[:ASR_CHUNK_BYTES])
+            del self.pending[:ASR_CHUNK_BYTES]
         result = self.asr.generate(
-            input=self.samples(bytes(self.pending)), cache=self.asr_cache,
+            input=self.samples(pcm), cache=self.asr_cache,
             is_final=final, chunk_size=[0, 10, 5],
             encoder_chunk_look_back=4, decoder_chunk_look_back=1,
             disable_pbar=True, disable_log=True,
         )
-        self.pending.clear()
         delta = "".join(str(item.get("text", "")) for item in result)
         # Paraformer returns incremental pieces, not a replacement transcript.
         if delta:
@@ -155,7 +169,7 @@ class Decoder:
         start = max(base, self.cursor_ms)
         self.pending.extend(self.history[(start - base) * 32:(end_ms - base) * 32])
         self.cursor_ms = end_ms
-        if len(self.pending) >= 19200:
+        while len(self.pending) >= ASR_CHUNK_BYTES:
             self.infer()
 
     def finish_phrase(self):
@@ -176,6 +190,9 @@ class Decoder:
         result = self.vad.generate(
             input=self.samples(pcm), cache=self.vad_cache,
             is_final=final, chunk_size=200, max_end_silence_time=600,
+            # Upstream's dynamic schedule otherwise replaces our 600 ms pause
+            # with up to 2 s, merging short turns and delaying cache finalization.
+            dynamic_silence=False,
             disable_pbar=True, disable_log=True,
         )
         self.vad_pending.clear()
@@ -240,6 +257,7 @@ def serve(stream, protocol, decoder):
             values = decoder.samples(pcm)
             level = min(1.0, math.sqrt(float((values * values).mean())))
             protocol.emit("meter", endMs=protocol.end_ms, level=level,
+                          **({"enhancementPaused": decoder.enhancement_paused} if hasattr(decoder, "enhancement_paused") else {}),
                           processingMs=round((time.monotonic() - started) * 1000))
         else:
             decoder.finish()
@@ -253,11 +271,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", type=Path, required=True)
     parser.add_argument("--vad", type=Path, required=True)
+    parser.add_argument("--overlap-model", type=Path)
+    parser.add_argument("--overlap-engine", type=Path)
     parser.add_argument("--threads", type=int, default=2, choices=range(1, 9))
     args = parser.parse_args()
     for model in [args.model, args.vad]:
         if not model.is_absolute() or not model.is_dir():
             parser.error("validated model directory required")
+    if bool(args.overlap_model) != bool(args.overlap_engine):
+        parser.error("both overlap directories required")
+    for directory in (args.overlap_model, args.overlap_engine):
+        if directory is not None and (not directory.is_absolute() or not directory.is_dir() or directory.is_symlink()):
+            parser.error("validated overlap directory required")
     for key in ["OMP_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"]:
         os.environ[key] = str(args.threads)
     # Audio arrives every 100 ms: inference threads must sleep between chunks,
@@ -272,19 +297,30 @@ def main():
             from funasr import AutoModel
 
             common = dict(device="cpu", disable_update=True, disable_pbar=True,
-                          disable_log=True, ncpu=args.threads, trust_remote_code=False)
+                          disable_log=True, ncpu=args.threads, trust_remote_code=False,
+                          frontend_conf={"dither": 0.0})
             asr = AutoModel(model=str(args.model), **common)
             vad = AutoModel(model=str(args.vad), **common)
+            import importlib.util
+            spec = importlib.util.spec_from_file_location("liberty_live_overlap", Path(__file__).with_name("live_overlap.py"))
+            overlap = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(overlap)
+            overlap.optimize_separator(asr.model)
             decoder = Decoder(asr, vad, protocol.emit)
             # Prewarm before granting the application permission to start capture.
-            asr.generate(input=decoder.samples(bytes(19200)), cache={}, is_final=True,
-                         chunk_size=[0, 10, 5], encoder_chunk_look_back=4,
-                         decoder_chunk_look_back=1, disable_pbar=True, disable_log=True)
+            warmup_cache = {}
+            for size, final in [(ASR_CHUNK_BYTES, False), (ASR_MIN_FINAL_BYTES, True)]:
+                asr.generate(input=decoder.samples(bytes(size)), cache=warmup_cache,
+                             is_final=final, chunk_size=[0, 10, 5], encoder_chunk_look_back=4,
+                             decoder_chunk_look_back=1, disable_pbar=True, disable_log=True)
             for offset in range(0, 600, 100):
                 decoder.feed(bytes(FRAME_BYTES), offset)
             decoder.finish()
             decoder.end_ms = 0
             decoder.reset()
+            if args.overlap_model:
+                enhance = overlap.load_enhancer(args.overlap_model, args.overlap_engine)
+                decoder = overlap.OverlapDecoder(lambda emit: Decoder(asr, vad, emit), enhance, protocol.emit)
             serve(sys.stdin.buffer, protocol, decoder)
     except (KeyboardInterrupt, BrokenPipeError):
         return 1

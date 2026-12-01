@@ -51,7 +51,7 @@ flowchart LR
 
 并发设置是上限。预算保留操作系统与桌面内存，按 ASR 进程预算和 CPU 线程数降低实际并发；默认 8 GiB 设备单任务运行。文件任务仍每次启动独立 Runner。实时会话使用独立常驻 ASR/VAD 进程，会话内只加载一次，并与文件 ASR 互斥。
 
-实时转写与翻译由 `application.LiveService`、`client.LiveController`、`desktop.LiveView` 和基础设施采集/翻译适配构成。麦克风在 macOS/Windows 分别使用固定 ffmpeg 的 AVFoundation/DirectShow 输入；系统声音分别由 macOS 13+ ScreenCaptureKit 和 Windows WASAPI 回环适配提供，混合输入在采集层处理，权限与设备恢复仍需实机验收。音频通过有界 PCM 队列和独立 `liberty-live-asr` v1 协议送入 `live_runner.py`。临时文字仅在内存，定稿和状态事件写 SQLite；翻译由 `execution.LocalTranslator` 通过独立 JSON Lines 协议调用本地 CTranslate2/Argos 模型，固定 CPU int8 和单线程，不依赖总结模型、凭据或网络请求。暂停释放采集、结束刷尾块并终止进程，切页或最小化不中断会话。详情与产品边界见[实时翻译](../live-translation.md)。
+实时转写与翻译由 `application.LiveService`、`client.LiveController`、`desktop.LiveView` 和基础设施采集/翻译适配构成。麦克风在 macOS 使用进程内 AVAudioEngine/CoreAudio UID 绑定与连续样本时间检查，Windows 使用固定 ffmpeg 的 DirectShow 输入；系统声音分别由 macOS 13+ ScreenCaptureKit 和 Windows WASAPI 回环适配提供，混合输入在采集层处理，权限与设备恢复仍需实机验收。音频通过有界 PCM 队列和独立 `liberty-live-asr` v1 协议送入 `live_runner.py`。临时文字仅在内存，定稿和状态事件写 SQLite；翻译由 `execution.LocalTranslator` 通过独立 JSON Lines 协议调用本地 CTranslate2/Argos 模型，固定 CPU int8 和单线程，不依赖总结模型、凭据或网络请求。暂停释放采集、结束刷尾块并终止进程，切页或最小化不中断会话。详情与产品边界见[实时翻译](../live-translation.md)。
 
 处理模式取自 `processingMode`，不是由 `backendUrl` 是否为空自动决定。远端使用 `liberty-meeting` v1 能力协商；列表、详情、结果、重试、删除和讲话人改名分别检查能力。当前客户端没有开放远端上传创建和远端 AI 总结写入；本地文本导出只消费已授权的远端投影，不能当作服务端导出支持。
 

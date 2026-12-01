@@ -244,3 +244,13 @@ test("runtime sidecar copy verifies exact bytes and rejects mutation, extras, li
   await assert.rejects(readRuntimeInputs(path.join(directory, "linked"), pins));
   assert.deepEqual(await readFile(external), files.get(selected));
 });
+
+test('overlap runtime is scanned and unsafe model or wheel inputs are rejected', async () => {
+  const {overlapComponents} = await import('./lib/live-overlap-inputs.mjs');
+  const manifest = await loadRuntimeInputManifest(fileURLToPath(new URL('..', import.meta.url)));
+  for (const {platformId} of platforms) assert.equal(overlapComponents(manifest, platformId)[0].purl, 'pkg:pypi/onnxruntime@1.18.1');
+  for (const mutate of [v => {v.files[0].sha256 = 'bad';}, v => {v.engines[0].files[0].path = '../outside';}, v => {v.engines[1].platformId = v.engines[0].platformId;}]) {
+    const invalid = structuredClone(manifest); mutate(invalid.liveOverlap);
+    assert.throws(() => overlapComponents(invalid));
+  }
+});
