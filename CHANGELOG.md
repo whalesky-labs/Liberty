@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- 四款主动游戏加入路线探索、排队调度、产线布局和六日种植规划，各含三关；支持暂停、续局、重试及个人纪录，schema v15 原子保存，不改变 LP 与岗位奖励。 / Added three challenges each for mining routes, shop queues, production lines and six-day crop planning, with pause, saved progress, retries and personal records; schema v15 saves atomically without changing LP or job rewards.
+
 - 修复增强过载暂停期间仍保留分离窗口而产生额外延迟的问题：冷却期原音频立即进入 ASR，增强使用单线程降低调度开销。 / Fixed extra latency while overlap enhancement was paused: raw PCM now reaches ASR immediately during cooldown, with single-thread inference for enhancement.
 
 - 升级生产 CPU 推理依赖至 Torch 2.14.1，移除已到期漏洞例外；Intel 使用应用托管的固定原生组件，新增下载、文件完整性与许可清单。 / Upgraded production CPU inference to Torch 2.14.1, removed expired vulnerability exceptions, and added managed pinned Intel native assets with integrity checks and notices.
