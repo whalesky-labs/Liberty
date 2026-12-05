@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://liberty.local/schemas/work-challenge/v1/command",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "rulesVersion",
+    "id",
+    "revision",
+    "action",
+    "target",
+    "value",
+    "level"
+  ],
+  "properties": {
+    "rulesVersion": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "action": {
+      "enum": [
+        "start",
+        "pause",
+        "resume",
+        "abandon",
+        "move",
+        "mine",
+        "scan",
+        "takeCopper",
+        "takeCrystal",
+        "dropCopper",
+        "dropCrystal",
+        "extract",
+        "stock",
+        "open",
+        "wait",
+        "restock",
+        "pack",
+        "checkout",
+        "plant",
+        "harvest",
+        "water",
+        "deliver",
+        "endDay",
+        "belt",
+        "press",
+        "assembler",
+        "splitter",
+        "buffer",
+        "erase",
+        "rotate",
+        "step",
+        "reset",
+        "reload"
+      ]
+    },
+    "target": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 48
+    },
+    "value": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 6
+    },
+    "level": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2
+    }
+  }
+}

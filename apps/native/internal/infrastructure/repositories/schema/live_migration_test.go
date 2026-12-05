@@ -12,7 +12,7 @@ func TestLiveV11MigrationIsAtomicRetryableAndPreservesExistingData(t *testing.T)
 	if _, err := Apply(ctx, db, path, nil); err != nil {
 		t.Fatal(err)
 	}
-	exec(t, db, `INSERT INTO meeting_members(id,name,created_at,updated_at) VALUES('synthetic','Synthetic retained member','now','now'); DROP TRIGGER segment_people_renamed;DROP TABLE segment_people;DROP TABLE meeting_drafts;DROP TABLE live_segments;DROP TABLE live_session_events;DROP TABLE live_sessions;UPDATE app_meta SET value='10' WHERE key='schema_version';CREATE TABLE live_segments(collision TEXT)`)
+	exec(t, db, `INSERT INTO meeting_members(id,name,created_at,updated_at) VALUES('synthetic','Synthetic retained member','now','now'); DROP TABLE work_challenge_records;DROP TABLE work_challenge_saves;DROP TRIGGER segment_people_renamed;DROP TABLE segment_people;DROP TABLE meeting_drafts;DROP TABLE live_segments;DROP TABLE live_session_events;DROP TABLE live_sessions;UPDATE app_meta SET value='10' WHERE key='schema_version';CREATE TABLE live_segments(collision TEXT)`)
 	if _, err := Apply(ctx, db, path, nil); err == nil {
 		t.Fatal("injected DDL collision did not fail")
 	}
@@ -43,7 +43,7 @@ func TestLiveV12AutoLanguageMigrationPreservesDirectionAndRollsBack(t *testing.T
 	exec(t, db, `INSERT INTO live_sessions(id,state,source_language,target_language,translate_enabled,created_at,updated_at) VALUES('old-live','completed','zh','en',1,'now','now');
 INSERT INTO live_segments(session_id,segment_id,revision,start_ms,end_ms,original_text,translated_text,translation_state) VALUES('old-live',1,1,0,1000,'合成测试','Synthetic test','completed');
 ALTER TABLE live_sessions DROP COLUMN auto_detect_language;
-DROP TRIGGER segment_people_renamed;DROP TABLE segment_people;DROP TABLE meeting_drafts;
+DROP TABLE work_challenge_records;DROP TABLE work_challenge_saves;DROP TRIGGER segment_people_renamed;DROP TABLE segment_people;DROP TABLE meeting_drafts;
 UPDATE app_meta SET value='11' WHERE key='schema_version'`)
 	before := snapshot(t, db)
 	// A conflicting pre-existing column must fail atomically, never silently

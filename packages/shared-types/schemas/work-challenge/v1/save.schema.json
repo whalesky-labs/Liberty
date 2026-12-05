@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://liberty.local/schemas/work-challenge/v1/save",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "rulesVersion",
+    "id",
+    "revision",
+    "key",
+    "level",
+    "actions"
+  ],
+  "properties": {
+    "rulesVersion": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "key": {
+      "enum": [
+        "mine",
+        "farm",
+        "factory",
+        "convenience-store"
+      ]
+    },
+    "level": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2
+    },
+    "actions": {
+      "type": "array",
+      "maxItems": 1000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "action",
+          "target",
+          "value"
+        ],
+        "properties": {
+          "action": {
+            "enum": [
+              "start",
+              "pause",
+              "resume",
+              "abandon",
+              "move",
+              "mine",
+              "scan",
+              "takeCopper",
+              "takeCrystal",
+              "dropCopper",
+              "dropCrystal",
+              "extract",
+              "stock",
+              "open",
+              "wait",
+              "restock",
+              "pack",
+              "checkout",
+              "plant",
+              "harvest",
+              "water",
+              "deliver",
+              "endDay",
+              "belt",
+              "press",
+              "assembler",
+              "splitter",
+              "buffer",
+              "erase",
+              "rotate",
+              "step",
+              "reset"
+            ]
+          },
+          "target": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 48
+          },
+          "value": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          }
+        }
+      }
+    }
+  }
+}

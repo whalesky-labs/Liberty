@@ -12,7 +12,7 @@ func TestSpeakerPersonV14MigrationRollsBackAndRetries(t *testing.T) {
 	if _, err := Apply(ctx, db, path, nil); err != nil {
 		t.Fatal(err)
 	}
-	exec(t, db, `DROP TRIGGER segment_people_renamed;DROP TABLE segment_people;ALTER TABLE meeting_drafts DROP COLUMN people_sha256;UPDATE app_meta SET value='13' WHERE key='schema_version';INSERT INTO meeting_members(id,name,created_at,updated_at) VALUES('retained','Synthetic person','now','now');CREATE TABLE segment_people(collision TEXT)`)
+	exec(t, db, `DROP TABLE work_challenge_records;DROP TABLE work_challenge_saves;DROP TRIGGER segment_people_renamed;DROP TABLE segment_people;ALTER TABLE meeting_drafts DROP COLUMN people_sha256;UPDATE app_meta SET value='13' WHERE key='schema_version';INSERT INTO meeting_members(id,name,created_at,updated_at) VALUES('retained','Synthetic person','now','now');CREATE TABLE segment_people(collision TEXT)`)
 	if _, err := Apply(ctx, db, path, nil); err == nil {
 		t.Fatal("schema collision accepted")
 	}
@@ -21,7 +21,7 @@ func TestSpeakerPersonV14MigrationRollsBackAndRetries(t *testing.T) {
 	}
 	exec(t, db, `DROP TABLE segment_people`)
 	result, err := Apply(ctx, db, path, nil)
-	if err != nil || result.FromVersion != 13 || result.Version != 14 || result.Backup == "" {
+	if err != nil || result.FromVersion != 13 || result.Version != 15 || result.Backup == "" {
 		t.Fatal("v13 upgrade", result, err)
 	}
 	if scalar(t, db, `SELECT name FROM meeting_members WHERE id='retained'`) != "Synthetic person" {

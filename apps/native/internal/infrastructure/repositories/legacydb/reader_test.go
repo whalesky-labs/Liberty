@@ -99,7 +99,7 @@ func TestReadOnlyAndDeletionVisibility(t *testing.T) {
 }
 
 func TestRejectsUnknownSchemaWithoutModifyingIt(t *testing.T) {
-	for _, version := range []string{"1", "9", "15", "invalid"} {
+	for _, version := range []string{"1", "9", "16", "invalid"} {
 		t.Run(version, func(t *testing.T) {
 			path := fixture(t, version)
 			before, _ := os.ReadFile(path)
@@ -114,6 +114,29 @@ func TestRejectsUnknownSchemaWithoutModifyingIt(t *testing.T) {
 				t.Fatal("rejected database changed")
 			}
 		})
+	}
+}
+
+func TestPreviousNativeV14RemainsReadOnly(t *testing.T) {
+	path := fixture(t, "14")
+	before, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r, err := Open(context.Background(), path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	jobs, err := r.ListJobs(context.Background())
+	if err != nil || len(jobs) != 1 {
+		t.Fatal("previous native profile unreadable", err)
+	}
+	if err = r.Close(); err != nil {
+		t.Fatal(err)
+	}
+	after, err := os.ReadFile(path)
+	if err != nil || sha256.Sum256(before) != sha256.Sum256(after) {
+		t.Fatal("reader modified old profile", err)
 	}
 }
 

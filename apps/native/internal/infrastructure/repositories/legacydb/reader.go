@@ -19,7 +19,7 @@ import (
 	_ "modernc.org/sqlite"
 )
 
-const SchemaVersion = "14"
+const SchemaVersion = "15"
 
 var (
 	ErrDatabase = errors.New("database_read_failed")
@@ -63,8 +63,8 @@ func Open(ctx context.Context, path string) (*Reader, error) {
 	db.SetMaxOpenConns(1)
 	r := &Reader{db: db}
 	var version string
-	// Earlier native/legacy profiles remain readable; writers require v14.
-	if err := db.QueryRowContext(ctx, "SELECT value FROM app_meta WHERE key = 'schema_version'").Scan(&version); err != nil || (version != SchemaVersion && version != "10" && version != "11" && version != "12" && version != "13") {
+	// Earlier native/legacy profiles remain readable; writers require v15.
+	if err := db.QueryRowContext(ctx, "SELECT value FROM app_meta WHERE key = 'schema_version'").Scan(&version); err != nil || (version != SchemaVersion && version != "10" && version != "11" && version != "12" && version != "13" && version != "14") {
 		db.Close()
 		return nil, ErrSchema
 	}

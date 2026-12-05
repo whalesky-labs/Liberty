@@ -348,6 +348,8 @@ func applyStep(ctx context.Context, c *sql.Conn, v int) error {
 		return executeBlocks(ctx, c, meetingDraftsSQL, false)
 	case 14:
 		return executeBlocks(ctx, c, speakerPeopleSQL, false)
+	case 15:
+		return executeBlocks(ctx, c, workChallengesSQL, false)
 	default:
 		return ErrVersion
 	}

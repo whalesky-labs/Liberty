@@ -1,0 +1,668 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://liberty.local/schemas/work-challenge/v1/state",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "rulesVersion",
+    "id",
+    "revision",
+    "key",
+    "level",
+    "phase",
+    "score",
+    "records"
+  ],
+  "properties": {
+    "rulesVersion": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "key": {
+      "enum": [
+        "mine",
+        "farm",
+        "factory",
+        "convenience-store"
+      ]
+    },
+    "level": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2
+    },
+    "phase": {
+      "enum": [
+        "ready",
+        "playing",
+        "setup",
+        "paused",
+        "abandoned",
+        "completed",
+        "failed",
+        "returned",
+        "exhausted"
+      ]
+    },
+    "score": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "records": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "key",
+          "level",
+          "best",
+          "completions"
+        ],
+        "properties": {
+          "key": {
+            "enum": [
+              "mine",
+              "farm",
+              "factory",
+              "convenience-store"
+            ]
+          },
+          "level": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2
+          },
+          "best": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "completions": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "mine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rulesVersion",
+        "level",
+        "phase",
+        "position",
+        "energy",
+        "copper",
+        "crystal",
+        "load",
+        "returnCost",
+        "score",
+        "contract",
+        "spent",
+        "moves",
+        "scans",
+        "cells"
+      ],
+      "properties": {
+        "rulesVersion": {
+          "const": 1
+        },
+        "level": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "phase": {
+          "enum": [
+            "playing",
+            "paused",
+            "returned",
+            "exhausted",
+            "abandoned"
+          ]
+        },
+        "position": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 48
+        },
+        "energy": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18
+        },
+        "copper": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "crystal": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "load": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "returnCost": {
+          "type": "integer",
+          "minimum": -1,
+          "maximum": 48
+        },
+        "score": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "contract": {
+          "type": "boolean"
+        },
+        "spent": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18
+        },
+        "moves": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18
+        },
+        "scans": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18
+        },
+        "cells": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "index",
+              "kind",
+              "copper",
+              "crystal"
+            ],
+            "properties": {
+              "index": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 48
+              },
+              "kind": {
+                "enum": [
+                  "unknown",
+                  "wall",
+                  "floor",
+                  "entrance",
+                  "rock",
+                  "copper",
+                  "hardCopper",
+                  "crystal"
+                ]
+              },
+              "copper": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "crystal": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "minItems": 49,
+          "maxItems": 49
+        }
+      }
+    },
+    "shop": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "phase",
+        "level",
+        "beat",
+        "stock",
+        "customers",
+        "served",
+        "lost",
+        "score",
+        "restocks",
+        "last"
+      ],
+      "properties": {
+        "phase": {
+          "enum": [
+            "playing",
+            "setup",
+            "completed",
+            "failed"
+          ]
+        },
+        "level": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "beat": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "stock": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "customers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "arrival",
+              "patience",
+              "wants",
+              "packed",
+              "status"
+            ],
+            "properties": {
+              "id": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 7
+              },
+              "arrival": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "patience": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 20
+              },
+              "wants": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "packed": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "status": {
+                "enum": [
+                  "upcoming",
+                  "waiting",
+                  "served",
+                  "lost"
+                ]
+              }
+            }
+          },
+          "minItems": 8,
+          "maxItems": 8
+        },
+        "served": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8
+        },
+        "lost": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8
+        },
+        "score": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "restocks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "last": {
+          "enum": [
+            "",
+            "queueFull",
+            "patience",
+            "served"
+          ]
+        }
+      }
+    },
+    "factory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "phase",
+        "level",
+        "tick",
+        "limit",
+        "budget",
+        "tiles",
+        "input",
+        "produced",
+        "delivered",
+        "used",
+        "score"
+      ],
+      "properties": {
+        "phase": {
+          "enum": [
+            "playing",
+            "setup",
+            "completed",
+            "failed"
+          ]
+        },
+        "level": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "tick": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 90
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 60,
+          "maximum": 90
+        },
+        "budget": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 16
+        },
+        "tiles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "direction",
+              "parts",
+              "blocked"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "empty",
+                  "source",
+                  "exit",
+                  "wall",
+                  "belt",
+                  "press",
+                  "assembler",
+                  "splitter",
+                  "buffer"
+                ]
+              },
+              "direction": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3
+              },
+              "parts": {
+                "type": "array",
+                "maxItems": 2,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "product",
+                    "stage",
+                    "wait"
+                  ],
+                  "properties": {
+                    "product": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "stage": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "wait": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  }
+                }
+              },
+              "blocked": {
+                "enum": [
+                  "",
+                  "processing",
+                  "noRoute",
+                  "wrongStage",
+                  "downstream"
+                ]
+              }
+            }
+          },
+          "minItems": 30,
+          "maxItems": 30
+        },
+        "input": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "minItems": 6,
+          "maxItems": 6
+        },
+        "produced": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6
+        },
+        "delivered": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "used": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16
+        },
+        "score": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "garden": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "phase",
+        "level",
+        "day",
+        "labor",
+        "watered",
+        "weather",
+        "plots",
+        "inventory",
+        "orders",
+        "score",
+        "delivered",
+        "last"
+      ],
+      "properties": {
+        "phase": {
+          "enum": [
+            "playing",
+            "setup",
+            "completed",
+            "failed"
+          ]
+        },
+        "level": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "day": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6
+        },
+        "labor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "watered": {
+          "type": "boolean"
+        },
+        "weather": {
+          "type": "array",
+          "items": {
+            "type": "boolean"
+          },
+          "minItems": 6,
+          "maxItems": 6
+        },
+        "plots": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "crop",
+              "growth",
+              "needed",
+              "previous"
+            ],
+            "properties": {
+              "crop": {
+                "type": "integer",
+                "minimum": -1,
+                "maximum": 2
+              },
+              "growth": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 4
+              },
+              "needed": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 4
+              },
+              "previous": {
+                "type": "integer",
+                "minimum": -1,
+                "maximum": 2
+              }
+            }
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "inventory": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "orders": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "crop",
+              "due",
+              "status"
+            ],
+            "properties": {
+              "crop": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2
+              },
+              "due": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 6
+              },
+              "status": {
+                "enum": [
+                  "open",
+                  "delivered",
+                  "missed"
+                ]
+              }
+            }
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "score": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "delivered": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "last": {
+          "enum": [
+            "",
+            "deadline",
+            "delivered"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -131,7 +131,7 @@ func TestFreshDatabaseAndRepeatKeepCustomData(t *testing.T) {
 }
 
 func TestRejectInvalidVersionBeforeDDLOrWAL(t *testing.T) {
-	for _, value := range []string{"15", "-1", "invalid", "9999999999999999999999"} {
+	for _, value := range []string{"16", "-1", "invalid", "9999999999999999999999"} {
 		t.Run(value, func(t *testing.T) {
 			db, path := database(t)
 			exec(t, db, "CREATE TABLE app_meta(key TEXT PRIMARY KEY,value TEXT NOT NULL)")
@@ -240,7 +240,7 @@ func TestPublishedCredentialCleanupResumesAfterReopen(t *testing.T) {
 	if _, err := Apply(context.Background(), db, path, vault); err != nil {
 		t.Fatal(err)
 	}
-	if scalar(t, db, "SELECT value FROM app_meta WHERE key='schema_version'") != "14" || scalar(t, db, "SELECT api_token FROM app_settings") != "" {
+	if scalar(t, db, "SELECT value FROM app_meta WHERE key='schema_version'") != "15" || scalar(t, db, "SELECT api_token FROM app_settings") != "" {
 		t.Fatal("publication not committed")
 	}
 	var journal credentialJournal
