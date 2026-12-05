@@ -190,6 +190,94 @@ func TestArchiveRejectsEscapingLinksParentsAndTruncatedGzip(t *testing.T) {
 		t.Fatal("invalid gzip left output")
 	}
 }
+func TestArchiveRejectsComponentLinkEscapesBeforeCreatingStage(t *testing.T) {
+	for _, kind := range []byte{tar.TypeSymlink, tar.TypeLink} {
+		for _, link := range []string{"dir/up/../../outside", "loop/file", "file/../target", "missing-hard"} {
+			t.Run(string(kind)+"/"+link, func(t *testing.T) {
+				headers := []*tar.Header{
+					{Name: "dir", Typeflag: tar.TypeDir},
+					{Name: "dir/up", Linkname: "../dir", Typeflag: tar.TypeSymlink},
+					{Name: "loop", Linkname: "loop/child", Typeflag: tar.TypeSymlink},
+					{Name: "file", Size: 1, Typeflag: tar.TypeReg},
+					{Name: "probe", Linkname: link, Typeflag: kind},
+				}
+				// Use only the links needed by each case so another invalid
+				// entry cannot hide a regression in the path under test.
+				switch link {
+				case "dir/up/../../outside":
+					headers = append(headers[:2], headers[4])
+				case "loop/file":
+					headers = []*tar.Header{headers[2], headers[4]}
+				case "file/../target":
+					headers = headers[3:]
+				case "missing-hard":
+					if kind == tar.TypeSymlink {
+						return // dangling internal symlinks remain supported
+					}
+					headers = headers[4:]
+				}
+				directory := t.TempDir()
+				root, err := os.OpenRoot(directory)
+				if err != nil {
+					t.Fatal(err)
+				}
+				defer root.Close()
+				archive := tarFixture(t, headers)
+				if Extract(context.Background(), archive, root, "stage") == nil {
+					t.Fatal("unsafe link accepted")
+				}
+				if _, err := root.Stat("stage"); !os.IsNotExist(err) {
+					t.Fatal("unsafe link left output")
+				}
+				plan := archivePlan{}
+				for _, header := range headers {
+					entryKind, _ := tarKind(header)
+					if err := plan.add(archiveEntry{name: header.Name, link: header.Linkname, kind: entryKind, size: header.Size}); err != nil {
+						t.Fatal(err)
+					}
+				}
+				if plan.validateLinks() == nil {
+					t.Fatal("unsafe link passed preflight")
+				}
+			})
+		}
+	}
+}
+
+func TestArchiveComponentResolutionMatchesPublishedLinks(t *testing.T) {
+	archive := tarFixture(t, []*tar.Header{
+		{Name: "real/sub", Typeflag: tar.TypeDir},
+		{Name: "real/data", Size: 7, Mode: 0600, Typeflag: tar.TypeReg},
+		{Name: "data", Size: 2, Mode: 0600, Typeflag: tar.TypeReg},
+		{Name: "alias", Linkname: "real/sub", Typeflag: tar.TypeSymlink},
+		{Name: "symbolic", Linkname: "alias/../data", Typeflag: tar.TypeSymlink},
+		{Name: "hard-chain", Linkname: "hard", Typeflag: tar.TypeLink},
+		{Name: "hard", Linkname: "alias/../data", Typeflag: tar.TypeLink},
+		{Name: "dangling", Linkname: "real/missing", Typeflag: tar.TypeSymlink},
+	})
+	root, err := os.OpenRoot(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer root.Close()
+	if err := Extract(context.Background(), archive, root, "stage"); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"symbolic", "hard", "hard-chain"} {
+		data, err := root.ReadFile("stage/" + name)
+		if err != nil || string(data) != "xxxxxxx" {
+			t.Fatal("link used lexical cleaning rather than component resolution", name, err)
+		}
+	}
+	link, err := root.Readlink("stage/symbolic")
+	if err != nil || link != "alias/../data" {
+		t.Fatal("symlink payload changed")
+	}
+	if _, err := root.Lstat("stage/dangling"); err != nil {
+		t.Fatal("safe dangling link was lost")
+	}
+}
+
 func TestArchiveCancellationLeavesNoPartialOutput(t *testing.T) {
 	root, err := os.OpenRoot(t.TempDir())
 	if err != nil {

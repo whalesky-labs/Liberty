@@ -57,28 +57,14 @@ func (p archivePlan) validateLinks() error {
 			}
 		}
 		if e.kind == 's' || e.kind == 'h' {
-			resolved, err := linkTarget(e)
+			resolved, err := p.resolveLink(e)
 			if err != nil {
 				return err
 			}
-			seen := map[string]bool{strings.ToLower(e.name): true}
-			for {
-				key := strings.ToLower(resolved)
-				if seen[key] {
-					return ErrArchive
-				}
-				seen[key] = true
-				target, ok := p.names[key]
-				if !ok {
-					break
-				} // dangling internal links are permitted, as in tar
-				if target.kind != 's' && target.kind != 'h' {
-					break
-				}
-				resolved, err = linkTarget(target)
-				if err != nil {
-					return err
-				}
+			// Dangling internal symlinks are permitted; hardlinks must end at
+			// an archived regular file, just as the extraction pass requires.
+			if e.kind == 'h' && p.names[strings.ToLower(resolved)].kind != 'f' {
+				return ErrArchive
 			}
 		}
 	}
@@ -92,11 +78,64 @@ func linkTarget(e archiveEntry) (string, error) {
 	if e.kind == 's' {
 		base = path.Dir(e.name)
 	}
-	resolved := path.Clean(path.Join(base, e.link))
-	if resolved == "." || resolved == ".." || strings.HasPrefix(resolved, "../") {
+	// Do not Clean/Join here: a/../b must expand a if it is a symlink
+	// before applying '..', matching filesystem path resolution.
+	if base != "" {
+		return base + "/" + e.link, nil
+	}
+	return e.link, nil
+}
+
+func (p archivePlan) resolveLink(e archiveEntry) (string, error) {
+	target, err := linkTarget(e)
+	if err != nil {
+		return "", err
+	}
+	pending := strings.Split(target, "/")
+	var parts []string
+	expansions := 0
+	for len(pending) > 0 {
+		part := pending[0]
+		pending = pending[1:]
+		switch part {
+		case "", ".":
+			continue
+		case "..":
+			if len(parts) == 0 {
+				return "", ErrArchive
+			}
+			parts = parts[:len(parts)-1]
+			continue
+		}
+		if _, err := safeRelative(part); err != nil {
+			return "", ErrArchive
+		}
+		parts = append(parts, part)
+		entry, exists := p.names[strings.ToLower(strings.Join(parts, "/"))]
+		if !exists {
+			continue
+		}
+		if entry.kind == 's' || entry.kind == 'h' {
+			// Bound cyclic and excessively deep expansion, including cycles
+			// through intermediate path components rather than exact names.
+			expansions++
+			if expansions > 40 || (entry.kind == 'h' && len(pending) > 0) {
+				return "", ErrArchive
+			}
+			target, err = linkTarget(entry)
+			if err != nil {
+				return "", err
+			}
+			pending = append(strings.Split(target, "/"), pending...)
+			parts = nil
+		} else if entry.kind != 'd' && len(pending) > 0 {
+			return "", ErrArchive
+		}
+	}
+	if len(parts) == 0 {
 		return "", ErrArchive
 	}
-	return resolved, nil
+	return strings.Join(parts, "/"), nil
 }
 
 type contextReader struct {
@@ -344,7 +383,10 @@ func Extract(ctx context.Context, archive string, parent *os.Root, destination s
 					advanced = true
 					continue
 				}
-				target, _ := linkTarget(e)
+				target, err := plan.resolveLink(e)
+				if err != nil {
+					return err
+				}
 				targetInfo, statErr := root.Lstat(target)
 				if errors.Is(statErr, os.ErrNotExist) {
 					remaining = append(remaining, e)
