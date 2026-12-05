@@ -99,6 +99,28 @@ func admissionRetryDelay(retries uint32) time.Duration {
 
 func (s *Scheduler) execute(ctx context.Context, task *scheduledJob) {
 	err := s.executor.Execute(ctx, task.id)
+	var finalization *executionFinalizationError
+	if errors.As(err, &finalization) {
+		// Keep ownership (and deduplication/reservation) until the original lease
+		// is finalized. Never turn a terminal write failure into a new execution.
+		for retries := uint32(0); ctx.Err() == nil; retries = min(retries+1, 5) {
+			timer := time.NewTimer(admissionRetryDelay(retries))
+			select {
+			case <-timer.C:
+			case <-ctx.Done():
+			}
+			timer.Stop()
+			if ctx.Err() != nil {
+				break
+			}
+			cleanup, cancel := context.WithTimeout(ctx, 5*time.Second)
+			failure := finalization.retry(cleanup)
+			cancel()
+			if failure == nil || errors.Is(failure, domain.ErrStaleAttempt) || errors.Is(failure, domain.ErrTerminationUnverified) {
+				break
+			}
+		}
+	}
 	s.mu.Lock()
 	delete(s.active, task.id)
 	_, deferred := err.(*executionAdmissionError)

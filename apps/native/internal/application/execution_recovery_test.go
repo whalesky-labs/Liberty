@@ -89,6 +89,170 @@ func TestExecutionNeverFinalizesStaleOrUnverifiedTermination(t *testing.T) {
 	}
 }
 
+// Each outcome belongs to one terminal write. Tests observe fields only after
+// the scheduler has released ownership, so the fixture also works under -race.
+type retryFinalizationStore struct {
+	finalizationStore
+	outcomes []error
+	entered  chan struct{}
+	resume   chan struct{}
+}
+
+func (s *retryFinalizationStore) Fail(ctx context.Context, lease domain.RunLease, finished int64, duration *uint32, reason, log string) error {
+	if s.failCalls > 0 && s.resume != nil {
+		select {
+		case <-s.resume:
+		case <-ctx.Done():
+			return ctx.Err()
+		}
+	}
+	s.failErr = nil
+	if s.failCalls < len(s.outcomes) {
+		s.failErr = s.outcomes[s.failCalls]
+	}
+	err := s.finalizationStore.Fail(ctx, lease, finished, duration, reason, log)
+	if s.failCalls == 1 && s.entered != nil {
+		close(s.entered)
+	}
+	return err
+}
+
+func waitFinalizationIdle(t *testing.T, scheduler *Scheduler) {
+	t.Helper()
+	timer := time.NewTimer(5 * time.Second)
+	defer timer.Stop()
+	for {
+		scheduler.mu.Lock()
+		idle, changed := len(scheduler.active)+len(scheduler.delayed)+len(scheduler.queue) == 0, scheduler.changed
+		scheduler.mu.Unlock()
+		if idle {
+			return
+		}
+		select {
+		case <-changed:
+		case <-timer.C:
+			t.Fatal("terminal write did not settle")
+		}
+	}
+}
+
+func TestSchedulerRecoversTerminalWritesWithoutReexecutingRunner(t *testing.T) {
+	for _, phase := range []string{"runner", "publication"} {
+		t.Run(phase, func(t *testing.T) {
+			failure := errors.New("synthetic_database_unavailable")
+			store := &retryFinalizationStore{outcomes: []error{failure, failure}, entered: make(chan struct{}), resume: make(chan struct{})}
+			if phase == "publication" {
+				store.commitErr = failure
+			}
+			calls := 0
+			runner := executorFunc(func(context.Context, domain.JobInput, domain.RunLease, ExecutionCallbacks) (domain.RunnerResult, error) {
+				calls++
+				if phase == "runner" {
+					return domain.RunnerResult{}, domain.ErrRuntime
+				}
+				return domain.RunnerResult{}, nil
+			})
+			scheduler := NewScheduler(NewExecutor(store, runner, time.Now), 1)
+			t.Cleanup(func() { _ = scheduler.Shutdown(context.Background()) })
+			id := "job-1700000000000-1"
+			if err := scheduler.Enqueue(id); err != nil {
+				t.Fatal(err)
+			}
+			select {
+			case <-store.entered:
+			case <-time.After(3 * time.Second):
+				t.Fatal("terminal write did not start")
+			}
+			for range 10 {
+				if err := scheduler.Enqueue(id); err != nil {
+					t.Fatal(err)
+				}
+			}
+			close(store.resume)
+			waitFinalizationIdle(t, scheduler)
+			if calls != 1 || store.failCalls != 3 || store.state != "failed" || !store.cleanupOK || store.lease != (domain.RunLease{JobID: id, AttemptID: 1, Token: 1}) {
+				t.Fatal("terminal recovery replayed work, lost ownership, or failed to persist")
+			}
+			want := "runner_execution_failed"
+			if phase == "publication" {
+				want = "runner_result_publication_failed"
+			}
+			if store.failReason != want {
+				t.Fatal("terminal recovery changed the stable failure reason")
+			}
+		})
+	}
+}
+
+func TestSchedulerTerminalRecoveryStopsAtFenceOrUnverifiedTermination(t *testing.T) {
+	for _, terminal := range []error{domain.ErrStaleAttempt, domain.ErrTerminationUnverified} {
+		store := &retryFinalizationStore{outcomes: []error{errors.New("synthetic_busy"), terminal}}
+		store.commitErr = errors.New("synthetic_publication_failure")
+		runner := executorFunc(func(context.Context, domain.JobInput, domain.RunLease, ExecutionCallbacks) (domain.RunnerResult, error) {
+			return domain.RunnerResult{}, nil
+		})
+		scheduler := NewScheduler(NewExecutor(store, runner, time.Now), 1)
+		t.Cleanup(func() { _ = scheduler.Shutdown(context.Background()) })
+		if err := scheduler.Enqueue("job-1700000000000-1"); err != nil {
+			t.Fatal(err)
+		}
+		waitFinalizationIdle(t, scheduler)
+		if store.failCalls != 2 || store.state != "running" {
+			t.Fatal("terminal recovery wrote beyond its verified lease")
+		}
+	}
+}
+
+func TestSchedulerTerminalRecoveryRemainsCancellable(t *testing.T) {
+	for _, action := range []string{"shutdown", "reservation"} {
+		t.Run(action, func(t *testing.T) {
+			store := &finalizationStore{executionRecorder: executionRecorder{commitErr: errors.New("synthetic_publication_failure")}, failErr: errors.New("synthetic_busy")}
+			entered := make(chan struct{})
+			executor := schedulerExecutorFunc(func(ctx context.Context, id string) error {
+				err := NewExecutor(store, executorFunc(func(context.Context, domain.JobInput, domain.RunLease, ExecutionCallbacks) (domain.RunnerResult, error) {
+					return domain.RunnerResult{}, nil
+				}), time.Now).Execute(ctx, id)
+				close(entered)
+				return err
+			})
+			scheduler := NewScheduler(executor, 1)
+			t.Cleanup(func() { _ = scheduler.Shutdown(context.Background()) })
+			id := "job-1700000000000-1"
+			if err := scheduler.Enqueue(id); err != nil {
+				t.Fatal(err)
+			}
+			select {
+			case <-entered:
+			case <-time.After(3 * time.Second):
+				t.Fatal("terminal write did not start")
+			}
+			if release, err := scheduler.ReserveLive(); err != domain.ErrLiveBusy {
+				if release != nil {
+					release()
+				}
+				t.Fatal("pending terminal write lost scheduler ownership")
+			}
+			ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+			defer cancel()
+			if action == "shutdown" {
+				if err := scheduler.Shutdown(ctx); err != nil {
+					t.Fatal(err)
+				}
+			} else {
+				reservation, err := scheduler.Reserve(ctx, id)
+				if err != nil {
+					t.Fatal(err)
+				}
+				reservation.Release(false)
+			}
+			waitFinalizationIdle(t, scheduler)
+			if store.state != "running" {
+				t.Fatal("cancellation fabricated a durable terminal state")
+			}
+		})
+	}
+}
+
 type admissionStore struct {
 	executionRecorder
 	inputErr error

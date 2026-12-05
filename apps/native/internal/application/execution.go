@@ -46,6 +46,24 @@ func admissionFailure(ctx context.Context, err error) error {
 	return &executionAdmissionError{cause: err}
 }
 
+// executionFinalizationError retains only a fenced terminal write, never the
+// runner or its result. The scheduler owns retrying it until persistence recovers
+// or cancellation hands recovery back to the existing startup path.
+type executionFinalizationError struct {
+	cause error
+	retry func(context.Context) error
+}
+
+func (e *executionFinalizationError) Error() string { return "job_finalization_deferred" }
+func (e *executionFinalizationError) Unwrap() error { return e.cause }
+
+func finalizationFailure(cause error, retry func(context.Context) error) error {
+	if errors.Is(cause, domain.ErrStaleAttempt) || errors.Is(cause, domain.ErrTerminationUnverified) {
+		return cause
+	}
+	return &executionFinalizationError{cause: cause, retry: retry}
+}
+
 // Executor owns the execution use case; no window or UI lifetime is involved.
 // Shutdown requeues only after the runner adapter has reaped its process tree.
 type Executor struct {
@@ -117,8 +135,11 @@ func (e *Executor) Execute(ctx context.Context, id string) error {
 		// Only stable adapter error codes are persisted. External errors must never
 		// include command lines, credentials, media paths or provider responses.
 		reason := "runner_execution_failed"
-		if err := e.store.Fail(finalize, lease, finished, &duration, reason, log.String()); err != nil {
-			return err
+		fail := func(ctx context.Context) error {
+			return e.store.Fail(ctx, lease, finished, &duration, reason, log.String())
+		}
+		if err := fail(finalize); err != nil {
+			return finalizationFailure(errors.Join(runErr, err), fail)
 		}
 		return runErr
 	}
@@ -128,8 +149,11 @@ func (e *Executor) Execute(ctx context.Context, id string) error {
 		}
 		cleanup, stop := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
 		defer stop()
-		if failure := e.store.Fail(cleanup, lease, finished, &duration, "runner_result_publication_failed", log.String()); failure != nil {
-			return errors.Join(err, failure)
+		fail := func(ctx context.Context) error {
+			return e.store.Fail(ctx, lease, finished, &duration, "runner_result_publication_failed", log.String())
+		}
+		if failure := fail(cleanup); failure != nil {
+			return finalizationFailure(errors.Join(err, failure), fail)
 		}
 		return err
 	}

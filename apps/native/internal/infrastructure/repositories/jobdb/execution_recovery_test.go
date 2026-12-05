@@ -178,6 +178,91 @@ func TestExecutionRealSQLiteContentionAutomaticallyResumesQueuedTaskOnce(t *test
 	lifecycleAssertCompletedAfterReopen(t, store, input.Job.ID)
 }
 
+type lifecycleDeferredFailureStore struct {
+	*Store
+	calls     atomic.Int32
+	ambiguous bool
+	settled   chan struct{}
+	resume    chan struct{}
+}
+
+func (s *lifecycleDeferredFailureStore) Fail(ctx context.Context, lease domain.RunLease, finished int64, duration *uint32, reason, log string) error {
+	if s.calls.Add(1) == 1 {
+		return ErrDatabase
+	}
+	select {
+	case <-s.resume:
+	case <-ctx.Done():
+		return ctx.Err()
+	}
+	err := s.Store.Fail(ctx, lease, finished, duration, reason, log)
+	if err == nil && s.ambiguous {
+		// The commit succeeded, but its acknowledgement was lost. The next
+		// fenced write must stop without duplicating events or changing state.
+		return ErrDatabase
+	}
+	close(s.settled)
+	return err
+}
+
+func TestExecutionTerminalCompensationPersistsOnceWithoutRestart(t *testing.T) {
+	for _, ambiguous := range []bool{false, true} {
+		t.Run(map[bool]string{false: "transient", true: "lost-acknowledgement"}[ambiguous], func(t *testing.T) {
+			store, _, input := lifecycleFixture(t)
+			deferred := &lifecycleDeferredFailureStore{Store: store, ambiguous: ambiguous, settled: make(chan struct{}), resume: make(chan struct{})}
+			// Duplicate segment IDs fail the real completion transaction.
+			adapter := &lifecycleRunner{result: lifecycleResult(t, true)}
+			executor := &lifecycleExecutor{inner: application.NewExecutor(deferred, adapter, time.Now), done: make(chan error, 4)}
+			queue := application.NewScheduler(executor, 1)
+			t.Cleanup(func() { _ = queue.Shutdown(context.Background()) })
+			if queue.Enqueue(input.Job.ID) != nil || !errors.Is(lifecycleAwait(t, executor), ErrDatabase) {
+				t.Fatal("synthetic double write failure was not reproduced")
+			}
+			for range 10 {
+				if err := queue.Enqueue(input.Job.ID); err != nil {
+					t.Fatal(err)
+				}
+			}
+			close(deferred.resume)
+			select {
+			case <-deferred.settled:
+			case <-time.After(5 * time.Second):
+				t.Fatal("terminal compensation required process restart")
+			}
+			if err := queue.Shutdown(context.Background()); err != nil {
+				t.Fatal(err)
+			}
+			wantCalls := int32(2)
+			if ambiguous {
+				wantCalls++
+			}
+			if adapter.calls.Load() != 1 || deferred.calls.Load() != wantCalls {
+				t.Fatal("compensation repeated runner work or did not stop at its fence")
+			}
+			if err := store.Close(); err != nil {
+				t.Fatal(err)
+			}
+			reopened, err := Open(context.Background(), store.path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer reopened.Close()
+			var jobStatus, runStatus, reason string
+			var attempts, failed, completed, segments int
+			if err := reopened.db.QueryRow(`SELECT j.overall_status,r.status,j.failure_reason,r.attempt_id,
+				(SELECT COUNT(*) FROM job_events WHERE job_id=j.id AND event_type='failed'),
+				(SELECT COUNT(*) FROM job_events WHERE job_id=j.id AND event_type='completed'),
+				(SELECT COUNT(*) FROM transcript_segments WHERE job_id=j.id)
+				FROM jobs j JOIN job_runs r ON r.job_id=j.id WHERE j.id=?`, input.Job.ID).Scan(&jobStatus, &runStatus, &reason, &attempts, &failed, &completed, &segments); err != nil {
+				t.Fatal(err)
+			}
+			if jobStatus != "failed" || runStatus != "failed" || reason != "runner_result_publication_failed" || attempts != 1 || failed != 1 || completed != 0 || segments != 0 {
+				t.Fatal("terminal compensation did not persist exactly once without partial publication")
+			}
+		})
+	}
+}
+
 type lifecyclePublicationStore struct {
 	*Store
 	before func(context.Context, domain.Completion) error
