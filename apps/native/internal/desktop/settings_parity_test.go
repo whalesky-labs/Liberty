@@ -100,6 +100,8 @@ func settingsTrailingTargets(view *SettingsView, locale, section string) []setti
 		return []settingsEdgeTarget{
 			{ui.RoleButton, view.msg("voiceRefreshDevices")},
 			{ui.RoleCheckBox, view.msg("voiceTranslate")},
+			{ui.RoleCheckBox, localized(locale, "增强两人同时讲话", "Enhance two overlapping voices")},
+			{ui.RoleButton, localized(locale, "下载重叠增强模型", "Download overlap models")},
 			{ui.RoleButton, localized(locale, "打开", "Open") + " " + view.msg("speechModels")},
 		}
 	default:

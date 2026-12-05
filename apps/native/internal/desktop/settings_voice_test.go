@@ -1,6 +1,8 @@
 package desktop
 
 import (
+	"fmt"
+	"math"
 	"testing"
 	"time"
 
@@ -9,6 +11,83 @@ import (
 	"liberty.local/liberty/internal/client"
 	"liberty.local/liberty/internal/domain"
 )
+
+func TestVoiceOverlapSettingsKeepFormRowsAcrossModelStates(t *testing.T) {
+	for _, locale := range []string{"zh-CN", "en-US"} {
+		for _, dark := range []bool{false, true} {
+			for _, width := range []int{1440, 1100, 760} {
+				for _, state := range []string{"missing", "preparing", "ready"} {
+					t.Run(fmt.Sprintf("%s-dark-%t-%d-%s", locale, dark, width, state), func(t *testing.T) {
+						view := settingsParityView(locale, "voice")
+						view.Runtime.Live.Preparing = state == "preparing"
+						view.Runtime.Live.Options.OverlapReady = state == "ready"
+						shell := Shell{Locale: locale, Route: "/settings", Preferences: domain.DefaultUIPreferences(), Sidebar: view.Sidebar, Content: view.View}
+						tester := ui.NewTesterWith(shell.View, width, 2200, ui.TesterOptions{Dark: dark})
+						translation, _ := tester.AccessByRole(ui.RoleCheckBox, view.msg("voiceTranslate"))
+						group, ok := tester.AccessByRole(ui.RoleHeading, localized(locale, "重叠说话增强", "Overlapping speech"))
+						if !ok || group.Level != 2 {
+							t.Fatal("overlap settings lost their group heading", group)
+						}
+						toggleName := localized(locale, "增强两人同时讲话", "Enhance two overlapping voices")
+						modelControl := localized(locale, "下载重叠增强模型", "Download overlap models")
+						modelRole := ui.RoleButton
+						if state == "preparing" {
+							modelControl = localized(locale, "取消下载", "Cancel download")
+						} else if state == "ready" {
+							modelControl = localized(locale, "重叠增强模型已就绪", "Overlap models ready")
+							modelRole = ui.RoleStatus
+						}
+						bottom := group.Bounds.Y + group.Bounds.H
+						for _, row := range []struct {
+							label, control string
+							role           ui.Role
+						}{
+							{toggleName, toggleName, ui.RoleCheckBox},
+							{localized(locale, "重叠增强模型", "Overlap models"), modelControl, modelRole},
+						} {
+							label, labelOK := tester.AccessByRole(ui.RoleText, row.label)
+							control, controlOK := tester.AccessByRole(row.role, row.control)
+							if !labelOK || !controlOK || label.Offscreen || control.Offscreen {
+								t.Fatal("overlap setting row is missing or clipped", label, control)
+							}
+							if math.Abs(float64(label.Bounds.X-group.Bounds.X)) > 1 || control.Bounds.X <= label.Bounds.X+label.Bounds.W {
+								t.Fatal("overlap label and control must use separate leading and trailing columns", label, control)
+							}
+							if math.Abs(float64(control.Bounds.X+control.Bounds.W-translation.Bounds.X-translation.Bounds.W)) > 1 {
+								t.Fatal("overlap control must align with the translation control's right edge", translation, control)
+							}
+							if label.Bounds.Y <= bottom || control.Bounds.Y <= bottom {
+								t.Fatal("overlap rows must retain their order and vertical spacing", label, control)
+							}
+							bottom = max(label.Bounds.Y+label.Bounds.H, control.Bounds.Y+control.Bounds.H)
+						}
+						if state == "preparing" {
+							status, ok := tester.AccessByRole(ui.RoleStatus, localized(locale, "正在下载并校验模型…", "Downloading and verifying models…"))
+							if !ok || !status.Busy || status.Offscreen {
+								t.Fatal("model preparation must retain its accessible progress status", status)
+							}
+						}
+						related, ok := tester.AccessByRole(ui.RoleHeading, view.msg("relatedSettingsGroup"))
+						if !ok || related.Bounds.Y <= bottom {
+							t.Fatal("related settings must follow the overlap form", related)
+						}
+						tester.SetSize(width, 960)
+						tester.Frame()
+						if width == 760 {
+							tester.Scroll(float32(width)-40, 860, 0, 700)
+							tester.Frame()
+							control, ok := tester.AccessByRole(modelRole, modelControl)
+							if !ok || control.Offscreen || control.Bounds.Y+control.Bounds.H > 930 {
+								t.Fatal("overlap model control must remain reachable by scrolling in a compact window", control)
+							}
+						}
+						captureParity(t, tester, fmt.Sprintf("settings-voice-overlap-%s-dark-%t-%d-%s", locale, dark, width, state))
+					})
+				}
+			}
+		}
+	}
+}
 
 func TestVoiceSettingsSaveMicrophoneAndTranslationForFutureSessions(t *testing.T) {
 	liveCallbacks := make(chan func(), 8)
