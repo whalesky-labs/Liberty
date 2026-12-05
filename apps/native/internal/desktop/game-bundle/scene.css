@@ -131,3 +131,21 @@ body.dark {
   color: #eef5ef;
 }
 body.dark #act { background: var(--accent); color: #fff; }
+#mine-panel { flex-basis: 100%; }
+#mine-guide { margin: 0 0 6px; font-size: 12px; max-width: 900px; }
+#mine-status { font-weight: 600; margin-bottom: 6px; }
+#mine-actions { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+#mine-result { margin-top: 6px; font-weight: 600; }
+#mine-result:empty { display: none; }
+#mine-actions button[data-action="extract"] { background: var(--accent); color: #fff; }
+
+#challenge-panel, #challenge-records { flex-basis:100%; }
+#challenge-guide { margin:0 0 5px; font-size:12px; max-width:1000px; }
+#challenge-status { font-weight:600; margin-bottom:5px; }
+#challenge-actions { display:flex; flex-wrap:wrap; gap:5px; margin-top:5px; }
+#challenge-result { margin-top:5px; font-weight:600; }
+#challenge-records { font-size:12px; }
+#challenge-open { background:var(--accent); color:#fff; }
+#controls { max-height:55vh; overflow-y:auto; }
+
+#challenge-details { font-size:12px; margin:4px 0; }

@@ -151,7 +151,7 @@ func (w *Workspace) AttachWork(service *application.Work) {
 		}
 	}
 	w.workClient = client.NewWorkController(service, mygo.RunOnMain, changed)
-	w.workScenes = attachWorkGame(w)
+	w.workScenes = attachWorkGame(w, service)
 	w.workMarket = &WorkMarketView{Client: w.workClient, Locale: w.view.Locale, Open: w.navigate}
 	w.farm = &FarmView{Client: w.workClient, Locale: w.view.Locale, Back: func() { w.navigate("/work-market") }, Choose: w.chooseCrop}
 	w.workGame = &WorkGameView{Client: w.workClient, Locale: w.view.Locale, Back: func() { w.navigate("/work-market") }, OpenAssembly: func() { w.openAssemblyPractice() }, OpenAssemblyCare: w.openAssemblyCare}

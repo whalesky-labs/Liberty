@@ -85,6 +85,15 @@ class WorkWorld extends Phaser.Scene {
       this.down = undefined;
       if (this.dragged || state.paused) return;
       field.focus({ preventScroll: true });
+      if (challengeOpen && !mineOpen) {
+        const hit=this.input.hitTestPointer(p).find(item=>typeof item.getData("challengeTarget")==="number" && item.getData("challengeTarget")>=0);
+        if(hit)challengeSelect(hit.getData("challengeTarget"));return;
+      }
+      if (mineOpen) {
+        const hit = this.input.hitTestPointer(p).find(item => typeof item.getData("mineCell") === "number");
+        if (hit) mineSelect(hit.getData("mineCell"));
+        return;
+      }
       const hit = this.input.hitTestPointer(p).find(item => item.getData("object"));
       const o = state.objects.find(entry => entry.id === hit?.getData("object"));
       if (o) {
@@ -108,6 +117,13 @@ class WorkWorld extends Phaser.Scene {
   }
   frameMap(resize = false) {
     const cam = this.cameras.main;
+    if (challengeOpen) {
+      cam.removeBounds();
+      cam.setZoom(Math.min(cam.width / 520, cam.height / 360));
+      cam.centerOn(288, 180);
+      return;
+    }
+    cam.setBounds(0, 0, 576, 384);
     const center: Point = [cam.midPoint.x, cam.midPoint.y];
     this.baseZoom = Math.max(cam.width / 576, cam.height / 384,
       Math.min(cam.width / this.map.view[0], cam.height / this.map.view[1]));
@@ -139,7 +155,7 @@ class WorkWorld extends Phaser.Scene {
   }
   approach(o: WorkObject, use = true) {
     const station = this.map.stations[o.slot - 1];
-    if (!station || round || sending) return;
+    if (!station || round || sending || challengeOpen) return;
     this.walk(nearestTile(this.floor, ...station.stand), use ? o : undefined);
   }
   actorDepth() {
@@ -170,12 +186,16 @@ class WorkWorld extends Phaser.Scene {
   }
   refresh() {
     if (!this.ready) return;
+    this.actor.setVisible(!challengeOpen); this.shadow.setVisible(!challengeOpen);
+    document.getElementById("camera")!.hidden = challengeOpen;
     const expected = round?.steps[round.position];
-    const key = JSON.stringify([state.objects.map(o => [o.id, o.name, o.status, o.revision, o.art]), target.value, round?.object.id, expected, state.locale]);
+    const key = JSON.stringify([state.objects.map(o => [o.id, o.name, o.status, o.revision, o.art]), target.value, round?.object.id, expected, state.locale, state.dark, mineOpen, state.mine?.id, state.mine?.revision, mineCell, challengeOpen, state.challenge?.revision, challengeTarget]);
     if (key === this.drawn) return;
     this.drawn = key;
     this.objects.forEach(a => a.destroy());
     this.objects = [];
+    if (mineOpen) { drawMine(this); return; }
+    if (challengeOpen) {drawChallenge(this);return;}
     for (const o of state.objects) {
       const s = this.map.stations[o.slot - 1];
       if (!s) continue;

@@ -10,6 +10,8 @@ import (
 
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
+	"liberty.local/liberty/internal/application"
+	"liberty.local/liberty/internal/client"
 	"liberty.local/liberty/internal/desktop/presentation"
 )
 
@@ -27,10 +29,11 @@ type workGameHost struct {
 	session               *workGameSession
 	startup               *time.Timer
 	failed, reduced, dark bool
+	service               *application.Work
 }
 
-func attachWorkGame(w *Workspace) *workGameHost {
-	h := &workGameHost{w: w}
+func attachWorkGame(w *Workspace, service *application.Work) *workGameHost {
+	h := &workGameHost{w: w, service: service}
 	if err := mygo.Protocol.HandleFunc(workGameScheme, h.serve); err != nil {
 		h.failed = true
 		return h
@@ -42,12 +45,25 @@ func attachWorkGame(w *Workspace) *workGameHost {
 	w.main.OnMinimize(pause)
 	w.main.OnShow(resume)
 	w.main.OnRestore(resume)
+	w.main.OnBlur(func() {
+		if h.session != nil {
+			if h.session.challenge != nil {
+				h.session.challenge.Pause()
+			}
+			h.publish()
+		}
+	})
 	return h
 }
 
 func (h *workGameHost) pause(value bool) {
 	if s := h.session; s != nil && s.paused != value {
 		s.advanceRound()
+		if value {
+			if s.challenge != nil {
+				s.challenge.Pause()
+			}
+		}
 		s.paused = value
 		h.publish()
 	}
@@ -56,6 +72,9 @@ func (h *workGameHost) close() {
 	if h.startup != nil {
 		h.startup.Stop()
 		h.startup = nil
+	}
+	if h.session != nil && h.session.challenge != nil {
+		h.session.challenge.Close()
 	}
 	h.session = nil
 	if v := h.view; v != nil {
@@ -81,6 +100,16 @@ func (h *workGameHost) openScene(key string) {
 	}
 	h.view = v
 	h.session = newWorkGameSession(key)
+	if key != "market" {
+		session := h.session
+		session.challenge = client.NewChallengeController(h.service, key, mygo.RunOnMain, func() {
+			if h.session == session {
+				h.publish()
+			}
+		})
+		session.challenge.Load()
+		session.challenge.Pause()
+	}
 	p := v.Page()
 	p.SetAudioMuted(true)
 	p.OnWillNavigate(func(e *mygo.NavigateEvent) { e.PreventDefault() })

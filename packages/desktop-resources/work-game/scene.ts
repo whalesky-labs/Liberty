@@ -1,4 +1,6 @@
 /// <reference path="./world.ts" />
+/// <reference path="./mine.ts" />
+/// <reference path="./challenge.ts" />
 type MapKey = "farm" | "market" | "factory" | "mine" | "convenience-store";
 interface WorkObject {
   id: string;
@@ -25,6 +27,10 @@ interface WorkState {
   objects: WorkObject[];
   seeds?: { key: string; name: string }[];
   notice: string;
+  mine?: MineState;
+  challenge?: ChallengeState;
+  challengeBusy: boolean;
+  challengeError: boolean;
   assembly?: {
     order: number[];
     position: number;
@@ -132,7 +138,7 @@ function renderControls() {
   act.disabled =
     !world.ready || !action || sending || state.busy || state.paused || !!round;
   target.disabled = !!round;
-  notice.textContent = message || state.notice;
+  notice.textContent = message || (challengeOpen ? "" : state.notice);
   for (const [id, name] of [
     ["minus", text("Zoom out", "缩小")],
     ["plus", text("Zoom in", "放大")],
@@ -166,6 +172,8 @@ function renderControls() {
     const cancel = document.querySelector<HTMLButtonElement>("#cancel")!;
     cancel.textContent = text("Leave round", "结束本局");
   } else document.querySelector("#pieces")!.replaceChildren();
+  renderMine();
+  renderChallenge();
 }
 
 function receive(next: WorkState) {
@@ -175,6 +183,7 @@ function receive(next: WorkState) {
   )
     return;
   state = next;
+  if(next.challenge?.mine) state.mine={id:next.challenge.id,revision:next.challenge.revision,round:{...next.challenge.mine,phase:next.challenge.phase}};
   if (next.scene === "factory") {
     const a = next.assembly,
       o = selected();
@@ -198,7 +207,7 @@ async function sync(path = "state") {
   if (!res.ok) throw new Error("state");
   receive(await res.json());
 }
-async function send(o: WorkObject, action = o.action, part = 0) {
+async function send(o: WorkObject, action = o.action, part = 0, challenge?: ChallengeCommand) {
   if (sending || state.paused) return;
   sending = true;
   message = "";
@@ -215,6 +224,7 @@ async function send(o: WorkObject, action = o.action, part = 0) {
         revision: o.revision,
         seed: action === "plant" ? seed.value : "",
         part,
+        challenge,
       }),
     });
     if (!res.ok)
@@ -318,6 +328,21 @@ document.getElementById("center")!.onclick = () => {
 };
 field.onkeydown = (e) => {
   if (!world.ready || round || state.paused) return;
+  if (challengeOpen && !mineOpen) {
+    const width=state.scene==='factory'?6:3,limit=state.scene==='factory'?30:state.scene==='farm'?3:8;
+    const delta:Record<string,number>={ArrowUp:-width,ArrowDown:width,ArrowLeft:-1,ArrowRight:1};
+    if(e.key in delta){e.preventDefault();challengeSelect(Math.max(0,Math.min(limit-1,challengeTarget+delta[e.key])))}
+    return;
+  }
+  if (mineOpen) {
+    const delta: Record<string, number> = {ArrowUp: -7, ArrowDown: 7, ArrowLeft: -1, ArrowRight: 1};
+    if (e.key in delta) {
+      e.preventDefault();
+      const next = mineCell + delta[e.key];
+      if (next >= 0 && next < 49 && (Math.abs(delta[e.key]) === 7 || Math.floor(next / 7) === Math.floor(mineCell / 7))) mineSelect(next);
+    }
+    return;
+  }
   const dirs: Record<string, Point> = {
     ArrowUp: [0, -1],
     w: [0, -1],
@@ -342,6 +367,15 @@ document.addEventListener("visibilitychange", () => {
     void sync().catch(() => {});
   }
 });
+document.querySelector<HTMLSelectElement>("#mine-cell")!.onchange = (e) => mineSelect(Number((e.target as HTMLSelectElement).value));
+document.querySelector<HTMLSelectElement>('#challenge-target')!.onchange=(e)=>challengeSelect(Number((e.target as HTMLSelectElement).value));
+document.getElementById('challenge-retry')!.onclick=()=>void sendChallenge('reload');
+document.getElementById('challenge-open')!.onclick=async()=>{
+  if(challengeOpen && state.challenge && !isChallengeEnded(state.challenge) && state.challenge.phase!=='paused') await sendChallenge('pause');
+  challengeOpen=!challengeOpen; mineOpen=challengeOpen&&state.scene==='mine';
+  world.tweens.killTweensOf(world.actor);world.route=[];world.goal=undefined;world.moving=false;
+  renderControls();world.drawn='';world.refresh();world.frameMap();
+};
 async function boot() {
   mygo.on("work-state-v1", receive);
   await sync();
@@ -355,6 +389,11 @@ async function boot() {
     scale: { mode: Phaser.Scale.RESIZE },
     scene: world,
   });
+  new ResizeObserver(() => {
+    if (field.clientWidth > 0 && field.clientHeight > 0 &&
+        (game.scale.width !== field.clientWidth || game.scale.height !== field.clientHeight))
+      game.scale.setParentSize(field.clientWidth, field.clientHeight);
+  }).observe(field);
 }
 void boot().catch(() => {
   notice.textContent = "Scene unavailable / 场景未能加载";

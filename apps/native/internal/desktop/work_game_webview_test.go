@@ -81,7 +81,7 @@ func TestWorkGameWebView(t *testing.T) {
 		}
 	}
 	eval := func(expr string) (any, error) {
-		c, cancel := context.WithTimeout(ctx, 3*time.Second)
+		c, cancel := context.WithTimeout(ctx, 30*time.Second)
 		defer cancel()
 		return page.EvalContext(c, expr)
 	}
@@ -95,7 +95,7 @@ func TestWorkGameWebView(t *testing.T) {
 				return
 			}
 		}
-		diag, _ := eval(`({title:document.title,heading:document.querySelector('h1')?.textContent,notice:document.querySelector('#notice')?.textContent,scene:typeof state==='undefined'?null:state.scene,ready:typeof world==='undefined'?null:world.ready,action:document.querySelector('#act')?.textContent})`)
+		diag, _ := eval(`({title:document.title,heading:document.querySelector('h1')?.textContent,notice:document.querySelector('#notice')?.textContent,scene:typeof state==='undefined'?null:state.scene,ready:typeof world==='undefined'?null:world.ready,paused:typeof state==='undefined'?null:state.paused,busy:typeof state==='undefined'?null:state.busy,last:typeof state==='undefined'?null:state.last,action:document.querySelector('#act')?.textContent,field:[field.clientWidth,field.clientHeight],scale:[game.scale.width,game.scale.height],camera:world.cameras.main.worldView,zoom:world.cameras.main.zoom,loop:game.loop.running})`)
 		t.Fatalf("timeout waiting for %s (value %v, error %v, page %v)", expr, last, e, diag)
 	}
 	click := func(expr string) {
@@ -131,7 +131,7 @@ func TestWorkGameWebView(t *testing.T) {
 			t.Fatal(cardErr)
 		}
 		getPage()
-		wait(fmt.Sprintf(`world.ready && state.scene===%q && !state.busy && state.objects.length>0`, key))
+		wait(fmt.Sprintf(`world.ready && state.scene===%q && !state.busy && !state.challengeBusy && state.challenge?.phase!=='loading' && state.objects.length>0`, key))
 		wait(`world.textures.get('painting').getSourceImage().width===1536 && world.textures.exists('dog1')`)
 		wait(`world.map.stations.every(s=>{const dest=nearestTile(world.floor,...s.stand);return tileKey(dest)===tileKey(world.cell)||walkPath(world.cell,dest,world.floor).length>0})`)
 		if key == "farm" {
@@ -197,6 +197,34 @@ func TestWorkGameWebView(t *testing.T) {
 	wait(`state.objects[0].status==='empty' && state.notice.includes('Last harvest') && !state.busy`)
 	for _, key := range []string{"factory", "mine", "convenience-store"} {
 		openCard(key)
+		if key == "mine" {
+			click(`document.querySelector('#challenge-open').click()`)
+			wait(`mineOpen && !document.querySelector('#mine-panel').hidden`)
+			click(`document.querySelector('#mine-actions [data-action="start"]').click()`)
+			wait(`state.mine?.round.phase==='playing' && !sending`)
+			// Keyboard selection and native input share the same rule state.
+			click(`field.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowUp',bubbles:true}));document.querySelector('#mine-actions [data-action="move"]').click()`)
+			wait(`state.mine?.round.position===38 && state.mine.round.energy===17 && !sending`)
+			mygo.RunOnMain(func() { w.workScenes.pause(true); w.workScenes.pause(false) })
+			wait(`state.mine?.round.phase==='paused' && !state.paused && !state.challengeBusy`)
+			click(`document.querySelector('#mine-actions [data-action="resume"]').click()`)
+			wait(`state.mine?.round.phase==='playing' && !sending`)
+			wait(`(async()=>{for(const [action,cell] of [['move',37],['mine',30],['takeCopper',30],['move',38],['move',39],['mine',32],['takeCopper',32],['move',38],['move',45],['extract',45]]){mineSelect(cell);await sendMine(action)}return state.mine.round.contract && state.mine.round.score===10})()`)
+			wait(`document.querySelector('#mine-result').textContent.includes('Contract complete') && state.objects[0].status==='idle'`)
+			wait(`Math.abs(game.scale.height-field.clientHeight)<2 && world.cameras.main.worldView.contains(288,335)`)
+			wait(`(async()=>{await new Promise(resolve=>game.events.once('postrender',resolve));return true})()`)
+			if output := os.Getenv("LIBERTY_MINE_CAPTURE"); output != "" {
+				data, e := page.WebView().CapturePage()
+				if e != nil {
+					t.Fatal(e)
+				}
+				if e = os.WriteFile(output, data, 0600); e != nil {
+					t.Fatal(e)
+				}
+			}
+			click(`document.querySelector('#challenge-open').click()`)
+			wait(`!mineOpen && !document.querySelector('#actions').hidden`)
+		}
 		selectFirst()
 		click(`document.querySelector('#act').click()`)
 		wait(`state.objects[0].status==='running' && !state.busy`)
@@ -210,6 +238,67 @@ func TestWorkGameWebView(t *testing.T) {
 		wait(`state.objects[0].status==='claimable' && !state.busy`)
 		click(`document.querySelector('#act').click()`)
 		wait(`state.objects[0].status==='idle' && state.notice.includes('Last reward') && !state.busy`)
+	}
+
+	for _, key := range []string{"farm", "convenience-store", "factory"} {
+		openCard(key)
+		click(`document.querySelector('#challenge-open').click()`)
+		wait(`challengeOpen && !document.querySelector('#challenge-panel').hidden && !state.challengeBusy`)
+		click(`document.querySelector('#challenge-actions [data-action="start"]').click()`)
+		wait(`state.challenge?.id && !state.challengeBusy && !sending`)
+		if key == "farm" {
+			wait(`(async()=>{for(const [a,t,v] of [['plant',0,0],['plant',1,1],['water',0,0],['endDay',0,0],['harvest',0,0],['deliver',0,0],['plant',0,2],['water',0,0],['endDay',0,0],['harvest',1,0],['deliver',1,0],['water',0,0],['endDay',0,0],['water',0,0],['endDay',0,0],['harvest',0,0],['deliver',2,0],['endDay',0,0],['endDay',0,0]])await sendChallenge(a,t,v);return state.challenge.phase==='completed'&&state.challenge.score===15})()`)
+		} else if key == "convenience-store" {
+			wait(`(async()=>{await sendChallenge('open');for(let n=0;n<100 && state.challenge.phase==='playing';n++){const r=state.challenge.shop,c=r.customers.find(c=>c.status==='waiting');if(!c){await sendChallenge('wait');continue}const item=c.wants.findIndex((v,i)=>v>c.packed[i]);if(item<0)await sendChallenge('checkout',c.id);else if(!r.stock[item])await sendChallenge('restock',item);else await sendChallenge('pack',c.id,item)}return state.challenge.phase==='completed'&&state.challenge.shop.served===8})()`)
+		} else {
+			wait(`(async()=>{for(const [a,t,v] of [['press',13,0],['splitter',14,0],['assembler',20,1],['belt',26,0],['belt',27,0],['belt',28,0],['belt',29,3],['belt',23,3],['belt',16,0],['belt',15,0]])await sendChallenge(a,t,v);return state.challenge.factory.used===10})()`)
+			wait(`(async()=>{for(let n=0;n<65 && state.challenge.phase==='playing';n++)await sendChallenge('step');return state.challenge.phase==='completed'&&state.challenge.factory.delivered.join(',')==='3,3'})()`)
+		}
+		wait(`state.challenge.records.length===1 && state.challenge.records[0].completions===1 && !state.challengeBusy`)
+		wait(`(async()=>{await new Promise(resolve=>game.events.once('postrender',resolve));return true})()`)
+		if directory := os.Getenv("LIBERTY_CHALLENGE_CAPTURE"); directory != "" {
+			data, e := page.WebView().CapturePage()
+			if e != nil {
+				t.Fatal(e)
+			}
+			if e = os.WriteFile(filepath.Join(directory, "liberty-"+key+".png"), data, 0600); e != nil {
+				t.Fatal(e)
+			}
+		}
+		// A new page restores the committed result and challenge-book record.
+		openCard(key)
+		wait(`state.challenge?.records[0]?.completions===1 && state.challenge.phase==='completed' && !state.challengeBusy`)
+		click(`document.querySelector('#challenge-open').click()`)
+		wait(`challengeOpen`)
+		wait(`(async()=>{await sendChallenge('start',0,0,1);await sendChallenge('pause');return state.challenge.phase==='paused'})()`)
+		openCard(key)
+		wait(`state.challenge?.phase==='paused' && state.challenge.level===1 && !state.challengeBusy`)
+		mygo.RunOnMain(func() { w.view.Locale = "zh-CN"; w.workScenes.publish() })
+		wait(`state.locale==='zh-CN'`)
+		click(`document.querySelector('#challenge-open').click()`)
+		wait(`challengeOpen && document.querySelector('#challenge-result').textContent.includes('已暂停')`)
+		click(`document.querySelector('#challenge-actions [data-action="resume"]').click()`)
+		wait(`state.challenge.phase!=='paused' && !state.challengeBusy && !sending`)
+		if key == "farm" {
+			click(`challengeSelect(0);document.querySelector('#challenge-actions [data-action="plant"][data-value="0"]').click()`)
+			wait(`state.challenge.garden.plots[0].crop===0 && !state.challengeBusy`)
+		} else if key == "convenience-store" {
+			click(`document.querySelector('#challenge-actions [data-action="open"]').click()`)
+			wait(`state.challenge.shop.customers[0].status==='waiting' && document.querySelector('#challenge-details').textContent.includes('当前订单') && !state.challengeBusy`)
+		}
+		wait(`Math.abs(game.scale.height-field.clientHeight)<2 && document.querySelector('#challenge-panel').scrollWidth<=document.querySelector('#controls').clientWidth`)
+		wait(`(async()=>{await new Promise(resolve=>game.events.once('postrender',resolve));return true})()`)
+		if directory := os.Getenv("LIBERTY_CHALLENGE_CAPTURE"); directory != "" {
+			data, e := page.WebView().CapturePage()
+			if e != nil {
+				t.Fatal(e)
+			}
+			if e = os.WriteFile(filepath.Join(directory, "liberty-"+key+"-zh.png"), data, 0600); e != nil {
+				t.Fatal(e)
+			}
+		}
+		wait(`(async()=>{await sendChallenge('pause');return state.challenge.phase==='paused'})()`)
+		mygo.RunOnMain(func() { w.view.Locale = "en-US"; w.workScenes.publish() })
 	}
 	mygo.RunOnMain(func() { w.workScenes.close(); w.workClient.Close() })
 	if err = store.Close(); err != nil {

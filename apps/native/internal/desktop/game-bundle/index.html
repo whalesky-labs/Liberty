@@ -17,6 +17,24 @@
       <div id="field" tabindex="0"></div>
       <div id="controls">
         <h1></h1>
+        <div id="challenge-entry" hidden><button id="challenge-open"></button></div>
+        <section id="challenge-panel" hidden aria-label="Challenge / 主动挑战">
+          <p id="challenge-guide"></p>
+          <div id="challenge-status" role="status" aria-live="polite"></div>
+          <div id="challenge-details"></div>
+          <select id="challenge-level"></select><select id="challenge-target"></select>
+          <div id="challenge-actions"></div>
+          <div id="challenge-result" role="status" aria-live="polite"></div>
+        </section>
+        <div id="challenge-records" role="status" hidden></div><button id="challenge-retry" hidden></button>
+        <section id="mine-panel" hidden aria-label="Mine expedition / 矿场探索">
+          <p id="mine-guide"></p>
+          <div id="mine-status" role="status" aria-live="polite"></div>
+          <select id="mine-level"></select>
+          <select id="mine-cell"></select>
+          <div id="mine-actions"></div>
+          <div id="mine-result" role="status" aria-live="polite"></div>
+        </section>
         <div id="actions">
           <select id="target"></select
           ><select id="seed" hidden></select

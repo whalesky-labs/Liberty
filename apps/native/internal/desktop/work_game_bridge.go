@@ -7,6 +7,7 @@ import (
 	"slices"
 	"time"
 
+	"liberty.local/liberty/internal/application"
 	"liberty.local/liberty/internal/client"
 	"liberty.local/liberty/internal/domain"
 )
@@ -30,20 +31,23 @@ type sceneSeed struct {
 	Name string `json:"name"`
 }
 type sceneState struct {
-	Protocol int            `json:"protocol"`
-	Session  string         `json:"session"`
-	Frame    uint64         `json:"frame"`
-	Last     uint64         `json:"last"`
-	Scene    string         `json:"scene"`
-	Locale   string         `json:"locale"`
-	Busy     bool           `json:"busy"`
-	Paused   bool           `json:"paused"`
-	Dark     bool           `json:"dark"`
-	Reduced  bool           `json:"reduced"`
-	Objects  []sceneObject  `json:"objects"`
-	Seeds    []sceneSeed    `json:"seeds,omitempty"`
-	Notice   string         `json:"notice"`
-	Assembly *sceneAssembly `json:"assembly,omitempty"`
+	Protocol       int                       `json:"protocol"`
+	Session        string                    `json:"session"`
+	Frame          uint64                    `json:"frame"`
+	Last           uint64                    `json:"last"`
+	Scene          string                    `json:"scene"`
+	Locale         string                    `json:"locale"`
+	Busy           bool                      `json:"busy"`
+	Paused         bool                      `json:"paused"`
+	Dark           bool                      `json:"dark"`
+	Reduced        bool                      `json:"reduced"`
+	Objects        []sceneObject             `json:"objects"`
+	Seeds          []sceneSeed               `json:"seeds,omitempty"`
+	Notice         string                    `json:"notice"`
+	Assembly       *sceneAssembly            `json:"assembly,omitempty"`
+	Challenge      *domain.ChallengeSnapshot `json:"challenge,omitempty"`
+	ChallengeBusy  bool                      `json:"challengeBusy"`
+	ChallengeError bool                      `json:"challengeError"`
 }
 type sceneAssembly struct {
 	Order     []int `json:"order"`
@@ -52,14 +56,15 @@ type sceneAssembly struct {
 	Ended     bool  `json:"ended"`
 }
 type sceneCommand struct {
-	Protocol int    `json:"protocol"`
-	Session  string `json:"session"`
-	Request  uint64 `json:"request"`
-	Action   string `json:"action"`
-	ID       string `json:"id"`
-	Revision string `json:"revision"`
-	Seed     string `json:"seed"`
-	Part     int    `json:"part"`
+	Protocol  int                           `json:"protocol"`
+	Session   string                        `json:"session"`
+	Request   uint64                        `json:"request"`
+	Action    string                        `json:"action"`
+	ID        string                        `json:"id"`
+	Revision  string                        `json:"revision"`
+	Seed      string                        `json:"seed"`
+	Part      int                           `json:"part"`
+	Challenge *application.ChallengeCommand `json:"challenge,omitempty"`
 }
 
 type workGameSession struct {
@@ -69,6 +74,7 @@ type workGameSession struct {
 	round                      *domain.AssemblyRound
 	roundObject, roundRevision string
 	roundTick                  time.Time
+	challenge                  *client.ChallengeController
 }
 
 func (s *workGameSession) advanceRound() {
@@ -195,6 +201,12 @@ func (s *workGameSession) snapshot(c *client.WorkController, locale string) scen
 			v.Notice = workText(locale, "Could not refresh the map.", "地图刷新失败。")
 		}
 	}
+	if s.challenge != nil {
+		copy := s.challenge.State
+		v.Challenge = &copy
+		v.ChallengeBusy = s.challenge.Busy
+		v.ChallengeError = s.challenge.Error != nil
+	}
 	return v
 }
 
@@ -203,6 +215,15 @@ func (s *workGameSession) command(c *client.WorkController, locale string, q sce
 		return http.StatusConflict
 	}
 	s.last = q.Request // Consume rejected attempts too. Reconciliation always reads the snapshot.
+	if q.Action == "challenge" {
+		if q.Challenge == nil || s.challenge == nil || s.challenge.State.Key != s.key || !s.challenge.Apply(*q.Challenge) {
+			return http.StatusConflict
+		}
+		return http.StatusAccepted
+	}
+	if q.Challenge != nil {
+		return http.StatusBadRequest
+	}
 	if c.BusyKey != "" {
 		return http.StatusConflict
 	}

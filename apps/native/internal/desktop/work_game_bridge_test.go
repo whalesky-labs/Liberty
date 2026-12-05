@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"testing"
 
+	"liberty.local/liberty/internal/application"
 	"liberty.local/liberty/internal/client"
 	"liberty.local/liberty/internal/domain"
 )
@@ -34,5 +35,26 @@ func TestGameSceneCommandsAreScopedAndSingleUse(t *testing.T) {
 	fresh := newWorkGameSession("market")
 	if fresh.command(c, "en-US", command, nav) != http.StatusConflict || visits != 1 {
 		t.Fatal("old session accepted after reentry")
+	}
+}
+
+func TestChallengeSceneRejectsForeignPageAndOtherGame(t *testing.T) {
+	c := &client.WorkController{}
+	s := newWorkGameSession("factory")
+	s.challenge = client.NewChallengeController(nil, "farm", func(fn func()) { fn() }, func() {})
+	q := sceneCommand{Protocol: 1, Session: s.token, Request: 1, Action: "challenge", Challenge: &application.ChallengeCommand{RulesVersion: 1, Action: "start"}}
+	if s.command(c, "en-US", q, nil) != http.StatusConflict {
+		t.Fatal("cross-game command accepted")
+	}
+	s.challenge = client.NewChallengeController(nil, "factory", func(fn func()) { fn() }, func() {})
+	q.Request = 2
+	q.Session = "foreign"
+	if s.command(c, "en-US", q, nil) != http.StatusConflict {
+		t.Fatal("foreign session accepted")
+	}
+	q.Session = s.token
+	s.paused = true
+	if s.command(c, "en-US", q, nil) != http.StatusConflict {
+		t.Fatal("hidden scene accepted command")
 	}
 }
